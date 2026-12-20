@@ -1,0 +1,6 @@
+{
+  "name": "Kids Learning World",
+  "description": "Offline-first 3D cartoon educational Android game for ages 4-8 with Urdu, English, and bilingual lessons, interactive teachers, games, drawing, and parent dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

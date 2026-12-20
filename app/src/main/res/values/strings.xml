@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Kids Learning World</string>
+    <string name="app_tagline_en">Play, Listen, and Learn Offline</string>
+    <string name="app_tagline_ur">کھیلیں، سنیں اور سیکھیں</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_worlds">Worlds</string>
+    <string name="nav_rewards">Rewards</string>
+    <string name="nav_progress">Progress</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_listen">Listen to pronunciation</string>
+    <string name="cd_repeat">Repeat audio</string>
+    <string name="cd_mic">Practice speaking</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_parent_gate">Open parent dashboard</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_undo">Undo last stroke</string>
+    <string name="cd_clear">Clear drawing</string>
+    <string name="cd_save">Save drawing</string>
+    <string name="offline_badge">100% Offline Ready</string>
+    <string name="safe_kids_pledge">No ads • No chat • No tracking • Safe for kids</string>
+</resources>
