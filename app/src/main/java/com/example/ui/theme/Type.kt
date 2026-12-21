@@ -22,9 +22,9 @@ val NunitoFontFamily = FontFamily(
     Font(R.font.nunito, FontWeight.Bold)
 )
 
+// Full 675KB Noto Nastaliq Urdu font (with GSUB/GPOS shaping tables for proper Urdu letter joining)
 val UrduNastaliqFontFamily = FontFamily(
-    Font(R.font.noto_nastaliq_urdu, FontWeight.Normal),
-    Font(R.font.noto_nastaliq_urdu, FontWeight.Bold)
+    Font(R.font.noto_nastaliq_urdu, FontWeight.Normal)
 )
 
 val AppTypography = Typography(

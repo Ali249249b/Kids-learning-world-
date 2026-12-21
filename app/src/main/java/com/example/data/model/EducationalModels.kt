@@ -10,7 +10,10 @@ data class UrduLetterItem(
     val exampleWordUr: String,
     val exampleWordEn: String,
     val emoji: String,
-    val spokenUr: String
+    val spokenUr: String,
+    val artworkKey: String,
+    val spokenLetterUr: String = nameUr,
+    val spokenWordUr: String = exampleWordUr
 )
 
 data class EnglishLetterItem(

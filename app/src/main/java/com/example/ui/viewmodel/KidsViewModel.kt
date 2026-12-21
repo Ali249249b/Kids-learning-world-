@@ -52,6 +52,7 @@ data class KidsUiState(
     val teacherMessageUr: String = "",
     val isSpeaking: Boolean = false,
     val urduVoiceReady: Boolean = false,
+    val urduVoiceLabel: String = "Checking Urdu (Pakistan) voice...",
     val englishVoiceReady: Boolean = false,
     val celebration: CelebrationState = CelebrationState(),
     val parentUnlocked: Boolean = false,
@@ -136,19 +137,22 @@ class KidsViewModel(
             showParentGate = trans.showParentGate,
             isSpeaking = voiceManager.isSpeaking.value,
             urduVoiceReady = voiceManager.urduVoiceReady.value,
+            urduVoiceLabel = voiceManager.urduVoiceLabel.value,
             englishVoiceReady = voiceManager.englishVoiceReady.value
         )
     }.combine(
         combine(
             voiceManager.isSpeaking,
             voiceManager.urduVoiceReady,
-            voiceManager.englishVoiceReady
-        ) { sp, ur, en -> Triple(sp, ur, en) }
+            voiceManager.englishVoiceReady,
+            voiceManager.urduVoiceLabel
+        ) { sp, ur, en, label -> listOf(sp, ur, en, label) }
     ) { state, voice ->
         state.copy(
-            isSpeaking = voice.first,
-            urduVoiceReady = voice.second,
-            englishVoiceReady = voice.third
+            isSpeaking = voice[0] as Boolean,
+            urduVoiceReady = voice[1] as Boolean,
+            englishVoiceReady = voice[2] as Boolean,
+            urduVoiceLabel = voice[3] as String
         )
     }.stateIn(
         scope = viewModelScope,
@@ -342,6 +346,31 @@ class KidsViewModel(
 
     fun speakWord(en: String, ur: String) {
         voiceManager.speakForMode(uiState.value.language, en, ur)
+    }
+
+    fun speakUrduLesson(item: com.example.data.model.UrduLetterItem, slow: Boolean = false): Boolean {
+        _teacherMessage.value = "${item.nameEn} for ${item.exampleWordEn}" to item.spokenUr
+        _teacherMood.value = CharacterMood.TALKING
+        val played = voiceManager.speakUrduLesson(item, slow = slow)
+        if (!played) _teacherMood.value = CharacterMood.THINKING
+        return played
+    }
+
+    fun speakUrduLetterOnly(item: com.example.data.model.UrduLetterItem): Boolean {
+        _teacherMessage.value = item.nameEn to item.spokenLetterUr
+        _teacherMood.value = CharacterMood.TALKING
+        return voiceManager.speakUrdu(item.spokenLetterUr)
+    }
+
+    fun speakUrduWordOnly(item: com.example.data.model.UrduLetterItem): Boolean {
+        _teacherMessage.value = item.exampleWordEn to item.spokenWordUr
+        _teacherMood.value = CharacterMood.TALKING
+        return voiceManager.speakUrdu(item.spokenWordUr)
+    }
+
+    fun speakEnglishLesson(text: String) {
+        _teacherMood.value = CharacterMood.TALKING
+        voiceManager.speakEnglish(text, queue = false, slow = false)
     }
 
     fun repeatAudio() {

@@ -5,6 +5,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import com.example.data.model.AppLanguage
+import com.example.data.model.UrduLetterItem
 import com.example.data.model.VoiceGender
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,12 +21,16 @@ class KidsVoiceManager(
     private var tts: TextToSpeech? = null
     private var initialized = false
     private var availableVoices: List<Voice> = emptyList()
+    private var resolvedUrduVoice: Voice? = null
 
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
 
     private val _urduVoiceReady = MutableStateFlow(false)
     val urduVoiceReady: StateFlow<Boolean> = _urduVoiceReady.asStateFlow()
+
+    private val _urduVoiceLabel = MutableStateFlow("Checking Urdu (Pakistan) voice...")
+    val urduVoiceLabel: StateFlow<String> = _urduVoiceLabel.asStateFlow()
 
     private val _englishVoiceReady = MutableStateFlow(false)
     val englishVoiceReady: StateFlow<Boolean> = _englishVoiceReady.asStateFlow()
@@ -34,6 +39,7 @@ class KidsVoiceManager(
     val lastUtteranceText: StateFlow<String> = _lastUtteranceText.asStateFlow()
 
     private var lastSpokenIsUrdu = false
+    private var lastSpokenSlow = false
 
     @Volatile var speechSpeed: Float = 0.85f
     @Volatile var voiceGender: VoiceGender = VoiceGender.FEMALE
@@ -45,15 +51,35 @@ class KidsVoiceManager(
     }
 
     override fun onInit(status: Int) {
-        if (status != TextToSpeech.SUCCESS) return
+        if (status != TextToSpeech.SUCCESS) {
+            _urduVoiceReady.value = false
+            _urduVoiceLabel.value = "Urdu (Pakistan) voice unavailable on this device"
+            return
+        }
         initialized = true
         val engine = tts ?: return
         availableVoices = runCatching { engine.voices?.toList().orEmpty() }.getOrDefault(emptyList())
 
-        // Strict Urdu check (prefer ur-PK, NEVER accept Hindi 'hi')
-        val hasUrduVoice = availableVoices.any { it.locale.language.equals("ur", ignoreCase = true) }
-        val langCheckUrdu = engine.isLanguageAvailable(Locale("ur", "PK"))
-        _urduVoiceReady.value = hasUrduVoice || langCheckUrdu >= TextToSpeech.LANG_AVAILABLE
+        // Strictly accept ONLY genuine Urdu voices (language == "ur"), preferring Pakistan ("PK")
+        // and offline-capable voices. NEVER allow Hindi ("hi") fallback!
+        val urduVoices = availableVoices.filter { voice ->
+            val lang = voice.locale.language.lowercase(Locale.ROOT)
+            lang == "ur" && !lang.startsWith("hi") && !voice.name.contains("hin", ignoreCase = true)
+        }.sortedWith(
+            compareByDescending<Voice> { it.locale.country.equals("PK", ignoreCase = true) }
+                .thenByDescending { !it.isNetworkConnectionRequired }
+        )
+
+        resolvedUrduVoice = urduVoices.firstOrNull()
+        val hasVerifiedUrdu = resolvedUrduVoice != null
+        _urduVoiceReady.value = hasVerifiedUrdu
+        _urduVoiceLabel.value = when {
+            resolvedUrduVoice != null && resolvedUrduVoice!!.locale.country.equals("PK", true) ->
+                if (!resolvedUrduVoice!!.isNetworkConnectionRequired) "Urdu (Pakistan) Offline Ready"
+                else "Urdu (Pakistan) Voice Ready"
+            resolvedUrduVoice != null -> "Urdu Voice Ready (${resolvedUrduVoice!!.locale.displayName})"
+            else -> "Urdu (Pakistan) voice pack not installed"
+        }
 
         val hasEnglishVoice = availableVoices.any { it.locale.language.equals("en", ignoreCase = true) }
         val langCheckEn = engine.isLanguageAvailable(Locale.US)
@@ -75,6 +101,32 @@ class KidsVoiceManager(
         })
     }
 
+    /**
+     * Plays a full native Pakistani Urdu alphabet lesson:
+     * Letter name -> pause -> Example word -> pause -> Phrase ("الف سے انار").
+     * Strictly uses ur-PK ONLY; never falls back to Hindi or English phonetics.
+     */
+    fun speakUrduLesson(item: UrduLetterItem, slow: Boolean = false): Boolean {
+        val phrase = "${item.spokenLetterUr}۔ ${item.spokenWordUr}۔ ${item.spokenUr}"
+        _lastUtteranceText.value = phrase
+        lastSpokenIsUrdu = true
+        lastSpokenSlow = slow
+        if (!canSpeakVerifiedUrdu()) {
+            soundEngine.playLetterChime(item.index)
+            return false
+        }
+        val engine = tts ?: return false
+        val urVoice = selectVerifiedUrduVoice() ?: return false
+        engine.voice = urVoice
+        engine.setSpeechRate(if (slow) 0.56f else speechSpeed.coerceIn(0.60f, 1.15f))
+        engine.speak(item.spokenLetterUr, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+        engine.playSilentUtterance(if (slow) 520L else 300L, TextToSpeech.QUEUE_ADD, UUID.randomUUID().toString())
+        engine.speak(item.spokenWordUr, TextToSpeech.QUEUE_ADD, null, UUID.randomUUID().toString())
+        engine.playSilentUtterance(if (slow) 560L else 320L, TextToSpeech.QUEUE_ADD, UUID.randomUUID().toString())
+        engine.speak(item.spokenUr, TextToSpeech.QUEUE_ADD, null, UUID.randomUUID().toString())
+        return true
+    }
+
     fun speakForMode(mode: AppLanguage, textEn: String, textUr: String) {
         when (mode) {
             AppLanguage.URDU -> speakUrdu(textUr)
@@ -84,41 +136,35 @@ class KidsVoiceManager(
                     speakUrdu(textUr, queue = false)
                     speakEnglish(textEn, queue = true)
                 } else {
+                    // Do not silently substitute Hindi for Urdu — play gentle English guidance only.
                     speakEnglish(textEn, queue = false)
                 }
             }
         }
     }
 
-    fun speakUrdu(text: String, queue: Boolean = false) {
+    fun speakUrdu(text: String, queue: Boolean = false, slow: Boolean = false): Boolean {
         _lastUtteranceText.value = text
         lastSpokenIsUrdu = true
-        val engine = tts
-        if (!initialized || engine == null || !_urduVoiceReady.value) {
-            // Never speak Urdu through a Hindi voice! Play gentle offline chime instead.
+        lastSpokenSlow = slow
+        if (!canSpeakVerifiedUrdu()) {
+            // Never silently fall back to Hindi! Play gentle offline chime instead.
             soundEngine.playLetterChime(text.hashCode())
-            return
+            return false
         }
-        val urPkVoices = availableVoices.filter {
-            it.locale.language.equals("ur", ignoreCase = true) && !it.locale.language.equals("hi", ignoreCase = true)
-        }
-        val preferred = pickVoiceByGender(
-            urPkVoices.sortedByDescending { if (it.locale.country.equals("PK", true)) 1 else 0 },
-            voiceGender
-        )
-        if (preferred != null) {
-            engine.voice = preferred
-        } else {
-            engine.language = Locale("ur", "PK")
-        }
-        engine.setSpeechRate(speechSpeed.coerceIn(0.55f, 1.35f))
+        val engine = tts ?: return false
+        val urVoice = selectVerifiedUrduVoice() ?: return false
+        engine.voice = urVoice
+        engine.setSpeechRate(if (slow) 0.56f else speechSpeed.coerceIn(0.60f, 1.25f))
         val mode = if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
         engine.speak(text, mode, null, UUID.randomUUID().toString())
+        return true
     }
 
-    fun speakEnglish(text: String, queue: Boolean = false) {
+    fun speakEnglish(text: String, queue: Boolean = false, slow: Boolean = false) {
         _lastUtteranceText.value = text
         lastSpokenIsUrdu = false
+        lastSpokenSlow = slow
         val engine = tts
         if (!initialized || engine == null || !_englishVoiceReady.value) {
             soundEngine.playLetterChime(text.hashCode())
@@ -140,7 +186,7 @@ class KidsVoiceManager(
         } else {
             engine.language = Locale.US
         }
-        engine.setSpeechRate(speechSpeed.coerceIn(0.55f, 1.35f))
+        engine.setSpeechRate(if (slow) 0.58f else speechSpeed.coerceIn(0.58f, 1.30f))
         val mode = if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
         engine.speak(text, mode, null, UUID.randomUUID().toString())
     }
@@ -148,7 +194,11 @@ class KidsVoiceManager(
     fun repeatLast() {
         val text = _lastUtteranceText.value
         if (text.isBlank()) return
-        if (lastSpokenIsUrdu) speakUrdu(text) else speakEnglish(text)
+        if (lastSpokenIsUrdu) {
+            speakUrdu(text, queue = false, slow = lastSpokenSlow)
+        } else {
+            speakEnglish(text, queue = false, slow = lastSpokenSlow)
+        }
     }
 
     fun stop() {
@@ -164,6 +214,20 @@ class KidsVoiceManager(
         tts = null
         initialized = false
         _isSpeaking.value = false
+    }
+
+    private fun canSpeakVerifiedUrdu(): Boolean =
+        initialized && tts != null && _urduVoiceReady.value && resolvedUrduVoice != null
+
+    private fun selectVerifiedUrduVoice(): Voice? {
+        val urPkVoices = availableVoices.filter { v ->
+            val lang = v.locale.language.lowercase(Locale.ROOT)
+            lang == "ur" && !lang.startsWith("hi") && !v.name.contains("hin", ignoreCase = true)
+        }.sortedWith(
+            compareByDescending<Voice> { it.locale.country.equals("PK", ignoreCase = true) }
+                .thenByDescending { !it.isNetworkConnectionRequired }
+        )
+        return pickVoiceByGender(urPkVoices, voiceGender) ?: resolvedUrduVoice
     }
 
     private fun pickVoiceByGender(candidates: List<Voice>, gender: VoiceGender): Voice? {

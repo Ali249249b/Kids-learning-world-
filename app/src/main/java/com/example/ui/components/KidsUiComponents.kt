@@ -124,13 +124,18 @@ fun UrduText(
             text = text,
             modifier = modifier,
             color = color,
-            fontFamily = UrduNastaliqFontFamily,
-            fontSize = fontSize,
-            lineHeight = fontSize * 1.65f,
-            fontWeight = fontWeight,
-            textAlign = textAlign,
+            style = androidx.compose.ui.text.TextStyle(
+                fontFamily = UrduNastaliqFontFamily,
+                fontSize = fontSize,
+                lineHeight = fontSize * 1.95f,
+                fontWeight = fontWeight,
+                textAlign = textAlign,
+                textDirection = androidx.compose.ui.text.style.TextDirection.Rtl,
+                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = true)
+            ),
             maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis
+            softWrap = true,
+            overflow = TextOverflow.Clip
         )
     }
 }
@@ -455,11 +460,16 @@ fun SpeakPracticeButton(
     targetWord: String,
     languageTag: String = "en-US",
     onResult: (Boolean, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    expectedTargets: List<String> = listOf(targetWord),
+    buttonLabel: String = "Say It!",
+    isUrduMode: Boolean = false
 ) {
     val context = LocalContext.current
     var listening by remember { mutableStateOf(false) }
-    var statusText by remember { mutableStateOf("") }
+    var statusEn by remember { mutableStateOf("") }
+    var statusUr by remember { mutableStateOf("") }
+    var lastMatched by remember { mutableStateOf<Boolean?>(null) }
     val available = remember(context) { SpeechRecognizer.isRecognitionAvailable(context) }
 
     var recognizer by remember { mutableStateOf<SpeechRecognizer?>(null) }
@@ -471,7 +481,9 @@ fun SpeakPracticeButton(
 
     fun startListening() {
         if (!available) {
-            statusText = "Mic practice unavailable on this device"
+            statusEn = "Voice practice isn't available on this phone yet. Tap Listen instead!"
+            statusUr = "اس فون پر مائیک دستیاب نہیں ہے۔ سنیں بٹن دبائیں!"
+            lastMatched = null
             return
         }
         runCatching {
@@ -479,20 +491,40 @@ fun SpeakPracticeButton(
             val sr = SpeechRecognizer.createSpeechRecognizer(context)
             recognizer = sr
             sr.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) { listening = true; statusText = "Listening..." }
+                override fun onReadyForSpeech(params: Bundle?) {
+                    listening = true
+                    statusEn = "Listening... speak clearly!"
+                    statusUr = "سن رہے ہیں... پیارے بچے بولیں!"
+                    lastMatched = null
+                }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() { listening = false }
-                override fun onError(error: Int) { listening = false; statusText = "Try saying it again!" }
+                override fun onError(error: Int) {
+                    listening = false
+                    statusEn = "Nice try! Let's listen once and try again!"
+                    statusUr = "اچھی کوشش! ایک بار سنیں اور دوبارہ بولیں!"
+                    lastMatched = false
+                }
                 override fun onResults(results: Bundle?) {
                     listening = false
                     val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                     val spoken = matches.firstOrNull().orEmpty()
-                    val matched = matches.any {
-                        it.contains(targetWord, ignoreCase = true) || targetWord.contains(it, ignoreCase = true)
+                    val normalizedTargets = expectedTargets.filter { it.isNotBlank() }
+                    val matched = matches.any { heard ->
+                        normalizedTargets.any { tgt ->
+                            heard.contains(tgt, ignoreCase = true) || tgt.contains(heard, ignoreCase = true)
+                        }
                     }
-                    statusText = if (matched) "Heard: $spoken!" else "Heard: $spoken"
+                    lastMatched = matched
+                    if (matched) {
+                        statusEn = "Awesome! Heard: \"$spoken\""
+                        statusUr = "شاباش! بہت اچھا بولا!"
+                    } else {
+                        statusEn = "Great effort! Heard \"$spoken\". Try again!"
+                        statusUr = "بہت اچھی کوشش! دوبارہ کوشش کریں!"
+                    }
                     onResult(matched, spoken)
                 }
                 override fun onPartialResults(partialResults: Bundle?) {}
@@ -501,35 +533,66 @@ fun SpeakPracticeButton(
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageTag)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             }
             sr.startListening(intent)
         }.onFailure {
             listening = false
-            statusText = "Tap Listen to hear the sound"
+            statusEn = "Tap Listen to hear the sound first!"
+            statusUr = "پہلے آواز سنیں اور پھر کوشش کریں!"
         }
     }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startListening() else statusText = "Microphone permission skipped"
+        if (granted) startListening() else {
+            statusEn = "Mic permission skipped — tap Listen anytime!"
+            statusUr = "مائیک کی اجازت نہیں دی گئی۔"
+        }
     }
 
-    if (available) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-            ToyButton(
-                text = if (listening) "Listening..." else "Say It!",
-                icon = Icons.Rounded.Mic,
-                color = if (listening) SunGold else MeadowGreen,
-                onClick = {
-                    val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-                    if (granted) startListening() else permLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                },
-                testTag = "mic_practice_button"
-            )
-            if (statusText.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text(statusText, style = MaterialTheme.typography.labelMedium, color = InkSoft)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        ToyButton(
+            text = if (listening) (if (isUrduMode) "سن رہے ہیں..." else "Listening...") else buttonLabel,
+            icon = Icons.Rounded.Mic,
+            color = if (listening) SunGold else MeadowGreen,
+            contentColor = if (listening) InkDark else CardWhite,
+            isUrdu = false,
+            onClick = {
+                val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                if (granted) startListening() else permLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            testTag = "mic_practice_button"
+        )
+        if (statusEn.isNotEmpty() || statusUr.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            val feedbackColor = when (lastMatched) {
+                true -> MeadowGreen
+                false -> Color(0xFFE65100)
+                null -> InkSoft
             }
+            if (isUrduMode && statusUr.isNotEmpty()) {
+                UrduText(statusUr, fontSize = 15.sp, color = feedbackColor, textAlign = TextAlign.Center)
+            }
+            if (statusEn.isNotEmpty()) {
+                Text(
+                    statusEn,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = feedbackColor,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        if (isUrduMode) {
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = if (available) "Note: Pakistani Urdu speech accuracy depends on device voice support."
+                else "Mic practice unavailable on this device — Listen audio stays ready!",
+                style = MaterialTheme.typography.labelSmall,
+                color = InkSoft,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
