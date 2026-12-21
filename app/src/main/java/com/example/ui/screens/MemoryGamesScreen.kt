@@ -8,16 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -59,7 +56,7 @@ import com.example.ui.viewmodel.KidsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-// SCREEN 13: Memory Games (Card Match, Sequence Memory, Find Hidden Object)
+// SCREEN 13: Memory Games — Single-Screen Responsive Portrait Layout
 @Composable
 fun MemoryGamesScreen(
     state: KidsUiState,
@@ -85,23 +82,25 @@ fun MemoryGamesScreen(
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp) }
+                    modifier = Modifier.height(42.dp),
+                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
                 )
             }
         }
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 640.dp)
+                .weight(1f)
+                .fillMaxWidth()
+                .widthIn(max = 600.dp)
                 .align(Alignment.CenterHorizontally)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            val gameMod = Modifier.weight(1f).fillMaxWidth()
             when (tabIndex) {
-                0 -> CardMatchMemoryGame(viewModel)
-                1 -> SequenceMemoryGame(viewModel)
-                else -> HiddenObjectGame(viewModel)
+                0 -> CardMatchMemoryGame(viewModel, gameMod)
+                1 -> SequenceMemoryGame(viewModel, gameMod)
+                else -> HiddenObjectGame(viewModel, gameMod)
             }
         }
     }
@@ -110,7 +109,7 @@ fun MemoryGamesScreen(
 private data class MemoryCard(val id: Int, val symbol: String)
 
 @Composable
-private fun CardMatchMemoryGame(viewModel: KidsViewModel) {
+private fun CardMatchMemoryGame(viewModel: KidsViewModel, modifier: Modifier = Modifier) {
     val symbols = listOf("🦁", "🐼", "🍎", "⭐", "🦋", "🌙")
     var gameSeed by remember { mutableIntStateOf(0) }
     val deck = remember(gameSeed) {
@@ -122,81 +121,83 @@ private fun CardMatchMemoryGame(viewModel: KidsViewModel) {
     var locked by remember(gameSeed) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Find Matching Pairs!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalPlum)
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Find Matching Pairs!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = RoyalPlum)
                 Text("Moves: $moves", fontFamily = FredokaFontFamily, fontSize = 14.sp, color = InkSoft)
             }
-            Spacer(Modifier.height(12.dp))
-            deck.chunked(3).forEach { row ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 5.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    row.forEach { card ->
-                        val isOpen = flipped.contains(card.id) || matched.contains(card.id)
-                        val isMatched = matched.contains(card.id)
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1.12f)
-                                .clickable(enabled = !locked && !isOpen) {
-                                    viewModel.soundEngine.playFlip()
-                                    val nowFlipped = flipped + card.id
-                                    flipped = nowFlipped
-                                    if (nowFlipped.size == 2) {
-                                        moves++
-                                        val c1 = deck[nowFlipped[0]]
-                                        val c2 = deck[nowFlipped[1]]
-                                        if (c1.symbol == c2.symbol) {
-                                            viewModel.soundEngine.playSuccess()
-                                            val newMatched = matched + c1.id + c2.id
-                                            matched = newMatched
-                                            flipped = emptyList()
-                                            if (newMatched.size == deck.size) {
-                                                viewModel.completeLesson(CategoryId.MEMORY_GAMES, "cards_$gameSeed", 3, celebrate = true)
-                                            }
-                                        } else {
-                                            locked = true
-                                            scope.launch {
-                                                delay(650L)
+            Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                deck.chunked(3).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        row.forEach { card ->
+                            val isOpen = flipped.contains(card.id) || matched.contains(card.id)
+                            val isMatched = matched.contains(card.id)
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clickable(enabled = !locked && !isOpen) {
+                                        viewModel.soundEngine.playFlip()
+                                        val nowFlipped = flipped + card.id
+                                        flipped = nowFlipped
+                                        if (nowFlipped.size == 2) {
+                                            moves++
+                                            val c1 = deck[nowFlipped[0]]
+                                            val c2 = deck[nowFlipped[1]]
+                                            if (c1.symbol == c2.symbol) {
+                                                viewModel.soundEngine.playSuccess()
+                                                val newMatched = matched + c1.id + c2.id
+                                                matched = newMatched
                                                 flipped = emptyList()
-                                                locked = false
+                                                if (newMatched.size == deck.size) {
+                                                    viewModel.completeLesson(CategoryId.MEMORY_GAMES, "cards_$gameSeed", 3, celebrate = true)
+                                                }
+                                            } else {
+                                                locked = true
+                                                scope.launch {
+                                                    delay(650L)
+                                                    flipped = emptyList()
+                                                    locked = false
+                                                }
                                             }
                                         }
-                                    }
+                                    },
+                                shape = RoundedCornerShape(18.dp),
+                                color = when {
+                                    isMatched -> MeadowGreen.copy(alpha = 0.22f)
+                                    isOpen -> SunGold.copy(alpha = 0.22f)
+                                    else -> RoyalPlum
                                 },
-                            shape = RoundedCornerShape(20.dp),
-                            color = when {
-                                isMatched -> MeadowGreen.copy(alpha = 0.22f)
-                                isOpen -> SunGold.copy(alpha = 0.22f)
-                                else -> RoyalPlum
-                            },
-                            shadowElevation = 3.dp
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .border(2.dp, if (isMatched) MeadowGreen else Color.Transparent, RoundedCornerShape(20.dp)),
-                                contentAlignment = Alignment.Center
+                                shadowElevation = 2.dp
                             ) {
-                                Text(
-                                    text = if (isOpen) card.symbol else "?",
-                                    fontSize = if (isOpen) 34.sp else 28.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isOpen) InkDark else CardWhite
-                                )
+                                Box(
+                                    modifier = Modifier.border(2.dp, if (isMatched) MeadowGreen else Color.Transparent, RoundedCornerShape(18.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = if (isOpen) card.symbol else "?",
+                                        fontSize = if (isOpen) 34.sp else 26.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isOpen) InkDark else CardWhite
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
             ToyButton(
                 text = if (matched.size == deck.size) "Play New Round!" else "Shuffle Cards",
                 color = if (matched.size == deck.size) MeadowGreen else RoyalPlum,
+                compact = true,
                 onClick = { gameSeed++ },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -205,12 +206,12 @@ private fun CardMatchMemoryGame(viewModel: KidsViewModel) {
 }
 
 @Composable
-private fun SequenceMemoryGame(viewModel: KidsViewModel) {
+private fun SequenceMemoryGame(viewModel: KidsViewModel, modifier: Modifier = Modifier) {
     val pads = listOf(BerryCoral, SkyBlue, SunGold, MeadowGreen)
     val sequence = remember { mutableStateListOf<Int>() }
     var activePad by remember { mutableIntStateOf(-1) }
     var inputIndex by remember { mutableIntStateOf(0) }
-    var phase by remember { mutableStateOf("START") } // START, SHOW, INPUT, WON
+    var phase by remember { mutableStateOf("START") }
     var roundTrigger by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(roundTrigger) {
@@ -228,49 +229,52 @@ private fun SequenceMemoryGame(viewModel: KidsViewModel) {
         phase = "INPUT"
     }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Remember the Pattern!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = RoyalPlum)
-            UrduText("چمکنے کی ترتیب یاد رکھیں", fontSize = 15.sp, color = InkSoft)
-            Spacer(Modifier.height(6.dp))
-            Text("Level: ${sequence.size}", fontFamily = FredokaFontFamily, color = SkyBlue, fontSize = 15.sp)
-            Spacer(Modifier.height(14.dp))
-            listOf(0 to 1, 2 to 3).forEach { (a, b) ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    listOf(a, b).forEach { idx ->
-                        val lit = activePad == idx
-                        val color by animateColorAsState(if (lit) pads[idx].copy(alpha = 1f) else pads[idx].copy(alpha = 0.55f), label = "pad")
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(104.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(color)
-                                .border(if (lit) 5.dp else 0.dp, CardWhite, RoundedCornerShape(24.dp))
-                                .clickable(enabled = phase == "INPUT") {
-                                    viewModel.soundEngine.playLetterChime(idx)
-                                    if (sequence[inputIndex] == idx) {
-                                        if (inputIndex + 1 == sequence.size) {
-                                            viewModel.recordQuizAnswer(CategoryId.MEMORY_GAMES, true, "seq_${sequence.size}")
-                                            if (sequence.size >= 4) {
-                                                viewModel.completeLesson(CategoryId.MEMORY_GAMES, "seq_win_${sequence.size}", 3, celebrate = true)
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Remember the Pattern!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalPlum)
+            UrduText("چمکنے کی ترتیب یاد رکھیں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.45f)
+            Text("Level: ${sequence.size}", fontFamily = FredokaFontFamily, color = SkyBlue, fontSize = 14.sp)
+            Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(0 to 1, 2 to 3).forEach { (a, b) ->
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(a, b).forEach { idx ->
+                            val lit = activePad == idx
+                            val color by animateColorAsState(if (lit) pads[idx].copy(alpha = 1f) else pads[idx].copy(alpha = 0.55f), label = "pad")
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(color)
+                                    .border(if (lit) 5.dp else 0.dp, CardWhite, RoundedCornerShape(22.dp))
+                                    .clickable(enabled = phase == "INPUT") {
+                                        viewModel.soundEngine.playLetterChime(idx)
+                                        if (sequence[inputIndex] == idx) {
+                                            if (inputIndex + 1 == sequence.size) {
+                                                viewModel.recordQuizAnswer(CategoryId.MEMORY_GAMES, true, "seq_${sequence.size}")
+                                                if (sequence.size >= 4) {
+                                                    viewModel.completeLesson(CategoryId.MEMORY_GAMES, "seq_win_${sequence.size}", 3, celebrate = true)
+                                                }
+                                                sequence.add((0..3).random())
+                                                roundTrigger++
+                                            } else {
+                                                inputIndex++
                                             }
-                                            sequence.add((0..3).random())
-                                            roundTrigger++
                                         } else {
-                                            inputIndex++
+                                            viewModel.soundEngine.playGentleTryAgain()
+                                            sequence.clear()
+                                            phase = "START"
                                         }
-                                    } else {
-                                        viewModel.soundEngine.playGentleTryAgain()
-                                        sequence.clear()
-                                        phase = "START"
                                     }
-                                }
-                        )
+                            )
+                        }
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
             ToyButton(
                 text = when (phase) {
                     "SHOW" -> "Watch closely..."
@@ -278,6 +282,7 @@ private fun SequenceMemoryGame(viewModel: KidsViewModel) {
                     else -> "Start Game!"
                 },
                 color = if (phase == "INPUT") MeadowGreen else RoyalPlum,
+                compact = true,
                 enabled = phase == "START",
                 onClick = {
                     sequence.clear()
@@ -292,7 +297,7 @@ private fun SequenceMemoryGame(viewModel: KidsViewModel) {
 }
 
 @Composable
-private fun HiddenObjectGame(viewModel: KidsViewModel) {
+private fun HiddenObjectGame(viewModel: KidsViewModel, modifier: Modifier = Modifier) {
     val items = listOf("🌳", "🌼", "🍄", "🦋", "🪨", "🌻", "🍓", "🐝", "🌿", "🍀", "🐞", "🌸")
     var round by remember { mutableIntStateOf(0) }
     val target = remember(round) { listOf("🦋", "🍓", "🐝", "🐞").random() }
@@ -304,40 +309,44 @@ private fun HiddenObjectGame(viewModel: KidsViewModel) {
     }
     var found by remember(round) { mutableStateOf(false) }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Find the Hidden Friend: $target", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = RoyalPlum)
-            UrduText("باغ میں چھپی ہوئی چیز تلاش کریں", fontSize = 15.sp, color = InkSoft)
-            Spacer(Modifier.height(12.dp))
-            board.chunked(3).forEachIndexed { r, row ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEachIndexed { c, sym ->
-                        val isTarget = sym == target
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(72.dp)
-                                .clickable {
-                                    if (isTarget) {
-                                        found = true
-                                        viewModel.completeLesson(CategoryId.MEMORY_GAMES, "hidden_$round", 2, celebrate = true)
-                                    } else {
-                                        viewModel.soundEngine.playGentleTryAgain()
-                                    }
-                                },
-                            shape = RoundedCornerShape(18.dp),
-                            color = if (found && isTarget) MeadowGreen.copy(alpha = 0.25f) else Color(0xFFF1F8E9)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(sym, fontSize = 32.sp)
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Find the Hidden Friend: $target", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalPlum)
+            UrduText("باغ میں چھپی ہوئی چیز تلاش کریں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.45f)
+            Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                board.chunked(3).forEach { row ->
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { sym ->
+                            val isTarget = sym == target
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clickable {
+                                        if (isTarget) {
+                                            found = true
+                                            viewModel.completeLesson(CategoryId.MEMORY_GAMES, "hidden_$round", 2, celebrate = true)
+                                        } else {
+                                            viewModel.soundEngine.playGentleTryAgain()
+                                        }
+                                    },
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (found && isTarget) MeadowGreen.copy(alpha = 0.25f) else Color(0xFFF1F8E9)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(sym, fontSize = 32.sp)
+                                }
                             }
                         }
                     }
                 }
             }
             if (found) {
-                Spacer(Modifier.height(12.dp))
-                ToyButton(text = "Find Another!", color = MeadowGreen, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+                ToyButton(text = "Find Another!", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
             }
         }
     }

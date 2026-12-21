@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,9 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Surface
@@ -37,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.CategoryId
@@ -57,7 +57,7 @@ import com.example.ui.theme.TangerineSoft
 import com.example.ui.viewmodel.KidsUiState
 import com.example.ui.viewmodel.KidsViewModel
 
-// SCREEN 9: Numbers & Mathematics (1-100 Counting, Count Fruits/Animals, Visual + / -)
+// SCREEN 9: Numbers & Mathematics — Single-Screen Responsive Portrait Layout
 @Composable
 fun NumbersMathScreen(
     state: KidsUiState,
@@ -87,17 +87,19 @@ fun NumbersMathScreen(
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 14.sp) }
+                    modifier = Modifier.height(42.dp),
+                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
                 )
             }
         }
         when (tabIndex) {
             0 -> Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 680.dp)
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
                     .align(Alignment.CenterHorizontally)
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Surface(
                     modifier = Modifier
@@ -106,49 +108,52 @@ fun NumbersMathScreen(
                             viewModel.soundEngine.playLetterChime(active.value)
                             viewModel.speakTeacher(active.wordEn, active.wordUr)
                         },
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(22.dp),
                     color = CardWhite,
                     shadowElevation = 4.dp
                 ) {
                     Row(
                         modifier = Modifier
-                            .border(2.dp, Tangerine.copy(alpha = 0.3f), RoundedCornerShape(26.dp))
-                            .padding(16.dp),
+                            .border(2.dp, Tangerine.copy(alpha = 0.3f), RoundedCornerShape(22.dp))
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("${active.value}  |  ${active.urduDigits}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Tangerine)
-                            Text(active.wordEn, fontFamily = FredokaFontFamily, fontSize = 18.sp, color = InkDark)
-                            UrduText(active.wordUr, fontSize = 18.sp, color = InkSoft)
+                            Text("${active.value}  |  ${active.urduDigits}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Tangerine)
+                            Text(active.wordEn, fontFamily = FredokaFontFamily, fontSize = 16.sp, color = InkDark)
+                            UrduText(active.wordUr, fontSize = 16.sp, color = InkSoft, lineHeightFactor = 1.45f)
                         }
                         ToyButton(
                             text = "Say",
                             icon = Icons.AutoMirrored.Rounded.VolumeUp,
                             color = Tangerine,
+                            compact = true,
                             onClick = { viewModel.speakTeacher(active.wordEn, active.wordUr) }
                         )
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
+                // 1–100 is a genuinely long number gallery — scrolling allowed here
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 62.dp),
-                    contentPadding = PaddingValues(bottom = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    columns = GridCells.Adaptive(minSize = 60.dp),
+                    contentPadding = PaddingValues(bottom = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.weight(1f)
                 ) {
                     items(allNumbers) { n ->
                         val isSel = n.value == selectedNum
                         Surface(
                             modifier = Modifier
-                                .height(58.dp)
+                                .height(52.dp)
                                 .clickable {
                                     selectedNum = n.value
                                     viewModel.soundEngine.playLetterChime(n.value)
                                     viewModel.speakTeacher(n.wordEn, n.wordUr)
                                     viewModel.completeLesson(CategoryId.NUMBERS_MATH, "num_${n.value}", 1)
                                 },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = if (isSel) Tangerine else CardWhite,
                             shadowElevation = if (isSel) 4.dp else 1.dp
                         ) {
@@ -156,20 +161,22 @@ fun NumbersMathScreen(
                                 verticalArrangement = Arrangement.Center,
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text(n.value.toString(), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = if (isSel) CardWhite else InkDark)
+                                Text(n.value.toString(), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (isSel) CardWhite else InkDark)
                                 Text(n.urduDigits, fontSize = 11.sp, color = if (isSel) CardWhite.copy(alpha = 0.9f) else InkSoft)
                             }
                         }
                     }
                 }
             }
+
             1 -> Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 640.dp)
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
                     .align(Alignment.CenterHorizontally)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 TeacherBanner(
                     character = state.selectedCharacter,
@@ -177,20 +184,23 @@ fun NumbersMathScreen(
                     isSpeaking = state.isSpeaking,
                     messageEn = state.teacherMessageEn,
                     messageUr = state.teacherMessageUr,
+                    compact = true,
                     onSpeak = { viewModel.speakTeacher("Count the items carefully!", "پھل اور جانور غور سے گنیں!") }
                 )
-                Spacer(Modifier.height(12.dp))
                 CountObjectsGame(
-                    onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.NUMBERS_MATH, ok, if (ok) key else null) }
+                    onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.NUMBERS_MATH, ok, if (ok) key else null) },
+                    modifier = Modifier.weight(1f).fillMaxWidth()
                 )
             }
+
             else -> Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 640.dp)
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
                     .align(Alignment.CenterHorizontally)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 TeacherBanner(
                     character = state.selectedCharacter,
@@ -198,11 +208,12 @@ fun NumbersMathScreen(
                     isSpeaking = state.isSpeaking,
                     messageEn = state.teacherMessageEn,
                     messageUr = state.teacherMessageUr,
+                    compact = true,
                     onSpeak = { viewModel.speakTeacher("Let's solve a fun math puzzle!", "آؤ ایک آسان حساب حل کریں!") }
                 )
-                Spacer(Modifier.height(12.dp))
                 AddSubPuzzleGame(
-                    onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.NUMBERS_MATH, ok, if (ok) key else null) }
+                    onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.NUMBERS_MATH, ok, if (ok) key else null) },
+                    modifier = Modifier.weight(1f).fillMaxWidth()
                 )
             }
         }
@@ -210,7 +221,7 @@ fun NumbersMathScreen(
 }
 
 @Composable
-private fun CountObjectsGame(onAnswer: (Boolean, String) -> Unit) {
+private fun CountObjectsGame(onAnswer: (Boolean, String) -> Unit, modifier: Modifier = Modifier) {
     val emojis = listOf("🍎", "🍊", "🥭", "🍓", "🐱", "🦆", "⭐", "🌸")
     var round by remember { mutableIntStateOf(0) }
     val count = remember(round) { (2..9).random() }
@@ -222,67 +233,72 @@ private fun CountObjectsGame(onAnswer: (Boolean, String) -> Unit) {
     }
     var picked by remember(round) { mutableStateOf<Int?>(null) }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("How many do you see?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = InkDark)
-            UrduText("یہ کتنے ہیں؟ گن کر بتائیں", fontSize = 16.sp, color = Tangerine)
-            Spacer(Modifier.height(14.dp))
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("How many do you see?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkDark)
+            UrduText("یہ کتنے ہیں؟ گن کر بتائیں", fontSize = 15.sp, color = Tangerine, lineHeightFactor = 1.45f)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(TangerineSoft, RoundedCornerShape(22.dp))
-                    .padding(18.dp),
+                    .weight(1f)
+                    .background(TangerineSoft, RoundedCornerShape(20.dp))
+                    .padding(10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = List(count) { emoji }.chunked(4).joinToString("\n") { it.joinToString("  ") },
-                    fontSize = 38.sp
+                    fontSize = 36.sp,
+                    textAlign = TextAlign.Center
                 )
             }
-            Spacer(Modifier.height(16.dp))
-            options.chunked(2).forEach { pair ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    pair.forEach { opt ->
-                        val isPicked = picked == opt
-                        val right = opt == count
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(68.dp)
-                                .clickable {
-                                    picked = opt
-                                    onAnswer(right, "count_$round")
-                                },
-                            shape = RoundedCornerShape(20.dp),
-                            color = when {
-                                isPicked && right -> MeadowGreen
-                                isPicked && !right -> Color(0xFFFF8A65)
-                                else -> SunGold.copy(alpha = 0.22f)
-                            }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    "$opt (${EducationalContent.toUrduDigits(opt)})",
-                                    fontFamily = FredokaFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 22.sp,
-                                    color = if (isPicked) CardWhite else InkDark
-                                )
+            Column(modifier = Modifier.fillMaxWidth().weight(0.9f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.chunked(2).forEach { pair ->
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { opt ->
+                            val isPicked = picked == opt
+                            val right = opt == count
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clickable {
+                                        picked = opt
+                                        onAnswer(right, "count_$round")
+                                    },
+                                shape = RoundedCornerShape(18.dp),
+                                color = when {
+                                    isPicked && right -> MeadowGreen
+                                    isPicked && !right -> Color(0xFFFF8A65)
+                                    else -> SunGold.copy(alpha = 0.22f)
+                                }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        "$opt (${EducationalContent.toUrduDigits(opt)})",
+                                        fontFamily = FredokaFontFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 22.sp,
+                                        color = if (isPicked) CardWhite else InkDark
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
             if (picked == count) {
-                Spacer(Modifier.height(12.dp))
-                ToyButton(text = "Next Puzzle →", color = MeadowGreen, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+                ToyButton(text = "Next Puzzle →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
             }
         }
     }
 }
 
 @Composable
-private fun AddSubPuzzleGame(onAnswer: (Boolean, String) -> Unit) {
+private fun AddSubPuzzleGame(onAnswer: (Boolean, String) -> Unit, modifier: Modifier = Modifier) {
     var round by remember { mutableIntStateOf(0) }
     val isAdd = remember(round) { round % 2 == 0 }
     val a = remember(round) { if (isAdd) (1..5).random() else (4..9).random() }
@@ -295,65 +311,75 @@ private fun AddSubPuzzleGame(onAnswer: (Boolean, String) -> Unit) {
     }
     var picked by remember(round) { mutableStateOf<Int?>(null) }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
                 if (isAdd) "Addition • جمع" else "Subtraction • تفریق",
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
+                fontSize = 17.sp,
                 color = Tangerine
             )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = if (isAdd) "$a + $b = ?" else "$a − $b = ?",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 42.sp,
-                color = InkDark
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "${"🍎".repeat(a)}  ${if (isAdd) "+" else "−"}  ${"🍎".repeat(b)}",
-                fontSize = 24.sp
-            )
-            Spacer(Modifier.height(16.dp))
-            options.chunked(2).forEach { pair ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    pair.forEach { opt ->
-                        val isPicked = picked == opt
-                        val right = opt == answer
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(68.dp)
-                                .clickable {
-                                    picked = opt
-                                    onAnswer(right, "math_${if (isAdd) "add" else "sub"}_$round")
-                                },
-                            shape = RoundedCornerShape(20.dp),
-                            color = when {
-                                isPicked && right -> MeadowGreen
-                                isPicked && !right -> Color(0xFFFF8A65)
-                                else -> TangerineSoft
-                            }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    opt.toString(),
-                                    fontFamily = FredokaFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 26.sp,
-                                    color = if (isPicked) CardWhite else Tangerine
-                                )
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = if (isAdd) "$a + $b = ?" else "$a − $b = ?",
+                    fontFamily = FredokaFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 40.sp,
+                    color = InkDark
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "${"🍎".repeat(a)}  ${if (isAdd) "+" else "−"}  ${"🍎".repeat(b)}",
+                    fontSize = 22.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Column(modifier = Modifier.fillMaxWidth().weight(0.95f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.chunked(2).forEach { pair ->
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { opt ->
+                            val isPicked = picked == opt
+                            val right = opt == answer
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clickable {
+                                        picked = opt
+                                        onAnswer(right, "math_${if (isAdd) "add" else "sub"}_$round")
+                                    },
+                                shape = RoundedCornerShape(18.dp),
+                                color = when {
+                                    isPicked && right -> MeadowGreen
+                                    isPicked && !right -> Color(0xFFFF8A65)
+                                    else -> TangerineSoft
+                                }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        opt.toString(),
+                                        fontFamily = FredokaFontFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 26.sp,
+                                        color = if (isPicked) CardWhite else Tangerine
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
             if (picked == answer) {
-                Spacer(Modifier.height(12.dp))
-                ToyButton(text = "Next Math Star →", color = MeadowGreen, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+                ToyButton(text = "Next Math Star →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
             }
         }
     }

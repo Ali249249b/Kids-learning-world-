@@ -20,28 +20,33 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Collections
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -81,6 +86,7 @@ import com.example.ui.theme.InkSoft
 import com.example.ui.theme.MeadowGreen
 import com.example.ui.theme.RosePink
 import com.example.ui.theme.RosePinkSoft
+import com.example.ui.theme.SkyBlue
 import com.example.ui.theme.SkyCream
 import com.example.ui.viewmodel.KidsUiState
 import com.example.ui.viewmodel.KidsViewModel
@@ -92,7 +98,7 @@ private data class DrawStroke(
     val isRainbow: Boolean
 )
 
-// SCREEN 15: Drawing & Coloring Studio (Brushes, Templates, Local Save Gallery)
+// SCREEN 15: Drawing & Coloring Studio — Zero-Scroll Single-Screen Portrait Layout
 @Composable
 fun DrawingColoringScreen(
     state: KidsUiState,
@@ -110,6 +116,7 @@ fun DrawingColoringScreen(
     var rainbowMode by remember { mutableStateOf(false) }
     var template by remember { mutableStateOf(EducationalContentMore.coloringTemplates.first()) }
     var canvasSize by remember { mutableStateOf(IntSize(600, 600)) }
+    var showGallery by remember { mutableStateOf(false) }
 
     val strokes = remember { mutableStateListOf<DrawStroke>() }
     var activePoints by remember { mutableStateOf<List<Offset>>(emptyList()) }
@@ -153,13 +160,13 @@ fun DrawingColoringScreen(
         )
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // Template picker
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(EducationalContentMore.coloringTemplates) { t ->
                     val sel = t.id == template.id
                     Surface(
@@ -167,20 +174,20 @@ fun DrawingColoringScreen(
                             template = t
                             viewModel.soundEngine.playTap()
                         },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = if (sel) RosePink else CardWhite,
                         shadowElevation = 2.dp
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(t.emoji, fontSize = 18.sp)
+                            Text(t.emoji, fontSize = 16.sp)
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 t.titleEn,
                                 fontFamily = FredokaFontFamily,
-                                fontSize = 13.sp,
+                                fontSize = 12.sp,
                                 color = if (sel) CardWhite else InkDark
                             )
                         }
@@ -188,21 +195,21 @@ fun DrawingColoringScreen(
                 }
             }
 
-            // Drawing Canvas
+            // Flexible Drawing Canvas — fills all available portrait height!
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp)
-                    .clip(RoundedCornerShape(28.dp))
+                    .weight(1f)
+                    .clip(RoundedCornerShape(24.dp))
                     .background(CardWhite)
-                    .border(3.dp, RosePink.copy(alpha = 0.35f), RoundedCornerShape(28.dp))
+                    .border(2.5.dp, RosePink.copy(alpha = 0.35f), RoundedCornerShape(24.dp))
                     .onSizeChanged { canvasSize = it },
                 contentAlignment = Alignment.Center
             ) {
                 if (template.id != "free") {
                     Text(
                         text = template.emoji,
-                        fontSize = 170.sp,
+                        fontSize = 148.sp,
                         color = Color(0x33000000)
                     )
                 }
@@ -211,9 +218,7 @@ fun DrawingColoringScreen(
                         .fillMaxSize()
                         .pointerInput(selectedColor, brushWidth, eraserMode, rainbowMode) {
                             detectDragGestures(
-                                onDragStart = { p ->
-                                    activePoints = listOf(p)
-                                },
+                                onDragStart = { p -> activePoints = listOf(p) },
                                 onDrag = { change, _ ->
                                     change.consume()
                                     activePoints = activePoints + change.position
@@ -260,18 +265,18 @@ fun DrawingColoringScreen(
                 }
             }
 
-            // Brush controls & Tools
-            Surface(shape = RoundedCornerShape(22.dp), color = CardWhite, shadowElevation = 2.dp) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
+            // Compact Brush Controls Card
+            Surface(shape = RoundedCornerShape(18.dp), color = CardWhite, shadowElevation = 2.dp) {
+                Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 2.dp)) {
                         items(palette) { color ->
                             val active = !eraserMode && !rainbowMode && selectedColor == color
                             Box(
                                 modifier = Modifier
-                                    .size(44.dp)
+                                    .size(36.dp)
                                     .clip(CircleShape)
                                     .background(color)
-                                    .border(if (active) 4.dp else 1.dp, if (active) InkDark else Color(0x33000000), CircleShape)
+                                    .border(if (active) 3.dp else 1.dp, if (active) InkDark else Color(0x33000000), CircleShape)
                                     .clickable {
                                         selectedColor = color
                                         eraserMode = false
@@ -281,7 +286,6 @@ fun DrawingColoringScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -298,7 +302,7 @@ fun DrawingColoringScreen(
                             color = if (eraserMode) RosePinkSoft else Color(0xFFF1F5F9),
                             modifier = Modifier.clickable { eraserMode = !eraserMode }
                         ) {
-                            Text("Eraser", fontFamily = FredokaFontFamily, fontSize = 12.sp, maxLines = 1, color = if (eraserMode) RosePink else InkDark, modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp))
+                            Text("Eraser", fontFamily = FredokaFontFamily, fontSize = 12.sp, maxLines = 1, color = if (eraserMode) RosePink else InkDark, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp))
                         }
                         Spacer(Modifier.weight(1f))
                         IconButton(onClick = { if (strokes.isNotEmpty()) strokes.removeAt(strokes.lastIndex) }) {
@@ -312,45 +316,67 @@ fun DrawingColoringScreen(
                         value = brushWidth,
                         onValueChange = { brushWidth = it },
                         valueRange = 6f..42f,
+                        modifier = Modifier.height(28.dp),
                         colors = SliderDefaults.colors(thumbColor = RosePink, activeTrackColor = RosePink)
                     )
                 }
             }
 
-            ToyButton(
-                text = "Save My Artwork! ★",
-                icon = Icons.Rounded.Save,
-                color = MeadowGreen,
-                enabled = strokes.isNotEmpty(),
-                onClick = {
-                    viewModel.saveDrawing(exportBitmap(), template.titleEn) { ok ->
-                        if (ok) strokes.clear()
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                testTag = "save_drawing_button"
-            )
+            // Always-visible Save & Gallery buttons
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ToyButton(
+                    text = "Save Art ★",
+                    icon = Icons.Rounded.Save,
+                    color = MeadowGreen,
+                    compact = true,
+                    enabled = strokes.isNotEmpty(),
+                    onClick = {
+                        viewModel.saveDrawing(exportBitmap(), template.titleEn) { ok ->
+                            if (ok) strokes.clear()
+                        }
+                    },
+                    modifier = Modifier.weight(1.3f),
+                    testTag = "save_drawing_button"
+                )
+                ToyButton(
+                    text = "Gallery (${state.drawings.size})",
+                    icon = Icons.Rounded.Collections,
+                    color = SkyBlue,
+                    compact = true,
+                    enabled = state.drawings.isNotEmpty(),
+                    onClick = { showGallery = true },
+                    modifier = Modifier.weight(1f),
+                    testTag = "open_gallery_button"
+                )
+            }
+        }
+    }
 
-            // Local Saved Drawings Gallery
-            if (state.drawings.isNotEmpty()) {
-                Text("My Saved Drawings (${state.drawings.size})", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = InkDark)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    if (showGallery) {
+        AlertDialog(
+            onDismissRequest = { showGallery = false },
+            title = { Text("My Saved Drawings (${state.drawings.size})", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold) },
+            text = {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.heightIn(max = 360.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     items(state.drawings) { d ->
                         val bmp = remember(d.filePath) { runCatching { BitmapFactory.decodeFile(d.filePath) }.getOrNull() }
-                        Surface(shape = RoundedCornerShape(18.dp), color = CardWhite, shadowElevation = 3.dp) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = CardWhite, shadowElevation = 2.dp) {
                             Column(modifier = Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (bmp != null) {
                                     Image(
                                         bitmap = bmp.asImageBitmap(),
                                         contentDescription = d.title,
                                         contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(92.dp)
-                                            .clip(RoundedCornerShape(14.dp))
+                                        modifier = Modifier.size(92.dp).clip(RoundedCornerShape(12.dp))
                                     )
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(d.title, fontFamily = FredokaFontFamily, fontSize = 11.sp, color = InkSoft)
+                                    Text(d.title, fontFamily = FredokaFontFamily, fontSize = 11.sp, color = InkSoft, maxLines = 1, modifier = Modifier.weight(1f))
                                     IconButton(onClick = { viewModel.deleteDrawing(d) }) {
                                         Icon(Icons.Rounded.Delete, contentDescription = "Delete drawing", tint = RosePink, modifier = Modifier.size(18.dp))
                                     }
@@ -359,8 +385,10 @@ fun DrawingColoringScreen(
                         }
                     }
                 }
+            },
+            confirmButton = {
+                TextButton(onClick = { showGallery = false }) { Text("Close") }
             }
-            Spacer(Modifier.height(16.dp))
-        }
+        )
     }
 }

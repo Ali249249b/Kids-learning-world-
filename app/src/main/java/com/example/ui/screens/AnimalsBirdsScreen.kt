@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -91,17 +92,18 @@ fun AnimalsBirdsScreen(
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 14.sp) }
+                    modifier = Modifier.height(42.dp),
+                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
                 )
             }
         }
         if (tabIndex == 0) {
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .padding(horizontal = 14.dp, vertical = 6.dp)
                     .fillMaxWidth()
-                    .height(112.dp)
-                    .clip(RoundedCornerShape(24.dp))
+                    .height(82.dp)
+                    .clip(RoundedCornerShape(20.dp))
             ) {
                 Image(
                     painter = painterResource(R.drawable.img_safari_island),
@@ -179,58 +181,64 @@ fun AnimalsBirdsScreen(
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 640.dp)
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
                     .align(Alignment.CenterHorizontally)
-                    .padding(16.dp),
+                    .padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-                    Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        UrduText("اس جانور کو پہچانیں!", fontSize = 20.sp, color = MeadowGreen)
-                        Text("Which friend says \"${target.soundLabelEn}\"?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkDark, textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(10.dp))
+                Surface(modifier = Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        UrduText("اس جانور کو پہچانیں!", fontSize = 18.sp, color = MeadowGreen, lineHeightFactor = 1.45f)
+                        Text("Which friend says \"${target.soundLabelEn}\"?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = InkDark, textAlign = TextAlign.Center)
                         ToyButton(
                             text = "Play Animal Sound",
                             icon = Icons.AutoMirrored.Rounded.VolumeUp,
                             color = MeadowGreen,
-                            onClick = { viewModel.soundEngine.playAnimalSound(target.synthKind) }
+                            compact = true,
+                            onClick = { viewModel.soundEngine.playAnimalSound(target.synthKind) },
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        Spacer(Modifier.height(16.dp))
-                        options.chunked(2).forEach { pair ->
-                            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                pair.forEach { opt ->
-                                    val isPicked = picked == opt.id
-                                    val right = opt.id == target.id
-                                    Surface(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(112.dp)
-                                            .clickable {
-                                                picked = opt.id
-                                                viewModel.recordQuizAnswer(CategoryId.ANIMALS_BIRDS, right, if (right) "animal_q_${target.id}" else null)
-                                            },
-                                        shape = RoundedCornerShape(22.dp),
-                                        color = when {
-                                            isPicked && right -> MeadowGreen
-                                            isPicked && !right -> Color(0xFFFF8A65)
-                                            else -> MeadowGreenSoft
-                                        }
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
+                        Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            options.chunked(2).forEach { pair ->
+                                Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    pair.forEach { opt ->
+                                        val isPicked = picked == opt.id
+                                        val right = opt.id == target.id
+                                        Surface(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxHeight()
+                                                .clickable {
+                                                    picked = opt.id
+                                                    viewModel.recordQuizAnswer(CategoryId.ANIMALS_BIRDS, right, if (right) "animal_q_${target.id}" else null)
+                                                },
+                                            shape = RoundedCornerShape(20.dp),
+                                            color = when {
+                                                isPicked && right -> MeadowGreen
+                                                isPicked && !right -> Color(0xFFFF8A65)
+                                                else -> MeadowGreenSoft
+                                            }
                                         ) {
-                                            Text(opt.emoji, fontSize = 40.sp)
-                                            Text(opt.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, color = if (isPicked) CardWhite else InkDark)
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.Center
+                                            ) {
+                                                Text(opt.emoji, fontSize = 38.sp)
+                                                Text(opt.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isPicked) CardWhite else InkDark)
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                         if (picked == target.id) {
-                            Spacer(Modifier.height(12.dp))
-                            ToyButton(text = "Next Animal →", color = MeadowGreen, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+                            ToyButton(text = "Next Animal →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
                         }
                     }
                 }

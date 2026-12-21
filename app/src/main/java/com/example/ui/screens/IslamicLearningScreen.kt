@@ -98,8 +98,9 @@ fun IslamicLearningScreen(
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
+                    modifier = Modifier.height(42.dp),
                     text = {
-                        Text("${s.labelEn} • ${s.labelUr}", fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1)
+                        Text("${s.labelEn} • ${s.labelUr}", fontFamily = FredokaFontFamily, fontSize = 12.sp, maxLines = 1)
                     }
                 )
             }
@@ -116,8 +117,8 @@ fun IslamicLearningScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(126.dp)
-                        .clip(RoundedCornerShape(26.dp))
+                        .height(92.dp)
+                        .clip(RoundedCornerShape(22.dp))
                 ) {
                     Image(
                         painter = painterResource(R.drawable.img_islamic_meadow),

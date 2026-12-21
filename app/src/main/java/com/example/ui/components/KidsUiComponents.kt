@@ -117,7 +117,8 @@ fun UrduText(
     fontSize: TextUnit = 18.sp,
     fontWeight: FontWeight = FontWeight.Normal,
     textAlign: TextAlign = TextAlign.Start,
-    maxLines: Int = Int.MAX_VALUE
+    maxLines: Int = Int.MAX_VALUE,
+    lineHeightFactor: Float = 1.95f
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Text(
@@ -127,7 +128,7 @@ fun UrduText(
             style = androidx.compose.ui.text.TextStyle(
                 fontFamily = UrduNastaliqFontFamily,
                 fontSize = fontSize,
-                lineHeight = fontSize * 1.95f,
+                lineHeight = fontSize * lineHeightFactor,
                 fontWeight = fontWeight,
                 textAlign = textAlign,
                 textDirection = androidx.compose.ui.text.style.TextDirection.Rtl,
@@ -191,18 +192,20 @@ fun ToyButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     isUrdu: Boolean = false,
+    compact: Boolean = false,
     testTag: String? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val pressOffset by animateDpAsState(if (pressed && enabled) 4.dp else 0.dp, label = "press")
-    val bottomLip = 5.dp
+    val bottomLip = if (compact) 3.dp else 4.dp
+    val pressOffset by animateDpAsState(if (pressed && enabled) bottomLip - 1.dp else 0.dp, label = "press")
+    val shapeRadius = if (compact) 16.dp else 20.dp
 
     Box(
         modifier = modifier
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .heightIn(min = if (compact) 46.dp else 48.dp)
+            .clip(RoundedCornerShape(shapeRadius))
             .background(if (enabled) shadowColor else Color(0xFFCBD5E1))
             .clickable(
                 enabled = enabled,
@@ -216,10 +219,10 @@ fun ToyButton(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .heightIn(min = if (compact) 43.dp else 44.dp)
+                .clip(RoundedCornerShape(shapeRadius))
                 .background(if (enabled) color else Color(0xFFE2E8F0))
-                .padding(horizontal = 20.dp, vertical = 10.dp),
+                .padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 6.dp else 8.dp),
             contentAlignment = Alignment.Center
         ) {
             Row(
@@ -231,16 +234,17 @@ fun ToyButton(
                         imageVector = icon,
                         contentDescription = null,
                         tint = if (enabled) contentColor else InkSoft,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(if (compact) 18.dp else 21.dp)
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(if (compact) 5.dp else 7.dp))
                 }
                 if (isUrdu) {
                     UrduText(
                         text = text,
                         color = if (enabled) contentColor else InkSoft,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = if (compact) 15.sp else 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        lineHeightFactor = 1.55f
                     )
                 } else {
                     Text(
@@ -248,7 +252,7 @@ fun ToyButton(
                         color = if (enabled) contentColor else InkSoft,
                         fontFamily = FredokaFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        fontSize = if (compact) 13.sp else 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -266,30 +270,30 @@ fun StarPill(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = 40.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = Color(0xFFFFF8E1),
         shadowElevation = 2.dp
     ) {
         Row(
             modifier = Modifier
-                .border(1.5.dp, SunGold, RoundedCornerShape(24.dp))
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .border(1.5.dp, SunGold, RoundedCornerShape(20.dp))
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = Icons.Rounded.Star,
                 contentDescription = "Stars earned",
                 tint = SunGold,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(19.dp)
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(4.dp))
             Text(
                 text = stars.toString(),
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
+                fontSize = 15.sp,
                 color = SunGoldDark
             )
         }
@@ -309,7 +313,7 @@ fun TopGameBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
@@ -330,18 +334,8 @@ fun TopGameBar(
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             if (lang == AppLanguage.URDU) {
-                UrduText(titleUr, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                UrduText(titleUr, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 1.5f)
             } else if (lang == AppLanguage.ENGLISH) {
-                Text(
-                    titleEn,
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    color = InkDark,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            } else {
                 Text(
                     titleEn,
                     fontFamily = FredokaFontFamily,
@@ -351,7 +345,17 @@ fun TopGameBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                UrduText(titleUr, fontSize = 13.sp, color = InkSoft, maxLines = 1)
+            } else {
+                Text(
+                    titleEn,
+                    fontFamily = FredokaFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = InkDark,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                UrduText(titleUr, fontSize = 12.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.4f)
             }
         }
         if (onRepeatAudio != null) {
@@ -385,48 +389,58 @@ fun TeacherBanner(
     messageEn: String,
     messageUr: String,
     onSpeak: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     val lang = LocalAppLanguage.current
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onSpeak),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(if (compact) 20.dp else 24.dp),
         color = CardWhite,
-        shadowElevation = 4.dp
+        shadowElevation = 3.dp
     ) {
         Row(
             modifier = Modifier
-                .border(2.dp, character.accentColor.copy(alpha = 0.25f), RoundedCornerShape(24.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .border(2.dp, character.accentColor.copy(alpha = 0.25f), RoundedCornerShape(if (compact) 20.dp else 24.dp))
+                .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = if (compact) 6.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CartoonCharacter3D(
                 character = character,
                 mood = mood,
                 isSpeaking = isSpeaking,
-                modifier = Modifier.size(74.dp),
+                modifier = Modifier.size(if (compact) 58.dp else 68.dp),
                 onTap = onSpeak
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (lang == AppLanguage.URDU) character.nameUr else character.nameEn,
                     fontFamily = if (lang == AppLanguage.URDU) UrduNastaliqFontFamily else FredokaFontFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
-                    color = character.accentColor
+                    fontSize = 12.sp,
+                    color = character.accentColor,
+                    maxLines = 1
                 )
                 if (lang == AppLanguage.URDU || lang == AppLanguage.BILINGUAL) {
-                    UrduText(text = messageUr, fontSize = 14.sp, color = InkDark)
+                    UrduText(
+                        text = messageUr,
+                        fontSize = if (compact) 13.sp else 14.sp,
+                        color = InkDark,
+                        maxLines = if (compact) 1 else 2,
+                        lineHeightFactor = 1.55f
+                    )
                 }
                 if (lang == AppLanguage.ENGLISH || lang == AppLanguage.BILINGUAL) {
                     Text(
                         text = messageEn,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (lang == AppLanguage.BILINGUAL) InkSoft else InkDark
+                        color = if (lang == AppLanguage.BILINGUAL) InkSoft else InkDark,
+                        maxLines = if (compact) 1 else 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -436,7 +450,7 @@ fun TeacherBanner(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(38.dp)
                         .clip(CircleShape)
                         .background(character.accentColor.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center
@@ -444,7 +458,8 @@ fun TeacherBanner(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                         contentDescription = stringResource(R.string.cd_listen),
-                        tint = character.accentColor
+                        tint = character.accentColor,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -463,7 +478,9 @@ fun SpeakPracticeButton(
     modifier: Modifier = Modifier,
     expectedTargets: List<String> = listOf(targetWord),
     buttonLabel: String = "Say It!",
-    isUrduMode: Boolean = false
+    isUrduMode: Boolean = false,
+    compact: Boolean = false,
+    showNote: Boolean = true
 ) {
     val context = LocalContext.current
     var listening by remember { mutableStateOf(false) }
@@ -558,40 +575,45 @@ fun SpeakPracticeButton(
             color = if (listening) SunGold else MeadowGreen,
             contentColor = if (listening) InkDark else CardWhite,
             isUrdu = false,
+            compact = compact,
             onClick = {
                 val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
                 if (granted) startListening() else permLauncher.launch(Manifest.permission.RECORD_AUDIO)
             },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            modifier = Modifier.fillMaxWidth(),
             testTag = "mic_practice_button"
         )
         if (statusEn.isNotEmpty() || statusUr.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(2.dp))
             val feedbackColor = when (lastMatched) {
                 true -> MeadowGreen
                 false -> Color(0xFFE65100)
                 null -> InkSoft
             }
             if (isUrduMode && statusUr.isNotEmpty()) {
-                UrduText(statusUr, fontSize = 15.sp, color = feedbackColor, textAlign = TextAlign.Center)
+                UrduText(statusUr, fontSize = 13.sp, color = feedbackColor, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 1.45f)
             }
             if (statusEn.isNotEmpty()) {
                 Text(
                     statusEn,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = feedbackColor,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
-        if (isUrduMode) {
-            Spacer(Modifier.height(2.dp))
+        if (isUrduMode && showNote) {
             Text(
-                text = if (available) "Note: Pakistani Urdu speech accuracy depends on device voice support."
-                else "Mic practice unavailable on this device — Listen audio stays ready!",
+                text = if (available) "Speech accuracy depends on device Urdu support."
+                else "Mic unavailable — Listen audio stays ready!",
                 style = MaterialTheme.typography.labelSmall,
                 color = InkSoft,
-                textAlign = TextAlign.Center
+                fontSize = 10.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

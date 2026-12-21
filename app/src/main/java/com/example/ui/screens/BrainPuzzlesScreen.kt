@@ -7,18 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -52,7 +48,6 @@ import com.example.ui.theme.CardWhite
 import com.example.ui.theme.FredokaFontFamily
 import com.example.ui.theme.IndigoNight
 import com.example.ui.theme.IndigoNightSoft
-import com.example.ui.theme.InkDark
 import com.example.ui.theme.InkSoft
 import com.example.ui.theme.MeadowGreen
 import com.example.ui.theme.SkyCream
@@ -60,7 +55,7 @@ import com.example.ui.theme.SunGold
 import com.example.ui.viewmodel.KidsUiState
 import com.example.ui.viewmodel.KidsViewModel
 
-// SCREEN 14: Brain Puzzles (Sliding Jigsaw, Easy Maze, Pattern Recognition, Spot the Difference)
+// SCREEN 14: Brain Puzzles — Single-Screen Responsive Portrait Layout
 @Composable
 fun BrainPuzzlesScreen(
     state: KidsUiState,
@@ -82,37 +77,38 @@ fun BrainPuzzlesScreen(
             onBack = onBack,
             accentColor = IndigoNight
         )
-        ScrollableTabRow(selectedTabIndex = tabIndex, containerColor = CardWhite, contentColor = IndigoNight, edgePadding = 12.dp) {
+        ScrollableTabRow(selectedTabIndex = tabIndex, containerColor = CardWhite, contentColor = IndigoNight, edgePadding = 10.dp) {
             tabs.forEachIndexed { idx, label ->
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 14.sp) }
+                    modifier = Modifier.height(42.dp),
+                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
                 )
             }
         }
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 640.dp)
+                .weight(1f)
+                .fillMaxWidth()
+                .widthIn(max = 600.dp)
                 .align(Alignment.CenterHorizontally)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            val gameMod = Modifier.weight(1f).fillMaxWidth()
             when (tabIndex) {
-                0 -> EasyMazeGame(viewModel)
-                1 -> PatternRecognitionGame(viewModel)
-                2 -> SlidingJigsawGame(viewModel)
-                else -> SpotDifferenceGame(viewModel)
+                0 -> EasyMazeGame(viewModel, gameMod)
+                1 -> PatternRecognitionGame(viewModel, gameMod)
+                2 -> SlidingJigsawGame(viewModel, gameMod)
+                else -> SpotDifferenceGame(viewModel, gameMod)
             }
         }
     }
 }
 
 @Composable
-private fun EasyMazeGame(viewModel: KidsViewModel) {
-    // 0 = path, 1 = wall, 2 = goal
+private fun EasyMazeGame(viewModel: KidsViewModel, modifier: Modifier = Modifier) {
     val maze = remember {
         listOf(
             listOf(0, 0, 1, 0, 0),
@@ -141,16 +137,25 @@ private fun EasyMazeGame(viewModel: KidsViewModel) {
         }
     }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Guide Your Friend to the Star!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = IndigoNight)
-            UrduText("راستہ تلاش کر کے ستارے تک پہنچیں", fontSize = 14.sp, color = InkSoft)
-            Spacer(Modifier.height(10.dp))
-            Column(modifier = Modifier.fillMaxWidth().widthIn(max = 310.dp)) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text("Guide Your Friend to the Star!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = IndigoNight)
+            UrduText("راستہ تلاش کر کے ستارے تک پہنچیں", fontSize = 13.sp, color = InkSoft, lineHeightFactor = 1.4f)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .widthIn(max = 310.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
                 maze.forEachIndexed { r, row ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         row.forEachIndexed { c, cell ->
                             val isPlayer = pos == (r to c)
@@ -162,8 +167,8 @@ private fun EasyMazeGame(viewModel: KidsViewModel) {
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .aspectRatio(1f)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(12.dp))
                                     .background(bg),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -174,25 +179,24 @@ private fun EasyMazeGame(viewModel: KidsViewModel) {
                                         cell == 1 -> "🌳"
                                         else -> ""
                                     },
-                                    fontSize = 22.sp
+                                    fontSize = 21.sp
                                 )
                             }
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Compact D-pad controls
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MazeArrowButton(Icons.Rounded.KeyboardArrowUp, "Move Up") { move(-1, 0) }
-                Row(horizontalArrangement = Arrangement.spacedBy(42.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(38.dp)) {
                     MazeArrowButton(Icons.AutoMirrored.Rounded.ArrowBack, "Move Left") { move(0, -1) }
                     MazeArrowButton(Icons.AutoMirrored.Rounded.ArrowForward, "Move Right") { move(0, 1) }
                 }
                 MazeArrowButton(Icons.Rounded.KeyboardArrowDown, "Move Down") { move(1, 0) }
             }
             if (won) {
-                Spacer(Modifier.height(10.dp))
-                ToyButton(text = "Restart Maze", color = MeadowGreen, onClick = { pos = 0 to 0; won = false }, modifier = Modifier.fillMaxWidth())
+                ToyButton(text = "Restart Maze", color = MeadowGreen, compact = true, onClick = { pos = 0 to 0; won = false }, modifier = Modifier.fillMaxWidth())
             }
         }
     }
@@ -200,7 +204,7 @@ private fun EasyMazeGame(viewModel: KidsViewModel) {
 
 @Composable
 private fun MazeArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, cd: String, onClick: () -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), color = IndigoNight, shadowElevation = 3.dp) {
+    Surface(shape = RoundedCornerShape(14.dp), color = IndigoNight, shadowElevation = 2.dp) {
         IconButton(onClick = onClick) {
             Icon(icon, contentDescription = cd, tint = CardWhite)
         }
@@ -208,7 +212,7 @@ private fun MazeArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVecto
 }
 
 @Composable
-private fun PatternRecognitionGame(viewModel: KidsViewModel) {
+private fun PatternRecognitionGame(viewModel: KidsViewModel, modifier: Modifier = Modifier) {
     val puzzles = remember {
         listOf(
             Triple(listOf("🍎", "🍌", "🍎", "🍌"), "🍎", listOf("🍎", "🍇", "🍉", "⭐")),
@@ -220,58 +224,65 @@ private fun PatternRecognitionGame(viewModel: KidsViewModel) {
     val (seq, answer, opts) = puzzles[round % puzzles.size]
     var picked by remember(round) { mutableStateOf<String?>(null) }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("What Comes Next?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = IndigoNight)
-            UrduText("آگے کیا آئے گا؟", fontSize = 16.sp, color = InkSoft)
-            Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(IndigoNightSoft, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 10.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("What Comes Next?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = IndigoNight)
+            UrduText("آگے کیا آئے گا؟", fontSize = 15.sp, color = InkSoft, lineHeightFactor = 1.45f)
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1f).background(IndigoNightSoft, RoundedCornerShape(20.dp)),
+                contentAlignment = Alignment.Center
             ) {
-                seq.forEach { Text(it, fontSize = 26.sp) }
-                Text("❓", fontSize = 26.sp)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    seq.forEach { Text(it, fontSize = 28.sp) }
+                    Text("❓", fontSize = 28.sp)
+                }
             }
-            Spacer(Modifier.height(16.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                opts.forEach { opt ->
-                    val isSel = picked == opt
-                    val right = opt == answer
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(72.dp)
-                            .clickable {
-                                picked = opt
-                                viewModel.recordQuizAnswer(CategoryId.BRAIN_PUZZLES, right, if (right) "pattern_$round" else null)
-                            },
-                        shape = RoundedCornerShape(18.dp),
-                        color = when {
-                            isSel && right -> MeadowGreen
-                            isSel && !right -> Color(0xFFFF8A65)
-                            else -> IndigoNightSoft
-                        }
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(opt, fontSize = 34.sp)
+            Column(modifier = Modifier.fillMaxWidth().weight(0.9f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                opts.chunked(2).forEach { pair ->
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { opt ->
+                            val isSel = picked == opt
+                            val right = opt == answer
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clickable {
+                                        picked = opt
+                                        viewModel.recordQuizAnswer(CategoryId.BRAIN_PUZZLES, right, if (right) "pattern_$round" else null)
+                                    },
+                                shape = RoundedCornerShape(18.dp),
+                                color = when {
+                                    isSel && right -> MeadowGreen
+                                    isSel && !right -> Color(0xFFFF8A65)
+                                    else -> IndigoNightSoft
+                                }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(opt, fontSize = 36.sp)
+                                }
+                            }
                         }
                     }
                 }
             }
             if (picked == answer) {
-                Spacer(Modifier.height(12.dp))
-                ToyButton(text = "Next Pattern →", color = MeadowGreen, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+                ToyButton(text = "Next Pattern →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
             }
         }
     }
 }
 
 @Composable
-private fun SlidingJigsawGame(viewModel: KidsViewModel) {
+private fun SlidingJigsawGame(viewModel: KidsViewModel, modifier: Modifier = Modifier) {
     val goal = listOf(1, 2, 3, 4, 5, 6, 7, 8, 0)
     var tiles by remember { mutableStateOf(listOf(1, 2, 3, 4, 0, 6, 7, 5, 8)) }
     val emojis = mapOf(1 to "🦁", 2 to "🐼", 3 to "🍎", 4 to "🌙", 5 to "⭐", 6 to "🦋", 7 to "🌸", 8 to "🚀", 0 to "")
@@ -292,22 +303,28 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel) {
         }
     }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Put Numbers 1–8 in Order!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = IndigoNight)
-            UrduText("۱ سے ۸ تک ترتیب میں رکھیں", fontSize = 14.sp, color = InkSoft)
-            Spacer(Modifier.height(12.dp))
-            Column(modifier = Modifier.fillMaxWidth().widthIn(max = 310.dp)) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Put Numbers 1–8 in Order!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = IndigoNight)
+            UrduText("۱ سے ۸ تک ترتیب میں رکھیں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.4f)
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().widthIn(max = 320.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 tiles.chunked(3).forEachIndexed { r, row ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEachIndexed { c, value ->
                             val idx = r * 3 + c
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .aspectRatio(1.08f)
+                                    .fillMaxHeight()
                                     .clickable(enabled = value != 0) { tapTile(idx) },
-                                shape = RoundedCornerShape(20.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 color = if (value == 0) Color(0xFFE2E8F0) else IndigoNightSoft,
                                 shadowElevation = if (value == 0) 0.dp else 3.dp
                             ) {
@@ -316,7 +333,7 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel) {
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     if (value != 0) {
-                                        Text(emojis[value].orEmpty(), fontSize = 26.sp)
+                                        Text(emojis[value].orEmpty(), fontSize = 28.sp)
                                         Text("$value", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, color = IndigoNight)
                                     }
                                 }
@@ -325,10 +342,10 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel) {
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
             ToyButton(
                 text = "Shuffle Puzzle",
                 color = IndigoNight,
+                compact = true,
                 onClick = { tiles = listOf(1, 2, 3, 4, 0, 6, 7, 5, 8) },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -337,59 +354,65 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel) {
 }
 
 @Composable
-private fun SpotDifferenceGame(viewModel: KidsViewModel) {
+private fun SpotDifferenceGame(viewModel: KidsViewModel, modifier: Modifier = Modifier) {
     val sceneA = listOf("☀️", "☁️", "🌳", "🌸", "🐶", "🏠")
     val sceneB = listOf("🌙", "☁️", "🌳", "🍓", "🐱", "🏠")
     val diffIndices = setOf(0, 3, 4)
     var found by remember { mutableStateOf<Set<Int>>(emptySet()) }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Text("Tap the 3 Differences!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = IndigoNight)
             Text("Found: ${found.size} / ${diffIndices.size}", fontFamily = FredokaFontFamily, color = MeadowGreen)
-            Spacer(Modifier.height(12.dp))
-            listOf("Garden A" to sceneA, "Garden B (Tap here!)" to sceneB).forEachIndexed { sceneIdx, (label, scene) ->
-                Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkSoft)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color(0xFFF1F8E9))
-                        .padding(horizontal = 6.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    scene.forEachIndexed { i, sym ->
-                        val isFound = found.contains(i) && sceneIdx == 1
-                        Box(
+            Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+                listOf("Garden A" to sceneA, "Garden B (Tap here!)" to sceneB).forEachIndexed { sceneIdx, (label, scene) ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkSoft)
+                        Row(
                             modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .border(if (isFound) 3.dp else 0.dp, MeadowGreen, RoundedCornerShape(12.dp))
-                                .clickable(enabled = sceneIdx == 1 && !found.contains(i)) {
-                                    if (diffIndices.contains(i)) {
-                                        val next = found + i
-                                        found = next
-                                        viewModel.soundEngine.playSuccess()
-                                        if (next.size == diffIndices.size) {
-                                            viewModel.completeLesson(CategoryId.BRAIN_PUZZLES, "diff_1", 3, celebrate = true)
-                                        }
-                                    } else {
-                                        viewModel.soundEngine.playGentleTryAgain()
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Color(0xFFF1F8E9))
+                                .padding(horizontal = 6.dp, vertical = 14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(sym, fontSize = 22.sp)
+                            scene.forEachIndexed { i, sym ->
+                                val isFound = found.contains(i) && sceneIdx == 1
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 54.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .border(if (isFound) 3.dp else 0.dp, MeadowGreen, RoundedCornerShape(12.dp))
+                                        .clickable(enabled = sceneIdx == 1 && !found.contains(i)) {
+                                            if (diffIndices.contains(i)) {
+                                                val next = found + i
+                                                found = next
+                                                viewModel.soundEngine.playSuccess()
+                                                if (next.size == diffIndices.size) {
+                                                    viewModel.completeLesson(CategoryId.BRAIN_PUZZLES, "diff_1", 3, celebrate = true)
+                                                }
+                                            } else {
+                                                viewModel.soundEngine.playGentleTryAgain()
+                                            }
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(sym, fontSize = 24.sp)
+                                }
+                            }
                         }
                     }
                 }
             }
             if (found.size == diffIndices.size) {
-                Spacer(Modifier.height(10.dp))
-                ToyButton(text = "Play Again!", color = MeadowGreen, onClick = { found = emptySet() }, modifier = Modifier.fillMaxWidth())
+                ToyButton(text = "Play Again!", color = MeadowGreen, compact = true, onClick = { found = emptySet() }, modifier = Modifier.fillMaxWidth())
             }
         }
     }

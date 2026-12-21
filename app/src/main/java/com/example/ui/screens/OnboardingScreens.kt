@@ -25,10 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -184,9 +182,9 @@ fun WelcomeScreen(
                 .fillMaxSize()
                 .widthIn(max = 600.dp)
                 .align(Alignment.Center)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 18.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -211,13 +209,12 @@ fun WelcomeScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
-                    .clip(RoundedCornerShape(30.dp))
-                    .border(3.dp, CardWhite, RoundedCornerShape(30.dp))
+                    .weight(1f)
+                    .clip(RoundedCornerShape(28.dp))
+                    .border(3.dp, CardWhite, RoundedCornerShape(28.dp))
             ) {
                 Image(
                     painter = painterResource(R.drawable.img_companions_group),
@@ -226,32 +223,29 @@ fun WelcomeScreen(
                     modifier = Modifier.fillMaxSize()
                 )
             }
-            Spacer(Modifier.height(14.dp))
             Text(
                 text = "Welcome to\nKids Learning World!",
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                lineHeight = 34.sp,
+                fontSize = 26.sp,
+                lineHeight = 31.sp,
                 color = SkyBlue,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(4.dp))
             UrduText(
                 text = "خوش آمدید! کھیلیں، سنیں اور سیکھیں",
-                fontSize = 19.sp,
+                fontSize = 18.sp,
                 color = IslamicEmerald,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                lineHeightFactor = 1.45f
             )
-            Spacer(Modifier.height(8.dp))
             Text(
-                text = "Explore Urdu & English alphabets, numbers, 3D shapes, animals, Islamic duas, puzzles, and drawing — completely offline and ad-free.",
-                style = MaterialTheme.typography.bodyMedium,
+                text = "Explore Urdu & English alphabets, numbers, 3D shapes, animals, Islamic duas, puzzles, and drawing — offline and ad-free.",
+                style = MaterialTheme.typography.bodySmall,
                 color = InkSoft,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 8.dp)
+                modifier = Modifier.padding(horizontal = 6.dp)
             )
-            Spacer(Modifier.height(18.dp))
             ToyButton(
                 text = "Start Adventure!",
                 icon = Icons.Rounded.PlayArrow,
@@ -260,17 +254,15 @@ fun WelcomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "start_adventure_button"
             )
-            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Shield, contentDescription = null, tint = IslamicEmerald, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
+                Icon(Icons.Rounded.Shield, contentDescription = null, tint = IslamicEmerald, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(5.dp))
                 Text(
                     stringResource(R.string.safe_kids_pledge),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = InkSoft
                 )
             }
-            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -303,114 +295,111 @@ fun LanguageSelectionScreen(
         )
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .widthIn(max = 600.dp)
                 .align(Alignment.CenterHorizontally)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             CartoonCharacter3D(
                 character = state.selectedCharacter,
                 mood = CharacterMood.TALKING,
                 isSpeaking = state.isSpeaking,
-                modifier = Modifier.size(104.dp)
+                modifier = Modifier.size(78.dp)
             )
-            Spacer(Modifier.height(4.dp))
-            UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 18.sp, color = IslamicEmerald)
-            Text(
-                "Pick how your teachers will talk to you!",
-                fontFamily = FredokaFontFamily,
-                fontSize = 14.sp,
-                color = InkSoft,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(10.dp))
-            options.forEach { (lang, descEn, descUr) ->
-                val selected = state.language == lang
-                val accent = when (lang) {
-                    AppLanguage.URDU -> IslamicEmerald
-                    AppLanguage.ENGLISH -> SkyBlue
-                    AppLanguage.BILINGUAL -> RoyalPlum
-                }
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 5.dp)
-                        .testTag("lang_option_${lang.code}")
-                        .clickable { viewModel.setLanguage(lang) },
-                    shape = RoundedCornerShape(22.dp),
-                    color = if (selected) accent.copy(alpha = 0.12f) else CardWhite,
-                    shadowElevation = if (selected) 4.dp else 2.dp
-                ) {
-                    Row(
+            UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 17.sp, color = IslamicEmerald, lineHeightFactor = 1.4f)
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+            ) {
+                options.forEach { (lang, descEn, descUr) ->
+                    val selected = state.language == lang
+                    val accent = when (lang) {
+                        AppLanguage.URDU -> IslamicEmerald
+                        AppLanguage.ENGLISH -> SkyBlue
+                        AppLanguage.BILINGUAL -> RoyalPlum
+                    }
+                    Surface(
                         modifier = Modifier
-                            .border(
-                                width = if (selected) 3.dp else 1.5.dp,
-                                color = if (selected) accent else Color(0xFFE2E8F0),
-                                shape = RoundedCornerShape(22.dp)
-                            )
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .testTag("lang_option_${lang.code}")
+                            .clickable { viewModel.setLanguage(lang) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (selected) accent.copy(alpha = 0.12f) else CardWhite,
+                        shadowElevation = if (selected) 4.dp else 2.dp
                     ) {
-                        Box(
+                        Row(
                             modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(accent),
-                            contentAlignment = Alignment.Center
+                                .border(
+                                    width = if (selected) 2.5.dp else 1.5.dp,
+                                    color = if (selected) accent else Color(0xFFE2E8F0),
+                                    shape = RoundedCornerShape(20.dp)
+                                )
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = when (lang) {
-                                    AppLanguage.URDU -> "ا"
-                                    AppLanguage.ENGLISH -> "A"
-                                    AppLanguage.BILINGUAL -> "اA"
-                                },
-                                fontFamily = FredokaFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 22.sp,
-                                color = CardWhite
-                            )
-                        }
-                        Spacer(Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = lang.labelEn,
-                                fontFamily = FredokaFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                color = InkDark
-                            )
-                            UrduText(text = descUr, fontSize = 14.sp, color = InkSoft)
-                            Text(text = descEn, style = MaterialTheme.typography.bodyMedium, color = InkSoft)
-                        }
-                        if (selected) {
-                            Icon(
-                                Icons.Rounded.CheckCircle,
-                                contentDescription = "Selected",
-                                tint = accent,
-                                modifier = Modifier.size(30.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(accent),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = when (lang) {
+                                        AppLanguage.URDU -> "ا"
+                                        AppLanguage.ENGLISH -> "A"
+                                        AppLanguage.BILINGUAL -> "اA"
+                                    },
+                                    fontFamily = FredokaFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 20.sp,
+                                    color = CardWhite
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = lang.labelEn,
+                                    fontFamily = FredokaFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp,
+                                    color = InkDark,
+                                    maxLines = 1
+                                )
+                                UrduText(text = descUr, fontSize = 13.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.4f)
+                                Text(text = descEn, style = MaterialTheme.typography.labelSmall, color = InkSoft, maxLines = 1)
+                            }
+                            if (selected) {
+                                Icon(
+                                    Icons.Rounded.CheckCircle,
+                                    contentDescription = "Selected",
+                                    tint = accent,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
             if (!state.urduVoiceReady) {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = Color(0xFFFFF8E1),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Tip: Urdu text uses Nastaliq offline. For spoken Urdu voices, install an Urdu (Pakistan) voice pack in Android Settings. Gentle chimes play anytime!",
-                        style = MaterialTheme.typography.labelMedium,
+                        text = "Tip: Urdu Nastaliq works offline; install Urdu (PK) voice pack for spoken Urdu.",
+                        style = MaterialTheme.typography.labelSmall,
                         color = SunGoldDark,
-                        modifier = Modifier.padding(12.dp)
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
             }
-            Spacer(Modifier.height(14.dp))
             ToyButton(
                 text = "Next: Pick Your Friend",
                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
@@ -419,7 +408,6 @@ fun LanguageSelectionScreen(
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "lang_continue_button"
             )
-            Spacer(Modifier.height(10.dp))
         }
     }
 }
@@ -447,48 +435,41 @@ fun CharacterSelectionScreen(
         )
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .widthIn(max = 600.dp)
                 .align(Alignment.CenterHorizontally)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(bottom = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 16.dp)
                     .fillMaxWidth()
-                    .height(198.dp)
-                    .clip(RoundedCornerShape(30.dp))
+                    .weight(1f)
+                    .clip(RoundedCornerShape(28.dp))
                     .background(Brush.verticalGradient(listOf(CardWhite, active.accentColor.copy(alpha = 0.14f))))
-                    .border(2.dp, active.accentColor.copy(alpha = 0.35f), RoundedCornerShape(30.dp)),
+                    .border(2.dp, active.accentColor.copy(alpha = 0.35f), RoundedCornerShape(28.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 CartoonCharacter3D(
                     character = active,
                     mood = state.teacherMood,
                     isSpeaking = state.isSpeaking,
-                    modifier = Modifier.size(182.dp),
+                    modifier = Modifier.size(168.dp),
                     onTap = { viewModel.speakTeacher(active.greetingEn, active.greetingUr, CharacterMood.HAPPY) }
                 )
             }
-            Spacer(Modifier.height(10.dp))
             BilingualText(
                 en = "${active.nameEn} • ${active.roleEn}",
                 ur = "${active.nameUr} — ${active.roleUr}",
-                enSize = 18.sp,
-                urSize = 18.sp,
+                enSize = 17.sp,
+                urSize = 17.sp,
                 color = active.accentColor,
                 horizontalAlignment = Alignment.CenterHorizontally,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Tap any character to hear them say Salam!",
-                style = MaterialTheme.typography.bodyMedium,
-                color = InkSoft
-            )
-            Spacer(Modifier.height(12.dp))
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)

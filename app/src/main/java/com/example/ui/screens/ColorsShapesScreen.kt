@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,10 +21,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Surface
@@ -91,29 +90,36 @@ fun ColorsShapesScreen(
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 14.sp) }
+                    modifier = Modifier.height(42.dp),
+                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
                 )
             }
         }
         when (tabIndex) {
             0 -> Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 640.dp)
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
                     .align(Alignment.CenterHorizontally)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(32.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    shape = RoundedCornerShape(28.dp),
                     color = CardWhite,
-                    shadowElevation = 5.dp
+                    shadowElevation = 4.dp
                 ) {
                     Column(
-                        modifier = Modifier.padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("Drag to spin in 3D!", fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkSoft)
                         InteractiveShape3D(
@@ -121,16 +127,19 @@ fun ColorsShapesScreen(
                             baseColor = activeShape.color,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(196.dp)
+                                .weight(1f)
                         )
-                        Text(activeShape.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = activeShape.color)
-                        UrduText(activeShape.nameUr, fontSize = 22.sp, color = InkDark)
-                        Text("${activeShape.sidesLabel} • Like a ${activeShape.exampleEn}", fontFamily = FredokaFontFamily, fontSize = 14.sp, color = InkSoft)
-                        Spacer(Modifier.height(12.dp))
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(activeShape.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = activeShape.color)
+                            UrduText(activeShape.nameUr, fontSize = 20.sp, color = InkDark, lineHeightFactor = 1.45f)
+                            Text("${activeShape.sidesLabel} • Like a ${activeShape.exampleEn}", fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkSoft, maxLines = 1)
+                        }
+                        Spacer(Modifier.height(6.dp))
                         ToyButton(
                             text = "Listen • سنیں",
                             icon = Icons.AutoMirrored.Rounded.VolumeUp,
                             color = activeShape.color,
+                            compact = true,
                             onClick = {
                                 viewModel.speakTeacher("${activeShape.nameEn}, like a ${activeShape.exampleEn}", "${activeShape.nameUr}، جیسے ${activeShape.exampleUr}")
                                 viewModel.completeLesson(CategoryId.COLORS_SHAPES, "shape_${activeShape.id}", 1)
@@ -139,10 +148,10 @@ fun ColorsShapesScreen(
                         )
                     }
                 }
-                Spacer(Modifier.height(14.dp))
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    contentPadding = PaddingValues(horizontal = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     items(shapes) { s ->
                         val sel = s.id == activeShape.id
@@ -154,16 +163,16 @@ fun ColorsShapesScreen(
                                     viewModel.speakTeacher(s.nameEn, s.nameUr)
                                     viewModel.completeLesson(CategoryId.COLORS_SHAPES, "shape_${s.id}", 1)
                                 },
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(16.dp),
                             color = if (sel) s.color else CardWhite,
                             shadowElevation = 2.dp
                         ) {
                             Column(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text(s.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, color = if (sel) CardWhite else InkDark)
-                                UrduText(s.nameUr, fontSize = 13.sp, color = if (sel) CardWhite else InkSoft)
+                                Text(s.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (sel) CardWhite else InkDark)
+                                UrduText(s.nameUr, fontSize = 12.sp, color = if (sel) CardWhite else InkSoft, lineHeightFactor = 1.35f)
                             }
                         }
                     }
@@ -210,14 +219,16 @@ fun ColorsShapesScreen(
             }
             else -> Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 640.dp)
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
                     .align(Alignment.CenterHorizontally)
-                    .padding(16.dp)
+                    .padding(12.dp)
             ) {
                 ColorQuizGame(
                     colors = colors,
-                    onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.COLORS_SHAPES, ok, if (ok) key else null) }
+                    onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.COLORS_SHAPES, ok, if (ok) key else null) },
+                    modifier = Modifier.weight(1f).fillMaxWidth()
                 )
             }
         }
@@ -227,7 +238,8 @@ fun ColorsShapesScreen(
 @Composable
 private fun ColorQuizGame(
     colors: List<com.example.data.model.ColorItem>,
-    onAnswer: (Boolean, String) -> Unit
+    onAnswer: (Boolean, String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var round by remember { mutableIntStateOf(0) }
     val target = remember(round) { colors.random() }
@@ -236,44 +248,48 @@ private fun ColorQuizGame(
     }
     var pickedId by remember(round) { mutableStateOf<String?>(null) }
 
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Find the color:", fontFamily = FredokaFontFamily, fontSize = 18.sp, color = InkSoft)
-            Text("${target.nameEn} ${target.emoji}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = InkDark)
-            UrduText(target.nameUr, fontSize = 22.sp, color = BerryCoral)
-            Spacer(Modifier.height(18.dp))
-            options.chunked(2).forEach { pair ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    pair.forEach { opt ->
-                        val isPicked = pickedId == opt.id
-                        val right = opt.id == target.id
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(92.dp)
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(opt.color)
-                                .border(
-                                    width = if (isPicked) 5.dp else 2.dp,
-                                    color = if (isPicked && right) MeadowGreen else if (isPicked) InkDark else Color(0x33000000),
-                                    shape = RoundedCornerShape(22.dp)
-                                )
-                                .clickable {
-                                    pickedId = opt.id
-                                    onAnswer(right, "color_quiz_${target.id}")
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isPicked && right) {
-                                Text("★", fontSize = 36.sp, color = CardWhite)
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Find the color:", fontFamily = FredokaFontFamily, fontSize = 16.sp, color = InkSoft)
+            Text("${target.nameEn} ${target.emoji}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = InkDark)
+            UrduText(target.nameUr, fontSize = 20.sp, color = BerryCoral, lineHeightFactor = 1.45f)
+            Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                options.chunked(2).forEach { pair ->
+                    Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { opt ->
+                            val isPicked = pickedId == opt.id
+                            val right = opt.id == target.id
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(opt.color)
+                                    .border(
+                                        width = if (isPicked) 5.dp else 2.dp,
+                                        color = if (isPicked && right) MeadowGreen else if (isPicked) InkDark else Color(0x33000000),
+                                        shape = RoundedCornerShape(20.dp)
+                                    )
+                                    .clickable {
+                                        pickedId = opt.id
+                                        onAnswer(right, "color_quiz_${target.id}")
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isPicked && right) {
+                                    Text("★", fontSize = 36.sp, color = CardWhite)
+                                }
                             }
                         }
                     }
                 }
             }
             if (pickedId == target.id) {
-                Spacer(Modifier.height(12.dp))
-                ToyButton(text = "Next Color →", color = MeadowGreen, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+                ToyButton(text = "Next Color →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
             }
         }
     }

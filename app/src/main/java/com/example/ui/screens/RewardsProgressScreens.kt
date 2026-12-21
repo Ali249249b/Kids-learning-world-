@@ -90,26 +90,26 @@ fun RewardsScreen(
                 .widthIn(max = 680.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = SunGoldDark, modifier = Modifier.size(30.dp))
+                Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = SunGoldDark, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Rewards & Badges", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = InkDark)
+                    Text("Rewards & Badges", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = InkDark)
                     if (lang != AppLanguage.ENGLISH) {
-                        UrduText("انعامات اور تمغے", fontSize = 13.sp, color = SunGoldDark)
+                        UrduText("انعامات اور تمغے", fontSize = 12.sp, color = SunGoldDark, lineHeightFactor = 1.4f)
                     }
                 }
                 StarPill(stars = state.settings.totalStars)
             }
 
             // Summary medals card
-            Surface(shape = RoundedCornerShape(28.dp), color = CardWhite, shadowElevation = 4.dp) {
+            Surface(shape = RoundedCornerShape(22.dp), color = CardWhite, shadowElevation = 3.dp) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(18.dp),
+                        .padding(vertical = 10.dp, horizontal = 12.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     RewardStat("⭐", "${state.settings.totalStars}", "Stars")

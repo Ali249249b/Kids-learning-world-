@@ -255,24 +255,25 @@ fun SettingsScreen(
         )
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 680.dp)
+                .weight(1f)
+                .fillMaxWidth()
+                .widthIn(max = 600.dp)
                 .align(Alignment.CenterHorizontally)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SettingsControlsCard(state = state, viewModel = viewModel)
 
-            Surface(shape = RoundedCornerShape(24.dp), color = Color(0xFFE6F7ED)) {
-                Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFFE6F7ED)) {
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.WifiOff, contentDescription = null, tint = MeadowGreen)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column {
-                        Text(stringResource(R.string.offline_badge), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, color = MeadowGreen)
+                        Text(stringResource(R.string.offline_badge), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MeadowGreen)
                         Text(
-                            if (state.urduVoiceReady) "Urdu & English device voices ready!" else "English voice ready. Urdu Nastaliq text works offline; install Android Urdu (PK) voice pack for spoken Urdu.",
-                            style = MaterialTheme.typography.labelMedium,
+                            if (state.urduVoiceReady) "Urdu & English device voices ready!" else "English ready. Install Urdu (PK) voice pack for spoken Urdu.",
+                            style = MaterialTheme.typography.labelSmall,
                             color = InkSoft
                         )
                     }
@@ -283,30 +284,30 @@ fun SettingsScreen(
                 text = "Open Parent Dashboard",
                 icon = Icons.Rounded.Shield,
                 color = RoyalPlum,
+                compact = true,
                 onClick = onOpenParent,
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
 private fun SettingsControlsCard(state: KidsUiState, viewModel: KidsViewModel) {
-    Surface(shape = RoundedCornerShape(24.dp), color = CardWhite, shadowElevation = 3.dp) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Language Mode • زبان", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = InkDark)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Surface(shape = RoundedCornerShape(20.dp), color = CardWhite, shadowElevation = 3.dp) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Language Mode • زبان", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InkDark)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AppLanguage.entries.forEach { lang ->
                     val sel = state.language == lang
                     Surface(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { viewModel.setLanguage(lang) },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = if (sel) SkyBlue else SkyCreamAlt
                     ) {
-                        Column(modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = when (lang) {
                                     AppLanguage.URDU -> "اردو"
@@ -315,6 +316,7 @@ private fun SettingsControlsCard(state: KidsUiState, viewModel: KidsViewModel) {
                                 },
                                 fontFamily = FredokaFontFamily,
                                 fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
                                 color = if (sel) CardWhite else InkDark
                             )
                         }
@@ -322,19 +324,19 @@ private fun SettingsControlsCard(state: KidsUiState, viewModel: KidsViewModel) {
                 }
             }
 
-            Text("Voice Option • آواز", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = InkDark)
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Voice Option • آواز", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InkDark)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 VoiceGender.entries.forEach { vg ->
                     val sel = state.voiceGender == vg
                     Surface(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { viewModel.setVoiceGender(vg) },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = if (sel) IslamicEmerald else SkyCreamAlt
                     ) {
-                        Box(modifier = Modifier.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-                            Text(vg.labelEn, fontFamily = FredokaFontFamily, fontSize = 13.sp, color = if (sel) CardWhite else InkDark)
+                        Box(modifier = Modifier.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            Text(vg.labelEn, fontFamily = FredokaFontFamily, fontSize = 12.sp, color = if (sel) CardWhite else InkDark)
                         }
                     }
                 }
@@ -342,19 +344,20 @@ private fun SettingsControlsCard(state: KidsUiState, viewModel: KidsViewModel) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Speed, contentDescription = null, tint = SkyBlue)
-                Spacer(Modifier.width(8.dp))
-                Text("Speaking Speed: ${String.format("%.2fx", state.settings.speechSpeed)}", fontFamily = FredokaFontFamily, fontSize = 14.sp, color = InkDark)
+                Spacer(Modifier.width(6.dp))
+                Text("Speaking Speed: ${String.format("%.2fx", state.settings.speechSpeed)}", fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkDark)
             }
             Slider(
                 value = state.settings.speechSpeed,
                 onValueChange = { viewModel.setSpeechSpeed(it) },
                 valueRange = 0.6f..1.3f,
+                modifier = Modifier.height(28.dp),
                 colors = SliderDefaults.colors(thumbColor = SkyBlue, activeTrackColor = SkyBlue)
             )
 
             ToggleRow("Background Music • موسیقی", state.settings.musicEnabled) { viewModel.setMusicEnabled(it) }
             ToggleRow("Sound Effects • آوازیں", state.settings.sfxEnabled) { viewModel.setSfxEnabled(it) }
-            ToggleRow("Low-Graphics Mode (for older phones)", state.settings.lowGraphicsMode) { viewModel.setLowGraphicsMode(it) }
+            ToggleRow("Low-Graphics Mode", state.settings.lowGraphicsMode) { viewModel.setLowGraphicsMode(it) }
         }
     }
 }
