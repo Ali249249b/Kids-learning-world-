@@ -118,7 +118,7 @@ fun HomeDashboardScreen(
                 Surface(shape = CircleShape, color = CardWhite, shadowElevation = 2.dp) {
                     IconButton(
                         onClick = { onNavigate(ScreenRoute.CharacterSelect) },
-                        modifier = Modifier.testTag("home_character_switch")
+                        modifier = Modifier.size(42.dp).testTag("home_character_switch")
                     ) {
                         Icon(Icons.Rounded.SwapHoriz, contentDescription = "Switch character", tint = ch.accentColor)
                     }
@@ -127,7 +127,7 @@ fun HomeDashboardScreen(
                 Surface(shape = CircleShape, color = CardWhite, shadowElevation = 2.dp) {
                     IconButton(
                         onClick = { onNavigate(ScreenRoute.ParentDashboard) },
-                        modifier = Modifier.testTag("home_parent_button")
+                        modifier = Modifier.size(42.dp).testTag("home_parent_button")
                     ) {
                         Icon(Icons.Rounded.Shield, contentDescription = stringResource(R.string.cd_parent_gate), tint = RoyalPlum)
                     }
@@ -136,7 +136,7 @@ fun HomeDashboardScreen(
                 Surface(shape = CircleShape, color = CardWhite, shadowElevation = 2.dp) {
                     IconButton(
                         onClick = { onNavigate(ScreenRoute.Settings) },
-                        modifier = Modifier.testTag("home_settings_button")
+                        modifier = Modifier.size(42.dp).testTag("home_settings_button")
                     ) {
                         Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.cd_settings), tint = SkyBlue)
                     }
@@ -423,7 +423,7 @@ fun CategoriesHubScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = SunGold, modifier = Modifier.size(28.dp))
@@ -434,6 +434,7 @@ fun CategoriesHubScreen(
                     fontFamily = FredokaFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp,
+                    lineHeight = 28.sp,
                     color = InkDark
                 )
                 if (lang != AppLanguage.ENGLISH) {

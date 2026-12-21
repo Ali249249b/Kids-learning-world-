@@ -137,7 +137,7 @@ fun UrduAlphabetScreen(
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    modifier = Modifier.height(36.dp),
+                    modifier = Modifier.height(40.dp),
                     text = {
                         Text(
                             label,

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -82,7 +83,7 @@ fun BrainPuzzlesScreen(
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    modifier = Modifier.height(42.dp),
+                    modifier = Modifier.height(38.dp),
                     text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
                 )
             }
@@ -205,7 +206,7 @@ private fun EasyMazeGame(viewModel: KidsViewModel, modifier: Modifier = Modifier
 @Composable
 private fun MazeArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, cd: String, onClick: () -> Unit) {
     Surface(shape = RoundedCornerShape(14.dp), color = IndigoNight, shadowElevation = 2.dp) {
-        IconButton(onClick = onClick) {
+        IconButton(onClick = onClick, modifier = Modifier.size(42.dp)) {
             Icon(icon, contentDescription = cd, tint = CardWhite)
         }
     }

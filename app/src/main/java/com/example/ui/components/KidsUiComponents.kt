@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -120,11 +121,15 @@ fun UrduText(
     maxLines: Int = Int.MAX_VALUE,
     lineHeightFactor: Float = 2.0f
 ) {
-    val safeFactor = lineHeightFactor.coerceAtLeast(1.9f)
+    // Nastaliq glyphs rise and fall well beyond a normal line box; reserve
+    // real height for them so dots/descenders are never clipped by the
+    // next line or by a fixed-height card.
+    val safeFactor = lineHeightFactor.coerceAtLeast(2.15f)
+    val minLineHeight = with(LocalDensity.current) { (fontSize * safeFactor).toDp() }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Text(
             text = text,
-            modifier = modifier,
+            modifier = Modifier.heightIn(min = minLineHeight).then(modifier),
             color = color,
             style = androidx.compose.ui.text.TextStyle(
                 fontFamily = UrduNastaliqFontFamily,
@@ -141,7 +146,7 @@ fun UrduText(
             ),
             maxLines = maxLines,
             softWrap = true,
-            overflow = TextOverflow.Clip
+            overflow = TextOverflow.Visible
         )
     }
 }
@@ -177,6 +182,7 @@ fun BilingualText(
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = enSize,
+                lineHeight = enSize * 1.15f,
                 textAlign = textAlign
             )
         }
@@ -244,7 +250,7 @@ fun ToyButton(
                     color = if (enabled) contentColor else InkSoft,
                     fontSize = if (compact) 15.sp else 17.sp,
                     fontWeight = FontWeight.Bold,
-                    lineHeightFactor = 1.9f
+                    lineHeightFactor = 2.15f
                 )
             } else {
                 Text(
@@ -269,7 +275,7 @@ fun StarPill(
 ) {
     Surface(
         modifier = modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = 36.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         shape = RoundedCornerShape(20.dp),
         color = Color(0xFFFFF8E1),
@@ -278,7 +284,7 @@ fun StarPill(
         Row(
             modifier = Modifier
                 .border(1.5.dp, SunGold, RoundedCornerShape(20.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -312,7 +318,8 @@ fun TopGameBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 10.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
@@ -322,7 +329,7 @@ fun TopGameBar(
             color = CardWhite,
             shadowElevation = 3.dp
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = stringResource(R.string.cd_back),
@@ -333,7 +340,7 @@ fun TopGameBar(
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             if (lang == AppLanguage.URDU) {
-                UrduText(titleUr, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 1.9f)
+                UrduText(titleUr, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 2.15f)
             } else if (lang == AppLanguage.ENGLISH) {
                 Text(
                     titleEn,
@@ -354,7 +361,7 @@ fun TopGameBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                UrduText(titleUr, fontSize = 12.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.9f)
+                UrduText(titleUr, fontSize = 12.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 2.15f)
             }
         }
         if (onRepeatAudio != null) {
@@ -363,7 +370,7 @@ fun TopGameBar(
                 shape = CircleShape,
                 color = accentColor.copy(alpha = 0.14f)
             ) {
-                IconButton(onClick = onRepeatAudio) {
+                IconButton(onClick = onRepeatAudio, modifier = Modifier.size(42.dp)) {
                     Icon(
                         imageVector = Icons.Rounded.Replay,
                         contentDescription = stringResource(R.string.cd_repeat),
@@ -429,7 +436,7 @@ fun TeacherBanner(
                         fontSize = if (compact) 13.sp else 14.sp,
                         color = InkDark,
                         maxLines = if (compact) 1 else 2,
-                        lineHeightFactor = 1.9f
+                        lineHeightFactor = 2.15f
                     )
                 }
                 if (lang == AppLanguage.ENGLISH || lang == AppLanguage.BILINGUAL) {
@@ -590,7 +597,7 @@ fun SpeakPracticeButton(
                 null -> InkSoft
             }
             if (isUrduMode && statusUr.isNotEmpty()) {
-                UrduText(statusUr, fontSize = 13.sp, color = feedbackColor, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 1.9f)
+                UrduText(statusUr, fontSize = 13.sp, color = feedbackColor, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f)
             }
             if (statusEn.isNotEmpty()) {
                 Text(

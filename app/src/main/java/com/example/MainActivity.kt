@@ -187,6 +187,13 @@ private fun KidsLearningWorldApp(
                 .weight(1f)
                 .fillMaxSize()
         ) {
+          // Reserve a small bottom strip for the version badge so it never
+          // covers screen text or buttons (it covered "Safe for kids" before).
+          Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 26.dp)
+          ) {
             when (state.currentRoute) {
                 ScreenRoute.Splash -> SplashScreen(onFinished = { viewModel.onSplashFinished() })
                 ScreenRoute.Welcome -> WelcomeScreen(
@@ -274,6 +281,7 @@ private fun KidsLearningWorldApp(
                     onOpenParent = { viewModel.navigateTo(ScreenRoute.ParentDashboard) }
                 )
             }
+          }
 
             CelebrationOverlay(
                 visible = state.celebration.visible,
@@ -297,15 +305,16 @@ private fun KidsLearningWorldApp(
                 color = CardWhite.copy(alpha = 0.85f),
                 modifier = Modifier
                     .align(androidx.compose.ui.Alignment.BottomEnd)
-                    .padding(6.dp)
+                    .padding(end = 6.dp, bottom = 3.dp)
             ) {
                 Text(
                     text = "نیا ورژن v" + BuildConfig.VERSION_NAME + " • Landscape",
                     fontFamily = FredokaFontFamily,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
+                    lineHeight = 18.sp,
                     color = SkyBlue,
                     maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                 )
             }
         }

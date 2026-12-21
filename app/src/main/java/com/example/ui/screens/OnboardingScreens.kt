@@ -215,7 +215,7 @@ fun WelcomeScreen(
             ) {
                 RoundedPillTag(text = "Ages 4–8", color = SkyBlue)
                 Surface(shape = CircleShape, color = CardWhite, shadowElevation = 3.dp) {
-                    IconButton(onClick = onOpenParent, modifier = Modifier.testTag("welcome_parent_button")) {
+                    IconButton(onClick = onOpenParent, modifier = Modifier.size(42.dp).testTag("welcome_parent_button")) {
                         Icon(Icons.Rounded.Shield, contentDescription = stringResource(R.string.cd_parent_gate), tint = RoyalPlum)
                     }
                 }
@@ -240,7 +240,7 @@ fun WelcomeScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Shield, contentDescription = null, tint = IslamicEmerald, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(5.dp))
-                Text(stringResource(R.string.safe_kids_pledge), style = MaterialTheme.typography.labelSmall, color = InkSoft)
+                Text(stringResource(R.string.safe_kids_pledge), style = MaterialTheme.typography.labelSmall, color = InkSoft, maxLines = 1)
             }
         }
     }
@@ -278,12 +278,12 @@ fun LanguageSelectionScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(
                 modifier = Modifier
-                    .width(210.dp)
+                    .width(200.dp)
                     .fillMaxHeight()
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -293,9 +293,9 @@ fun LanguageSelectionScreen(
                     character = state.selectedCharacter,
                     mood = CharacterMood.TALKING,
                     isSpeaking = state.isSpeaking,
-                    modifier = Modifier.size(76.dp)
+                    modifier = Modifier.size(68.dp)
                 )
-                UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 17.sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 1.95f)
+                UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 16.sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 2.2f)
                 if (!state.urduVoiceReady) {
                     Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFFFF8E1), modifier = Modifier.fillMaxWidth()) {
                         Text(
@@ -310,9 +310,9 @@ fun LanguageSelectionScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                options.forEach { (lang, descEn, descUr) ->
+                options.forEach { (lang, _, descUr) ->
                     val selected = state.language == lang
                     val accent = when (lang) {
                         AppLanguage.URDU -> IslamicEmerald
@@ -323,7 +323,7 @@ fun LanguageSelectionScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
-                            .heightIn(min = 58.dp)
+                            .heightIn(min = 64.dp)
                             .testTag("lang_option_${lang.code}")
                             .clickable { viewModel.setLanguage(lang) },
                         shape = RoundedCornerShape(20.dp),
@@ -338,11 +338,11 @@ fun LanguageSelectionScreen(
                                     color = if (selected) accent else Color(0xFFE2E8F0),
                                     shape = RoundedCornerShape(20.dp)
                                 )
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                .padding(horizontal = 12.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
-                                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(accent),
+                                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(accent),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -356,10 +356,26 @@ fun LanguageSelectionScreen(
                                 )
                             }
                             Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = lang.labelEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InkDark, maxLines = 1)
-                                UrduText(text = descUr, fontSize = 12.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.95f)
-                                Text(text = descEn, style = MaterialTheme.typography.labelSmall, color = InkSoft, maxLines = 1)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(1.dp)
+                            ) {
+                                Text(text = lang.labelEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 18.sp, color = InkDark, maxLines = 1)
+                                // One description line only: the old third line
+                                // repeated the title and squeezed the Urdu
+                                // line until its descenders were clipped.
+                                if (lang == AppLanguage.ENGLISH) {
+                                    Text(text = descUr, fontFamily = FredokaFontFamily, fontSize = 12.sp, lineHeight = 16.sp, color = InkSoft, maxLines = 1)
+                                } else {
+                                    UrduText(
+                                        text = descUr,
+                                        fontSize = 12.sp,
+                                        color = InkSoft,
+                                        maxLines = 1,
+                                        lineHeightFactor = 2.2f,
+                                        modifier = Modifier.heightIn(min = 30.dp)
+                                    )
+                                }
                             }
                             if (selected) {
                                 Icon(Icons.Rounded.CheckCircle, contentDescription = "Selected", tint = accent, modifier = Modifier.size(26.dp))
@@ -374,7 +390,8 @@ fun LanguageSelectionScreen(
             icon = Icons.AutoMirrored.Rounded.ArrowForward,
             color = MeadowGreen,
             onClick = onContinue,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            compact = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             testTag = "lang_continue_button"
         )
     }
@@ -428,14 +445,14 @@ fun CharacterSelectionScreen(
                         character = active,
                         mood = state.teacherMood,
                         isSpeaking = state.isSpeaking,
-                        modifier = Modifier.size(118.dp),
+                        modifier = Modifier.size(104.dp),
                         onTap = { viewModel.speakTeacher(active.greetingEn, active.greetingUr, CharacterMood.HAPPY) }
                     )
                 }
                 BilingualText(
                     en = "${active.nameEn} • ${active.roleEn}",
                     ur = "${active.nameUr} — ${active.roleUr}",
-                    enSize = 15.sp, urSize = 15.sp, color = active.accentColor,
+                    enSize = 14.sp, urSize = 14.sp, color = active.accentColor,
                     horizontalAlignment = Alignment.CenterHorizontally, textAlign = TextAlign.Center
                 )
             }
@@ -444,7 +461,9 @@ fun CharacterSelectionScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(132.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     CharacterId.entries.forEach { ch ->
@@ -453,7 +472,7 @@ fun CharacterSelectionScreen(
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
-                                .heightIn(min = 118.dp)
+                                .fillMaxHeight()
                                 .testTag("character_card_${ch.id}")
                                 .clickable {
                                     if (unlocked) {
@@ -486,7 +505,7 @@ fun CharacterSelectionScreen(
                                     CartoonCharacter3D(
                                         character = ch,
                                         mood = if (isSelected) CharacterMood.HAPPY else CharacterMood.IDLE,
-                                        modifier = Modifier.size(52.dp)
+                                        modifier = Modifier.size(50.dp)
                                     )
                                     if (!unlocked) {
                                         Box(
@@ -516,6 +535,7 @@ fun CharacterSelectionScreen(
                     icon = Icons.Rounded.PlayArrow,
                     color = Tangerine,
                     onClick = onDone,
+                    compact = true,
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "character_done_button"
                 )

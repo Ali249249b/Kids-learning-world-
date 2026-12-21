@@ -82,7 +82,7 @@ fun MemoryGamesScreen(
                 Tab(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    modifier = Modifier.height(42.dp),
+                    modifier = Modifier.height(38.dp),
                     text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
                 )
             }
