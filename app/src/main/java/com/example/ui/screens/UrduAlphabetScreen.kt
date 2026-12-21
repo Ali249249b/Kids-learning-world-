@@ -164,8 +164,8 @@ fun UrduAlphabetScreen(
             val isShort = availH < 400.dp
             val isTall = availH >= 640.dp
             val boboSize = when {
-                isShort -> 40.dp
-                isCompact -> 65.dp
+                isShort -> 38.dp
+                isCompact -> 44.dp
                 isTall -> 78.dp
                 else -> 72.dp
             }
@@ -227,7 +227,7 @@ fun UrduAlphabetScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            if (!isShort) Text(
+                            if (!isCompact) Text(
                                 text = "Bobo • بوبو استاد",
                                 fontFamily = FredokaFontFamily,
                                 fontWeight = FontWeight.Bold,
@@ -237,12 +237,12 @@ fun UrduAlphabetScreen(
                             )
                             UrduText(
                                 text = item.spokenUr,
-                                fontSize = if (isCompact) 15.sp else 17.sp,
+                                fontSize = if (isCompact) 16.sp else 17.sp,
                                 color = InkDark,
                                 maxLines = 1,
                                 lineHeightFactor = 1.95f
                             )
-                            Text(
+                            if (!isCompact) Text(
                                 text = "${item.nameEn} for ${item.exampleWordEn}",
                                 fontFamily = FredokaFontFamily,
                                 fontSize = 12.sp,
@@ -579,103 +579,113 @@ private fun UrduLearnSingleScreenCard(
         color = CardWhite,
         shadowElevation = 5.dp
     ) {
-        // Landscape: big letter + artwork + word on the left, audio buttons
-        // in a compact grid on the right, so the hero area keeps real height.
-        Row(
+        // Landscape hero: BIG letter and its PICTURE side by side at full
+        // card height (e.g. الف next to the pomegranate artwork), word label
+        // as a pill over the picture, audio buttons in a side column.
+        // Nothing is stacked under the hero, so the letter/picture can
+        // never be squeezed to a strip in short landscape height.
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .border(2.5.dp, IslamicEmerald.copy(alpha = 0.28f), RoundedCornerShape(26.dp))
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 10.dp, vertical = 6.dp)
         ) {
-            Column(
-                modifier = Modifier.weight(1.35f).fillMaxHeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+            val heroH = maxHeight
+            val fitLetterSp = ((heroH.value - 6f) / 2.25f).coerceIn(34f, 88f).sp
+            val artBoxSize = heroH.coerceAtMost(190.dp)
+            val buttonsWidth = if (maxWidth > 620.dp) 212.dp else 168.dp
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    BoxWithConstraints(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .padding(end = 6.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(IslamicEmeraldSoft.copy(alpha = 0.72f))
-                            .padding(horizontal = 6.dp, vertical = 4.dp)
-                            .clickable { bounce = !bounce; onTapLetter() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        val fitLetterSp = ((maxHeight.value - 8f) / 1.95f).coerceIn(40f, letterSp.value).sp
-                        UrduText(
-                            text = item.letter, fontSize = fitLetterSp, color = IslamicEmerald,
-                            textAlign = TextAlign.Center, lineHeightFactor = 1.95f
-                        )
-                    }
-                    Box(
-                        modifier = Modifier.weight(1f).fillMaxHeight().padding(start = 6.dp)
-                            .clickable { bounce = !bounce; onTapWord() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        UrduObjectArtwork(item = item, modifier = Modifier.size(artSize))
-                    }
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxWidth()
+                // Big letter
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(IslamicEmeraldSoft.copy(alpha = 0.72f))
+                        .clickable { bounce = !bounce; onTapLetter() },
+                    contentAlignment = Alignment.Center
                 ) {
                     UrduText(
-                        text = item.exampleWordUr, fontSize = wordSp, color = InkDark,
-                        textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 1.95f,
-                        modifier = Modifier.clickable(onClick = onTapWord)
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = "${item.nameEn} for ${item.exampleWordEn}",
-                        fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold,
-                        fontSize = enSp, color = IslamicEmerald, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        text = item.letter, fontSize = fitLetterSp, color = IslamicEmerald,
+                        textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f
                     )
                 }
-            }
-            Column(
-                modifier = Modifier.width(230.dp).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
-            ) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ToyButton(
-                        text = if (urduVoiceReady) "Listen" else "Urdu",
-                        icon = Icons.AutoMirrored.Rounded.VolumeUp, color = IslamicEmerald, compact = true,
-                        onClick = onSpeakUrdu, modifier = Modifier.weight(1f), testTag = "urdu_listen_button"
-                    )
-                    ToyButton(
-                        text = "Slow", icon = Icons.Rounded.SlowMotionVideo, color = SkyBlue, compact = true,
-                        onClick = onSpeakUrduSlow, modifier = Modifier.weight(1f), testTag = "urdu_slow_button"
+                // Picture of the example word, with its name pill
+                Box(
+                    modifier = Modifier
+                        .weight(1.15f)
+                        .fillMaxHeight()
+                        .clickable { bounce = !bounce; onTapWord() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    UrduObjectArtwork(item = item, modifier = Modifier.size(artBoxSize))
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = CardWhite.copy(alpha = 0.94f),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 4.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(horizontal = 10.dp)
+                        ) {
+                            UrduText(
+                                text = item.exampleWordUr, fontSize = 16.sp, color = InkDark,
+                                textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "${item.nameEn} for ${item.exampleWordEn}",
+                                fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp, color = IslamicEmerald, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+                // Audio buttons: 3 compact rows that fit the card height
+                Column(
+                    modifier = Modifier.width(buttonsWidth).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ToyButton(
+                            text = if (urduVoiceReady) "Listen" else "Urdu",
+                            icon = Icons.AutoMirrored.Rounded.VolumeUp, color = IslamicEmerald, compact = true,
+                            onClick = onSpeakUrdu, modifier = Modifier.weight(1f), testTag = "urdu_listen_button"
+                        )
+                        ToyButton(
+                            text = "Slow", icon = Icons.Rounded.SlowMotionVideo, color = SkyBlue, compact = true,
+                            onClick = onSpeakUrduSlow, modifier = Modifier.weight(1f), testTag = "urdu_slow_button"
+                        )
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ToyButton(
+                            text = "EN", icon = Icons.AutoMirrored.Rounded.VolumeUp, color = Tangerine, compact = true,
+                            onClick = onSpeakEnglish, modifier = Modifier.weight(1f), testTag = "urdu_english_audio_button"
+                        )
+                        ToyButton(
+                            text = "Repeat", icon = Icons.Rounded.Replay, color = Color(0xFF00897B), compact = true,
+                            onClick = onRepeat, modifier = Modifier.weight(1f), testTag = "urdu_repeat_button"
+                        )
+                    }
+                    SpeakPracticeButton(
+                        targetWord = item.exampleWordUr,
+                        expectedTargets = listOf(item.exampleWordUr, item.nameUr, item.letter, item.exampleWordEn, item.nameEn),
+                        languageTag = "ur-PK",
+                        buttonLabel = "Say It! • بولیں",
+                        isUrduMode = true, compact = true, showNote = false,
+                        onResult = { matched, _ -> if (matched) onSpeakUrdu() },
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ToyButton(
-                        text = "EN", icon = Icons.AutoMirrored.Rounded.VolumeUp, color = Tangerine, compact = true,
-                        onClick = onSpeakEnglish, modifier = Modifier.weight(1f), testTag = "urdu_english_audio_button"
-                    )
-                    ToyButton(
-                        text = "Repeat", icon = Icons.Rounded.Replay, color = Color(0xFF00897B), compact = true,
-                        onClick = onRepeat, modifier = Modifier.weight(1f), testTag = "urdu_repeat_button"
-                    )
-                }
-                SpeakPracticeButton(
-                    targetWord = item.exampleWordUr,
-                    expectedTargets = listOf(item.exampleWordUr, item.nameUr, item.letter, item.exampleWordEn, item.nameEn),
-                    languageTag = "ur-PK",
-                    buttonLabel = "Say It! • بولیں",
-                    isUrduMode = true, compact = true, showNote = false,
-                    onResult = { matched, _ -> if (matched) onSpeakUrdu() },
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
     }

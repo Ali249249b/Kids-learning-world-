@@ -145,91 +145,133 @@ fun EnglishAlphabetScreen(
                             color = CardWhite,
                             shadowElevation = 5.dp
                         ) {
-                            Column(
+                            // Landscape hero: BIG Aa and its PICTURE side by
+                            // side at full card height (A next to the apple),
+                            // word pill over the picture, buttons in a side
+                            // column. Nothing stacked under the hero, so it
+                            // cannot be squeezed away in short height.
+                            BoxWithConstraints(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .border(2.5.dp, SkyBlue.copy(alpha = 0.25f), RoundedCornerShape(26.dp))
-                                    .padding(horizontal = 14.dp, vertical = if (isCompact) 10.dp else 14.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.SpaceBetween
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
+                                val heroH = maxHeight
+                                val bigSp = (heroH.value * 0.52f).coerceIn(40f, 96f).sp
+                                val smallSp = (heroH.value * 0.38f).coerceIn(30f, 72f).sp
+                                val picSp = (heroH.value * 0.55f).coerceIn(40f, 104f).sp
+                                val buttonsWidth = if (maxWidth > 620.dp) 200.dp else 160.dp
+                                Row(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(verticalAlignment = Alignment.Bottom) {
-                                        Text(
-                                            item.upper.toString(),
-                                            fontFamily = FredokaFontFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = if (isCompact) 52.sp else 84.sp,
-                                            color = SkyBlue
-                                        )
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(
-                                            item.lower.toString(),
-                                            fontFamily = FredokaFontFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = if (isCompact) 40.sp else 64.sp,
-                                            color = Tangerine
-                                        )
-                                    }
-                                    Text(
-                                        item.phonics,
-                                        fontFamily = FredokaFontFamily,
-                                        fontSize = if (isCompact) 13.sp else 15.sp,
-                                        color = InkSoft,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Spacer(Modifier.height(if (isCompact) 4.dp else 10.dp))
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(item.emoji, fontSize = if (isCompact) 34.sp else 54.sp)
-                                        Spacer(Modifier.width(12.dp))
-                                        Column {
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .background(SkyBlueSoft.copy(alpha = 0.65f), RoundedCornerShape(22.dp)),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Row(verticalAlignment = Alignment.Bottom) {
                                             Text(
-                                                item.wordEn,
+                                                item.upper.toString(),
                                                 fontFamily = FredokaFontFamily,
                                                 fontWeight = FontWeight.Bold,
-                                                fontSize = if (isCompact) 22.sp else 26.sp,
-                                                color = InkDark
+                                                fontSize = bigSp,
+                                                color = SkyBlue,
+                                                maxLines = 1
                                             )
-                                            UrduText(item.wordUr, fontSize = if (isCompact) 17.sp else 20.sp, color = InkSoft, lineHeightFactor = 1.95f)
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                item.lower.toString(),
+                                                fontFamily = FredokaFontFamily,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = smallSp,
+                                                color = Tangerine,
+                                                maxLines = 1
+                                            )
+                                        }
+                                        Text(
+                                            item.phonics,
+                                            fontFamily = FredokaFontFamily,
+                                            fontSize = 13.sp,
+                                            color = InkSoft,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1.15f)
+                                            .fillMaxHeight()
+                                            .background(Color(0xFFFFF3E0), RoundedCornerShape(22.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(item.emoji, fontSize = picSp, maxLines = 1)
+                                        Surface(
+                                            shape = RoundedCornerShape(16.dp),
+                                            color = CardWhite.copy(alpha = 0.94f),
+                                            shadowElevation = 2.dp,
+                                            modifier = Modifier
+                                                .align(Alignment.BottomCenter)
+                                                .padding(bottom = 4.dp)
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center,
+                                                modifier = Modifier.padding(horizontal = 10.dp)
+                                            ) {
+                                                Text(
+                                                    item.wordEn,
+                                                    fontFamily = FredokaFontFamily,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 16.sp,
+                                                    color = InkDark,
+                                                    maxLines = 1
+                                                )
+                                                Spacer(Modifier.width(8.dp))
+                                                UrduText(item.wordUr, fontSize = 15.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 2.15f)
+                                            }
                                         }
                                     }
-                                }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.Top
-                                ) {
-                                    ToyButton(
-                                        text = "Listen",
-                                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                                        color = SkyBlue,
-                                        compact = true,
-                                        onClick = {
-                                            viewModel.soundEngine.playLetterChime(item.index)
-                                            viewModel.speakTeacher("${item.upper}! ${item.wordEn}! ${item.phonics}", "${item.upper} سے ${item.wordUr}", CharacterMood.TALKING)
-                                            viewModel.completeLesson(CategoryId.ENGLISH_ALPHABET, "en_${item.upper}", 1)
-                                        },
-                                        modifier = Modifier.weight(1f),
-                                        testTag = "english_listen_button"
-                                    )
-                                    SpeakPracticeButton(
-                                        targetWord = item.wordEn,
-                                        languageTag = "en-US",
-                                        compact = true,
-                                        onResult = { ok, _ ->
-                                            if (ok) viewModel.recordQuizAnswer(CategoryId.ENGLISH_ALPHABET, true, "en_say_${item.upper}")
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    )
+                                    Column(
+                                        modifier = Modifier.width(buttonsWidth).fillMaxHeight(),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
+                                    ) {
+                                        ToyButton(
+                                            text = "Listen",
+                                            icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                                            color = SkyBlue,
+                                            compact = true,
+                                            onClick = {
+                                                viewModel.soundEngine.playLetterChime(item.index)
+                                                viewModel.speakTeacher("${item.upper}! ${item.wordEn}! ${item.phonics}", "${item.upper} سے ${item.wordUr}", CharacterMood.TALKING)
+                                                viewModel.completeLesson(CategoryId.ENGLISH_ALPHABET, "en_${item.upper}", 1)
+                                            },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            testTag = "english_listen_button"
+                                        )
+                                        SpeakPracticeButton(
+                                            targetWord = item.wordEn,
+                                            languageTag = "en-US",
+                                            compact = true,
+                                            onResult = { ok, _ ->
+                                                if (ok) viewModel.recordQuizAnswer(CategoryId.ENGLISH_ALPHABET, true, "en_say_${item.upper}")
+                                            },
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
                                 }
                             }
                         }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // Prev / letter strip / Next in ONE 40dp row, fully visible
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             ToyButton(
                                 text = "Prev",
                                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -240,8 +282,41 @@ fun EnglishAlphabetScreen(
                                     val l = letters[selectedIdx]
                                     viewModel.speakTeacher("${l.upper} for ${l.wordEn}", "${l.upper} سے ${l.wordUr}")
                                 },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(0.65f)
                             )
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.weight(2.2f)
+                            ) {
+                                itemsIndexed(letters) { idx, l ->
+                                    val active = idx == selectedIdx
+                                    Surface(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clickable {
+                                                selectedIdx = idx
+                                                viewModel.soundEngine.playLetterChime(idx)
+                                                viewModel.speakTeacher("${l.upper} for ${l.wordEn}", "${l.upper} سے ${l.wordUr}")
+                                                viewModel.completeLesson(CategoryId.ENGLISH_ALPHABET, "en_${l.upper}", 1)
+                                            },
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (active) SkyBlue else CardWhite,
+                                        shadowElevation = 2.dp
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                "${l.upper}${l.lower}",
+                                                fontFamily = FredokaFontFamily,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 14.sp,
+                                                color = if (active) CardWhite else InkDark,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                             ToyButton(
                                 text = "Next",
                                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
@@ -254,40 +329,8 @@ fun EnglishAlphabetScreen(
                                     viewModel.speakTeacher("${l.upper} for ${l.wordEn}", "${l.upper} سے ${l.wordUr}")
                                     viewModel.completeLesson(CategoryId.ENGLISH_ALPHABET, "en_${l.upper}", 1)
                                 },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(0.65f)
                             )
-                        }
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 2.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            itemsIndexed(letters) { idx, l ->
-                                val active = idx == selectedIdx
-                                Surface(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clickable {
-                                            selectedIdx = idx
-                                            viewModel.soundEngine.playLetterChime(idx)
-                                            viewModel.speakTeacher("${l.upper} for ${l.wordEn}", "${l.upper} سے ${l.wordUr}")
-                                            viewModel.completeLesson(CategoryId.ENGLISH_ALPHABET, "en_${l.upper}", 1)
-                                        },
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = if (active) SkyBlue else CardWhite,
-                                    shadowElevation = 2.dp
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            "${l.upper}${l.lower}",
-                                            fontFamily = FredokaFontFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 15.sp,
-                                            color = if (active) CardWhite else InkDark
-                                        )
-                                    }
-                                }
-                            }
                         }
                     }
 

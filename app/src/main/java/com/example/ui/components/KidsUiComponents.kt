@@ -215,7 +215,7 @@ fun ToyButton(
     Box(
         modifier = modifier
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
-            .heightIn(min = if (compact) 46.dp else 48.dp)
+            .heightIn(min = if (compact) 40.dp else 48.dp)
             .clip(RoundedCornerShape(shapeRadius))
             .background(if (enabled) shadowColor else Color(0xFFCBD5E1))
             .clickable(
@@ -228,7 +228,7 @@ fun ToyButton(
             .padding(bottom = (bottomLip - pressOffset).coerceAtLeast(1.dp))
             .clip(RoundedCornerShape(shapeRadius))
             .background(if (enabled) color else Color(0xFFE2E8F0))
-            .padding(horizontal = if (compact) 12.dp else 16.dp, vertical = if (compact) 6.dp else 8.dp),
+            .padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 4.dp else 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -318,7 +318,7 @@ fun TopGameBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 44.dp)
             .padding(horizontal = 10.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -329,7 +329,7 @@ fun TopGameBar(
             color = CardWhite,
             shadowElevation = 3.dp
         ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(42.dp)) {
+            IconButton(onClick = onBack, modifier = Modifier.size(38.dp)) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = stringResource(R.string.cd_back),
@@ -352,16 +352,22 @@ fun TopGameBar(
                     overflow = TextOverflow.Ellipsis
                 )
             } else {
-                Text(
-                    titleEn,
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = InkDark,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                UrduText(titleUr, fontSize = 12.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 2.15f)
+                // Landscape height is precious: English + Urdu titles sit
+                // side by side in one slim row instead of stacking, so the
+                // big letter / picture card below keeps real height.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        titleEn,
+                        fontFamily = FredokaFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = InkDark,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    UrduText(titleUr, fontSize = 13.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 2.15f)
+                }
             }
         }
         if (onRepeatAudio != null) {
@@ -370,7 +376,7 @@ fun TopGameBar(
                 shape = CircleShape,
                 color = accentColor.copy(alpha = 0.14f)
             ) {
-                IconButton(onClick = onRepeatAudio, modifier = Modifier.size(42.dp)) {
+                IconButton(onClick = onRepeatAudio, modifier = Modifier.size(38.dp)) {
                     Icon(
                         imageVector = Icons.Rounded.Replay,
                         contentDescription = stringResource(R.string.cd_repeat),
@@ -410,19 +416,19 @@ fun TeacherBanner(
         Row(
             modifier = Modifier
                 .border(2.dp, character.accentColor.copy(alpha = 0.25f), RoundedCornerShape(if (compact) 20.dp else 24.dp))
-                .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = if (compact) 6.dp else 8.dp),
+                .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = if (compact) 4.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CartoonCharacter3D(
                 character = character,
                 mood = mood,
                 isSpeaking = isSpeaking,
-                modifier = Modifier.size(if (compact) 58.dp else 68.dp),
+                modifier = Modifier.size(if (compact) 44.dp else 68.dp),
                 onTap = onSpeak
             )
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                if (!compact) Text(
                     text = if (lang == AppLanguage.URDU) character.nameUr else character.nameEn,
                     fontFamily = if (lang == AppLanguage.URDU) UrduNastaliqFontFamily else FredokaFontFamily,
                     fontWeight = FontWeight.Bold,

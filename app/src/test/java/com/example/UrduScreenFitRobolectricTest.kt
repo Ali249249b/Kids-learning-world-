@@ -157,13 +157,43 @@ class UrduScreenFitRobolectricTest {
         val sayBounds = composeRule.onNodeWithTag("number_say_button", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val urduWordBounds = composeRule.onNodeWithText("ایک", useUnmergedTree = true).getUnclippedBoundsInRoot()
 
+        // Word now sits above the Say button in the side column: the two
+        // must not overlap in either direction.
         assertTrue(
-            "Urdu word ایک right (${urduWordBounds.right}) must not overlap Say button left (${sayBounds.left})",
-            urduWordBounds.right <= sayBounds.left
+            "Urdu word ایک ($urduWordBounds) must not overlap Say button ($sayBounds)",
+            urduWordBounds.right <= sayBounds.left || urduWordBounds.bottom <= sayBounds.top
         )
         assertTrue(
             "Say button should stay compact on the right (left=${sayBounds.left}, cardLeft=${cardBounds.left})",
             sayBounds.left - cardBounds.left > 140.dp
         )
+    }
+
+    @Test
+    fun `urdu english numbers heroes fit 800x360 landscape`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val viewModel = createViewModel(context)
+        val width = 800.dp
+        val height = 360.dp
+
+        // Urdu: big letter + picture card, all audio/nav buttons inside
+        composeRule.setContent {
+            KidsLearningWorldTheme(language = AppLanguage.BILINGUAL, lowGraphicsMode = false) {
+                Box(modifier = Modifier.size(width = width, height = height)) {
+                    UrduAlphabetScreen(state = KidsUiState(urduVoiceReady = false), viewModel = viewModel, onBack = {})
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        listOf("urdu_listen_button", "urdu_slow_button", "urdu_english_audio_button",
+               "mic_practice_button", "urdu_repeat_button", "urdu_prev_button", "urdu_next_button")
+            .forEach { tag ->
+                val b = composeRule.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
+                assertTrue("Urdu landscape: $tag bottom ${b.bottom} <= $height", b.bottom <= height + 1.dp)
+                assertTrue("Urdu landscape: $tag right ${b.right} <= $width", b.right <= width + 1.dp)
+            }
+        // The example word pill over the picture must be visible
+        val pill = composeRule.onNodeWithText("انار", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("Urdu landscape: انار pill bottom ${pill.bottom} <= $height", pill.bottom <= height + 1.dp)
     }
 }
