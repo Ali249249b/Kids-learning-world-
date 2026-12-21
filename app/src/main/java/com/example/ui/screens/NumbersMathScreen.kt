@@ -129,6 +129,7 @@ fun NumbersMathScreen(
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         val heroH = maxHeight
+                        val heroW = maxWidth
                         val bigSp = (heroH.value * 0.55f).coerceIn(44f, 110f).sp
                         val countEmoji = listOf("🍎", "🍊", "🥭", "🍓", "⭐", "🌸", "🦆", "🐱")[(active.value - 1) % 8]
                         val thingSp = when {
@@ -194,7 +195,7 @@ fun NumbersMathScreen(
                                 }
                             }
                             Column(
-                                modifier = Modifier.width(if (maxWidth > 620.dp) 170.dp else 140.dp).fillMaxHeight(),
+                                modifier = Modifier.width(if (heroW > 620.dp) 170.dp else 140.dp).fillMaxHeight(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
                             ) {
