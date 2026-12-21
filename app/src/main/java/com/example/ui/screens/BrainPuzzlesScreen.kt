@@ -144,7 +144,7 @@ private fun EasyMazeGame(viewModel: KidsViewModel, modifier: Modifier = Modifier
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text("Guide Your Friend to the Star!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = IndigoNight)
-            UrduText("راستہ تلاش کر کے ستارے تک پہنچیں", fontSize = 13.sp, color = InkSoft, lineHeightFactor = 1.4f)
+            UrduText("راستہ تلاش کر کے ستارے تک پہنچیں", fontSize = 13.sp, color = InkSoft, lineHeightFactor = 1.95f)
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -231,7 +231,7 @@ private fun PatternRecognitionGame(viewModel: KidsViewModel, modifier: Modifier 
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text("What Comes Next?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = IndigoNight)
-            UrduText("آگے کیا آئے گا؟", fontSize = 15.sp, color = InkSoft, lineHeightFactor = 1.45f)
+            UrduText("آگے کیا آئے گا؟", fontSize = 15.sp, color = InkSoft, lineHeightFactor = 1.95f)
             Box(
                 modifier = Modifier.fillMaxWidth().weight(1f).background(IndigoNightSoft, RoundedCornerShape(20.dp)),
                 contentAlignment = Alignment.Center
@@ -310,7 +310,7 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel, modifier: Modifier = Mod
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text("Put Numbers 1–8 in Order!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = IndigoNight)
-            UrduText("۱ سے ۸ تک ترتیب میں رکھیں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.4f)
+            UrduText("۱ سے ۸ تک ترتیب میں رکھیں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.95f)
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().widthIn(max = 320.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)

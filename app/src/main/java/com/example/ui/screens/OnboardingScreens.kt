@@ -237,7 +237,7 @@ fun WelcomeScreen(
                 fontSize = 18.sp,
                 color = IslamicEmerald,
                 textAlign = TextAlign.Center,
-                lineHeightFactor = 1.45f
+                lineHeightFactor = 1.95f
             )
             Text(
                 text = "Explore Urdu & English alphabets, numbers, 3D shapes, animals, Islamic duas, puzzles, and drawing — offline and ad-free.",
@@ -309,7 +309,7 @@ fun LanguageSelectionScreen(
                 isSpeaking = state.isSpeaking,
                 modifier = Modifier.size(78.dp)
             )
-            UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 17.sp, color = IslamicEmerald, lineHeightFactor = 1.4f)
+            UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 17.sp, color = IslamicEmerald, lineHeightFactor = 1.95f)
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
@@ -370,7 +370,7 @@ fun LanguageSelectionScreen(
                                     color = InkDark,
                                     maxLines = 1
                                 )
-                                UrduText(text = descUr, fontSize = 13.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.4f)
+                                UrduText(text = descUr, fontSize = 13.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.95f)
                                 Text(text = descEn, style = MaterialTheme.typography.labelSmall, color = InkSoft, maxLines = 1)
                             }
                             if (selected) {

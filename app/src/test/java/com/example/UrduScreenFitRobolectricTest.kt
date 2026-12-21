@@ -7,14 +7,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import com.example.audio.KidsSoundEngine
 import com.example.audio.KidsVoiceManager
 import com.example.data.local.KidsDatabase
 import com.example.data.local.KidsRepository
 import com.example.data.model.AppLanguage
+import com.example.ui.screens.NumbersMathScreen
 import com.example.ui.screens.UrduAlphabetScreen
 import com.example.ui.theme.KidsLearningWorldTheme
 import com.example.ui.viewmodel.KidsUiState
@@ -89,7 +93,6 @@ class UrduScreenFitRobolectricTest {
 
     @Test
     fun `urdu alphabet fits 360x640 portrait without scrolling`() {
-        // 360x640 minus ~72dp system status + nav bars
         assertControlsFitInPortrait(width = 360.dp, usableHeight = 568.dp, label = "360x640")
     }
 
@@ -101,5 +104,66 @@ class UrduScreenFitRobolectricTest {
     @Test
     fun `urdu alphabet fits 393x852 portrait without scrolling`() {
         assertControlsFitInPortrait(width = 393.dp, usableHeight = 780.dp, label = "393x852")
+    }
+
+    @Test
+    fun `urdu quiz option tiles have tall unclipped height in portrait`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val viewModel = createViewModel(context)
+        val width = 360.dp
+        val height = 708.dp
+
+        composeRule.setContent {
+            KidsLearningWorldTheme(language = AppLanguage.BILINGUAL, lowGraphicsMode = false) {
+                Box(modifier = Modifier.size(width = width, height = height)) {
+                    UrduAlphabetScreen(
+                        state = KidsUiState(urduVoiceReady = false),
+                        viewModel = viewModel,
+                        onBack = {}
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Quiz • کھیل").performClick()
+        composeRule.waitForIdle()
+
+        (0..3).forEach { i ->
+            val bounds = composeRule.onNodeWithTag("urdu_quiz_option_$i", useUnmergedTree = true).getUnclippedBoundsInRoot()
+            assertTrue("Option $i height (${bounds.height}) must be >= 68.dp", bounds.height >= 68.dp)
+            assertTrue("Option $i bottom (${bounds.bottom}) must fit within $height", bounds.bottom <= height + 1.dp)
+        }
+    }
+
+    @Test
+    fun `numbers 1 to 100 card gives text room without say button overlap`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val viewModel = createViewModel(context)
+
+        composeRule.setContent {
+            KidsLearningWorldTheme(language = AppLanguage.BILINGUAL, lowGraphicsMode = false) {
+                Box(modifier = Modifier.size(width = 360.dp, height = 708.dp)) {
+                    NumbersMathScreen(
+                        state = KidsUiState(),
+                        viewModel = viewModel,
+                        onBack = {}
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        val cardBounds = composeRule.onNodeWithTag("selected_number_card", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val sayBounds = composeRule.onNodeWithTag("number_say_button", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val urduWordBounds = composeRule.onNodeWithText("ایک", useUnmergedTree = true).getUnclippedBoundsInRoot()
+
+        assertTrue(
+            "Urdu word ایک right (${urduWordBounds.right}) must not overlap Say button left (${sayBounds.left})",
+            urduWordBounds.right <= sayBounds.left
+        )
+        assertTrue(
+            "Say button should stay compact on the right (left=${sayBounds.left}, cardLeft=${cardBounds.left})",
+            sayBounds.left - cardBounds.left > 140.dp
+        )
     }
 }

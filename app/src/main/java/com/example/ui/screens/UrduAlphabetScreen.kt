@@ -168,24 +168,24 @@ fun UrduAlphabetScreen(
                 else -> 72.dp
             }
             val letterSp = when {
-                isCompact -> 90.sp
-                isTall -> 120.sp
-                else -> 106.sp
+                isCompact -> 84.sp
+                isTall -> 112.sp
+                else -> 98.sp
             }
             val artSize = when {
-                isCompact -> 92.dp
-                isTall -> 120.dp
-                else -> 106.dp
+                isCompact -> 90.dp
+                isTall -> 116.dp
+                else -> 104.dp
             }
             val wordSp = when {
-                isCompact -> 30.sp
-                isTall -> 42.sp
-                else -> 36.sp
+                isCompact -> 26.sp
+                isTall -> 36.sp
+                else -> 32.sp
             }
             val enSp = when {
-                isCompact -> 16.sp
-                isTall -> 21.sp
-                else -> 18.sp
+                isCompact -> 15.sp
+                isTall -> 20.sp
+                else -> 17.sp
             }
             val showInlineStrip = availH >= 520.dp
 
@@ -232,10 +232,10 @@ fun UrduAlphabetScreen(
                             )
                             UrduText(
                                 text = item.spokenUr,
-                                fontSize = if (isCompact) 16.sp else 18.sp,
+                                fontSize = if (isCompact) 15.sp else 17.sp,
                                 color = InkDark,
                                 maxLines = 1,
-                                lineHeightFactor = 1.45f
+                                lineHeightFactor = 1.95f
                             )
                             Text(
                                 text = "${item.nameEn} for ${item.exampleWordEn}",
@@ -440,7 +440,8 @@ fun UrduAlphabetScreen(
                             val active = idx == selectedIdx
                             Surface(
                                 modifier = Modifier
-                                    .size(48.dp)
+                                    .width(48.dp)
+                                    .height(52.dp)
                                     .clickable {
                                         selectedIdx = idx
                                         viewModel.soundEngine.playLetterChime(idx)
@@ -451,12 +452,15 @@ fun UrduAlphabetScreen(
                                 color = if (active) IslamicEmerald else CardWhite,
                                 shadowElevation = if (active) 4.dp else 1.dp
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize().padding(vertical = 2.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     UrduText(
                                         text = l.letter,
                                         color = if (active) CardWhite else InkDark,
-                                        fontSize = 22.sp,
-                                        lineHeightFactor = 1.4f
+                                        fontSize = 19.sp,
+                                        lineHeightFactor = 1.95f
                                     )
                                 }
                             }
@@ -493,13 +497,13 @@ fun UrduAlphabetScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Pick Urdu Letter", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold)
-                    UrduText("حروف", fontSize = 18.sp, color = IslamicEmerald, lineHeightFactor = 1.4f)
+                    UrduText("حروف", fontSize = 18.sp, color = IslamicEmerald, lineHeightFactor = 1.95f)
                 }
             },
             text = {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(5),
-                    modifier = Modifier.heightIn(max = 320.dp),
+                    modifier = Modifier.heightIn(max = 340.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -507,7 +511,7 @@ fun UrduAlphabetScreen(
                         val active = idx == selectedIdx
                         Surface(
                             modifier = Modifier
-                                .height(48.dp)
+                                .height(54.dp)
                                 .clickable {
                                     selectedIdx = idx
                                     showLetterPickerDialog = false
@@ -518,12 +522,15 @@ fun UrduAlphabetScreen(
                             shape = RoundedCornerShape(12.dp),
                             color = if (active) IslamicEmerald else IslamicEmeraldSoft
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            Box(
+                                modifier = Modifier.fillMaxSize().padding(vertical = 2.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 UrduText(
                                     text = l.letter,
                                     color = if (active) CardWhite else InkDark,
-                                    fontSize = 22.sp,
-                                    lineHeightFactor = 1.35f
+                                    fontSize = 20.sp,
+                                    lineHeightFactor = 1.95f
                                 )
                             }
                         }
@@ -575,7 +582,7 @@ private fun UrduLearnSingleScreenCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Side-by-side HERO row: Huge Urdu letter (90–120sp) + Verified Artwork (92–120dp)
+            // Side-by-side HERO row: Huge Urdu letter + Verified Artwork with extra top/bottom padding
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -583,22 +590,24 @@ private fun UrduLearnSingleScreenCard(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
+                BoxWithConstraints(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .padding(end = 6.dp)
                         .clip(RoundedCornerShape(22.dp))
                         .background(IslamicEmeraldSoft.copy(alpha = 0.72f))
+                        .padding(horizontal = 6.dp, vertical = 6.dp)
                         .clickable { bounce = !bounce; onTapLetter() },
                     contentAlignment = Alignment.Center
                 ) {
+                    val fitLetterSp = ((maxHeight.value - 8f) / 1.95f).coerceIn(48f, letterSp.value).sp
                     UrduText(
                         text = item.letter,
-                        fontSize = letterSp,
+                        fontSize = fitLetterSp,
                         color = IslamicEmerald,
                         textAlign = TextAlign.Center,
-                        lineHeightFactor = 1.25f
+                        lineHeightFactor = 1.95f
                     )
                 }
 
@@ -622,7 +631,7 @@ private fun UrduLearnSingleScreenCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = if (isCompact) 2.dp else 6.dp)
+                    .padding(vertical = if (isCompact) 2.dp else 4.dp)
             ) {
                 UrduText(
                     text = item.exampleWordUr,
@@ -630,7 +639,7 @@ private fun UrduLearnSingleScreenCard(
                     color = InkDark,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
-                    lineHeightFactor = 1.42f,
+                    lineHeightFactor = 1.95f,
                     modifier = Modifier.clickable(onClick = onTapWord)
                 )
                 Text(
@@ -746,17 +755,19 @@ private fun UrduTraceTab(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            UrduText("اپنی انگلی سے حرف لکھیں: $nameUr", fontSize = 18.sp, color = IslamicEmerald, maxLines = 1, lineHeightFactor = 1.4f)
-            Box(
+            UrduText("اپنی انگلی سے حرف لکھیں: $nameUr", fontSize = 17.sp, color = IslamicEmerald, maxLines = 1, lineHeightFactor = 1.95f)
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .clip(RoundedCornerShape(22.dp))
                     .background(Color(0xFFF7FBF9))
-                    .border(2.dp, IslamicEmerald.copy(alpha = 0.35f), RoundedCornerShape(22.dp)),
+                    .border(2.dp, IslamicEmerald.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
+                    .padding(vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) {
-                UrduText(letter, fontSize = 132.sp, color = IslamicEmerald.copy(alpha = 0.22f), lineHeightFactor = 1.25f)
+                val traceSp = ((maxHeight.value - 12f) / 1.95f).coerceIn(64f, 132f).sp
+                UrduText(letter, fontSize = traceSp, color = IslamicEmerald.copy(alpha = 0.22f), lineHeightFactor = 1.95f)
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
@@ -837,11 +848,11 @@ private fun UrduQuizTab(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (isCompact) 6.dp else 10.dp)
+            verticalArrangement = Arrangement.spacedBy(if (isCompact) 5.dp else 8.dp)
         ) {
-            UrduText("یہ کون سا حرف ہے؟", fontSize = if (isCompact) 20.sp else 24.sp, color = IslamicEmerald, maxLines = 1, lineHeightFactor = 1.4f)
+            UrduText("یہ کون سا حرف ہے؟", fontSize = if (isCompact) 18.sp else 21.sp, color = IslamicEmerald, maxLines = 1, lineHeightFactor = 1.95f)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
@@ -849,16 +860,16 @@ private fun UrduQuizTab(
             ) {
                 UrduObjectArtwork(
                     item = target,
-                    modifier = Modifier.size(if (isCompact) 86.dp else 112.dp)
+                    modifier = Modifier.size(if (isCompact) 72.dp else 92.dp)
                 )
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(12.dp))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    UrduText(target.exampleWordUr, fontSize = if (isCompact) 28.sp else 34.sp, color = InkDark, lineHeightFactor = 1.4f)
+                    UrduText(target.exampleWordUr, fontSize = if (isCompact) 24.sp else 29.sp, color = InkDark, lineHeightFactor = 1.95f)
                     Text(
                         target.exampleWordEn,
                         fontFamily = FredokaFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = if (isCompact) 16.sp else 20.sp,
+                        fontSize = if (isCompact) 15.sp else 18.sp,
                         color = InkSoft
                     )
                 }
@@ -877,14 +888,14 @@ private fun UrduQuizTab(
                     .fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                options.chunked(2).forEach { pair ->
+                options.chunked(2).forEachIndexed { rIdx, pair ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        pair.forEach { opt ->
+                        pair.forEachIndexed { cIdx, opt ->
                             val isPicked = pickedId == opt.index
                             val isRight = opt.index == target.index
                             val bg = when {
@@ -896,6 +907,8 @@ private fun UrduQuizTab(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .heightIn(min = 68.dp)
+                                    .testTag("urdu_quiz_option_${rIdx * 2 + cIdx}")
                                     .clickable {
                                         pickedId = opt.index
                                         onAnswer(isRight, "ur_quiz_${target.index}")
@@ -904,12 +917,19 @@ private fun UrduQuizTab(
                                 color = bg,
                                 shadowElevation = 2.dp
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
+                                BoxWithConstraints(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    val optSp = ((maxHeight.value - 6f) / 1.95f).coerceIn(22f, 40f).sp
                                     UrduText(
                                         opt.letter,
-                                        fontSize = if (isCompact) 42.sp else 54.sp,
+                                        fontSize = optSp,
                                         color = if (isPicked) CardWhite else IslamicEmerald,
-                                        lineHeightFactor = 1.3f
+                                        textAlign = TextAlign.Center,
+                                        lineHeightFactor = 1.95f
                                     )
                                 }
                             }

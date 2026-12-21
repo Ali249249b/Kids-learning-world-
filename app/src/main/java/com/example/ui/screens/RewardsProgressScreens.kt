@@ -98,7 +98,7 @@ fun RewardsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Rewards & Badges", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = InkDark)
                     if (lang != AppLanguage.ENGLISH) {
-                        UrduText("انعامات اور تمغے", fontSize = 12.sp, color = SunGoldDark, lineHeightFactor = 1.4f)
+                        UrduText("انعامات اور تمغے", fontSize = 12.sp, color = SunGoldDark, lineHeightFactor = 1.95f)
                     }
                 }
                 StarPill(stars = state.settings.totalStars)

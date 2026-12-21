@@ -131,7 +131,7 @@ fun ColorsShapesScreen(
                         )
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(activeShape.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = activeShape.color)
-                            UrduText(activeShape.nameUr, fontSize = 20.sp, color = InkDark, lineHeightFactor = 1.45f)
+                            UrduText(activeShape.nameUr, fontSize = 20.sp, color = InkDark, lineHeightFactor = 1.95f)
                             Text("${activeShape.sidesLabel} • Like a ${activeShape.exampleEn}", fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkSoft, maxLines = 1)
                         }
                         Spacer(Modifier.height(6.dp))
@@ -172,7 +172,7 @@ fun ColorsShapesScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(s.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (sel) CardWhite else InkDark)
-                                UrduText(s.nameUr, fontSize = 12.sp, color = if (sel) CardWhite else InkSoft, lineHeightFactor = 1.35f)
+                                UrduText(s.nameUr, fontSize = 12.sp, color = if (sel) CardWhite else InkSoft, lineHeightFactor = 1.95f)
                             }
                         }
                     }
@@ -256,7 +256,7 @@ private fun ColorQuizGame(
         ) {
             Text("Find the color:", fontFamily = FredokaFontFamily, fontSize = 16.sp, color = InkSoft)
             Text("${target.nameEn} ${target.emoji}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = InkDark)
-            UrduText(target.nameUr, fontSize = 20.sp, color = BerryCoral, lineHeightFactor = 1.45f)
+            UrduText(target.nameUr, fontSize = 20.sp, color = BerryCoral, lineHeightFactor = 1.95f)
             Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 options.chunked(2).forEach { pair ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

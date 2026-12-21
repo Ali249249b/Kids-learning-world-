@@ -194,7 +194,7 @@ fun AnimalsBirdsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        UrduText("اس جانور کو پہچانیں!", fontSize = 18.sp, color = MeadowGreen, lineHeightFactor = 1.45f)
+                        UrduText("اس جانور کو پہچانیں!", fontSize = 18.sp, color = MeadowGreen, lineHeightFactor = 1.95f)
                         Text("Which friend says \"${target.soundLabelEn}\"?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = InkDark, textAlign = TextAlign.Center)
                         ToyButton(
                             text = "Play Animal Sound",

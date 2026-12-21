@@ -118,8 +118,9 @@ fun UrduText(
     fontWeight: FontWeight = FontWeight.Normal,
     textAlign: TextAlign = TextAlign.Start,
     maxLines: Int = Int.MAX_VALUE,
-    lineHeightFactor: Float = 1.95f
+    lineHeightFactor: Float = 2.0f
 ) {
+    val safeFactor = lineHeightFactor.coerceAtLeast(1.9f)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Text(
             text = text,
@@ -128,7 +129,11 @@ fun UrduText(
             style = androidx.compose.ui.text.TextStyle(
                 fontFamily = UrduNastaliqFontFamily,
                 fontSize = fontSize,
-                lineHeight = fontSize * lineHeightFactor,
+                lineHeight = fontSize * safeFactor,
+                lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+                    alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+                    trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.None
+                ),
                 fontWeight = fontWeight,
                 textAlign = textAlign,
                 textDirection = androidx.compose.ui.text.style.TextDirection.Rtl,
@@ -215,48 +220,42 @@ fun ToyButton(
                 onClick = onClick
             )
             .padding(bottom = (bottomLip - pressOffset).coerceAtLeast(1.dp))
+            .clip(RoundedCornerShape(shapeRadius))
+            .background(if (enabled) color else Color(0xFFE2E8F0))
+            .padding(horizontal = if (compact) 12.dp else 16.dp, vertical = if (compact) 6.dp else 8.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = if (compact) 43.dp else 44.dp)
-                .clip(RoundedCornerShape(shapeRadius))
-                .background(if (enabled) color else Color(0xFFE2E8F0))
-                .padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 6.dp else 8.dp),
-            contentAlignment = Alignment.Center
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (enabled) contentColor else InkSoft,
-                        modifier = Modifier.size(if (compact) 18.dp else 21.dp)
-                    )
-                    Spacer(Modifier.width(if (compact) 5.dp else 7.dp))
-                }
-                if (isUrdu) {
-                    UrduText(
-                        text = text,
-                        color = if (enabled) contentColor else InkSoft,
-                        fontSize = if (compact) 15.sp else 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        lineHeightFactor = 1.55f
-                    )
-                } else {
-                    Text(
-                        text = text,
-                        color = if (enabled) contentColor else InkSoft,
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = if (compact) 13.sp else 15.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (enabled) contentColor else InkSoft,
+                    modifier = Modifier.size(if (compact) 18.dp else 21.dp)
+                )
+                Spacer(Modifier.width(if (compact) 5.dp else 7.dp))
+            }
+            if (isUrdu) {
+                UrduText(
+                    text = text,
+                    color = if (enabled) contentColor else InkSoft,
+                    fontSize = if (compact) 15.sp else 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeightFactor = 1.9f
+                )
+            } else {
+                Text(
+                    text = text,
+                    color = if (enabled) contentColor else InkSoft,
+                    fontFamily = FredokaFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (compact) 13.sp else 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -334,7 +333,7 @@ fun TopGameBar(
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             if (lang == AppLanguage.URDU) {
-                UrduText(titleUr, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 1.5f)
+                UrduText(titleUr, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 1.9f)
             } else if (lang == AppLanguage.ENGLISH) {
                 Text(
                     titleEn,
@@ -355,7 +354,7 @@ fun TopGameBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                UrduText(titleUr, fontSize = 12.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.4f)
+                UrduText(titleUr, fontSize = 12.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.9f)
             }
         }
         if (onRepeatAudio != null) {
@@ -430,7 +429,7 @@ fun TeacherBanner(
                         fontSize = if (compact) 13.sp else 14.sp,
                         color = InkDark,
                         maxLines = if (compact) 1 else 2,
-                        lineHeightFactor = 1.55f
+                        lineHeightFactor = 1.9f
                     )
                 }
                 if (lang == AppLanguage.ENGLISH || lang == AppLanguage.BILINGUAL) {
@@ -591,7 +590,7 @@ fun SpeakPracticeButton(
                 null -> InkSoft
             }
             if (isUrduMode && statusUr.isNotEmpty()) {
-                UrduText(statusUr, fontSize = 13.sp, color = feedbackColor, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 1.45f)
+                UrduText(statusUr, fontSize = 13.sp, color = feedbackColor, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 1.9f)
             }
             if (statusEn.isNotEmpty()) {
                 Text(

@@ -195,7 +195,7 @@ fun EnglishAlphabetScreen(
                                                 fontSize = if (isCompact) 22.sp else 26.sp,
                                                 color = InkDark
                                             )
-                                            UrduText(item.wordUr, fontSize = if (isCompact) 17.sp else 20.sp, color = InkSoft, lineHeightFactor = 1.45f)
+                                            UrduText(item.wordUr, fontSize = if (isCompact) 17.sp else 20.sp, color = InkSoft, lineHeightFactor = 1.95f)
                                         }
                                     }
                                 }

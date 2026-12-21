@@ -236,7 +236,7 @@ private fun SequenceMemoryGame(viewModel: KidsViewModel, modifier: Modifier = Mo
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text("Remember the Pattern!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalPlum)
-            UrduText("چمکنے کی ترتیب یاد رکھیں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.45f)
+            UrduText("چمکنے کی ترتیب یاد رکھیں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.95f)
             Text("Level: ${sequence.size}", fontFamily = FredokaFontFamily, color = SkyBlue, fontSize = 14.sp)
             Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(0 to 1, 2 to 3).forEach { (a, b) ->
@@ -316,7 +316,7 @@ private fun HiddenObjectGame(viewModel: KidsViewModel, modifier: Modifier = Modi
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text("Find the Hidden Friend: $target", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalPlum)
-            UrduText("باغ میں چھپی ہوئی چیز تلاش کریں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.45f)
+            UrduText("باغ میں چھپی ہوئی چیز تلاش کریں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.95f)
             Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 board.chunked(3).forEach { row ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

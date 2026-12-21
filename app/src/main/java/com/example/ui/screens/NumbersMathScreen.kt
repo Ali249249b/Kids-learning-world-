@@ -35,8 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.CategoryId
@@ -104,6 +106,7 @@ fun NumbersMathScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .testTag("selected_number_card")
                         .clickable {
                             viewModel.soundEngine.playLetterChime(active.value)
                             viewModel.speakTeacher(active.wordEn, active.wordUr)
@@ -114,22 +117,53 @@ fun NumbersMathScreen(
                 ) {
                     Row(
                         modifier = Modifier
+                            .fillMaxWidth()
                             .border(2.dp, Tangerine.copy(alpha = 0.3f), RoundedCornerShape(22.dp))
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("${active.value}  |  ${active.urduDigits}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Tangerine)
-                            Text(active.wordEn, fontFamily = FredokaFontFamily, fontSize = 16.sp, color = InkDark)
-                            UrduText(active.wordUr, fontSize = 16.sp, color = InkSoft, lineHeightFactor = 1.45f)
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(vertical = 2.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = "${active.value}  |  ${active.urduDigits}",
+                                fontFamily = FredokaFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 28.sp,
+                                color = Tangerine,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = active.wordEn,
+                                fontFamily = FredokaFontFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 17.sp,
+                                color = InkDark,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            UrduText(
+                                text = active.wordUr,
+                                fontSize = 19.sp,
+                                color = InkSoft,
+                                lineHeightFactor = 1.95f,
+                                maxLines = 1,
+                                modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)
+                            )
                         }
                         ToyButton(
                             text = "Say",
                             icon = Icons.AutoMirrored.Rounded.VolumeUp,
                             color = Tangerine,
                             compact = true,
-                            onClick = { viewModel.speakTeacher(active.wordEn, active.wordUr) }
+                            onClick = { viewModel.speakTeacher(active.wordEn, active.wordUr) },
+                            modifier = Modifier.widthIn(min = 96.dp),
+                            testTag = "number_say_button"
                         )
                     }
                 }
@@ -240,7 +274,7 @@ private fun CountObjectsGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text("How many do you see?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkDark)
-            UrduText("یہ کتنے ہیں؟ گن کر بتائیں", fontSize = 15.sp, color = Tangerine, lineHeightFactor = 1.45f)
+            UrduText("یہ کتنے ہیں؟ گن کر بتائیں", fontSize = 15.sp, color = Tangerine, lineHeightFactor = 1.95f)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -317,13 +351,25 @@ private fun AddSubPuzzleGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                if (isAdd) "Addition • جمع" else "Subtraction • تفریق",
-                fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
-                color = Tangerine
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    if (isAdd) "Addition •" else "Subtraction •",
+                    fontFamily = FredokaFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    color = Tangerine
+                )
+                UrduText(
+                    text = if (isAdd) "جمع" else "تفریق",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Tangerine,
+                    lineHeightFactor = 1.95f
+                )
+            }
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
