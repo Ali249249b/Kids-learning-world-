@@ -106,7 +106,7 @@ fun EnglishAlphabetScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .widthIn(max = 600.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
@@ -163,7 +163,7 @@ fun EnglishAlphabetScreen(
                                             item.upper.toString(),
                                             fontFamily = FredokaFontFamily,
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = if (isCompact) 66.sp else 84.sp,
+                                            fontSize = if (isCompact) 52.sp else 84.sp,
                                             color = SkyBlue
                                         )
                                         Spacer(Modifier.width(8.dp))
@@ -171,7 +171,7 @@ fun EnglishAlphabetScreen(
                                             item.lower.toString(),
                                             fontFamily = FredokaFontFamily,
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = if (isCompact) 50.sp else 64.sp,
+                                            fontSize = if (isCompact) 40.sp else 64.sp,
                                             color = Tangerine
                                         )
                                     }
@@ -185,7 +185,7 @@ fun EnglishAlphabetScreen(
                                     )
                                     Spacer(Modifier.height(if (isCompact) 4.dp else 10.dp))
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(item.emoji, fontSize = if (isCompact) 42.sp else 54.sp)
+                                        Text(item.emoji, fontSize = if (isCompact) 34.sp else 54.sp)
                                         Spacer(Modifier.width(12.dp))
                                         Column {
                                             Text(

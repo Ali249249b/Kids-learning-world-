@@ -91,7 +91,7 @@ fun BrainPuzzlesScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .widthIn(max = 600.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally

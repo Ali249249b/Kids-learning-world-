@@ -87,7 +87,7 @@ fun RewardsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 680.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -271,7 +271,7 @@ fun ProgressScreen(state: KidsUiState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 680.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)

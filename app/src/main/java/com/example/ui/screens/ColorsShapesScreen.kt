@@ -100,7 +100,7 @@ fun ColorsShapesScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = 960.dp)
                     .align(Alignment.CenterHorizontally)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -179,7 +179,7 @@ fun ColorsShapesScreen(
                 }
             }
             1 -> LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
+                columns = GridCells.Adaptive(minSize = 170.dp),
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -221,7 +221,7 @@ fun ColorsShapesScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = 960.dp)
                     .align(Alignment.CenterHorizontally)
                     .padding(12.dp)
             ) {

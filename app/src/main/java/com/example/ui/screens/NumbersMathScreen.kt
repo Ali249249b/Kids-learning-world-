@@ -99,7 +99,7 @@ fun NumbersMathScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = 960.dp)
                     .align(Alignment.CenterHorizontally)
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
@@ -207,7 +207,7 @@ fun NumbersMathScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = 960.dp)
                     .align(Alignment.CenterHorizontally)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -231,7 +231,7 @@ fun NumbersMathScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = 960.dp)
                     .align(Alignment.CenterHorizontally)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)

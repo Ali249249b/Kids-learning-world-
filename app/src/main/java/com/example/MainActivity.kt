@@ -7,6 +7,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -17,9 +19,9 @@ import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audio.KidsSoundEngine
@@ -70,7 +74,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var viewModel: KidsViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -105,7 +109,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         viewModel.onAppResume()
     }
 
@@ -145,39 +149,43 @@ private fun KidsLearningWorldApp(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets.safeDrawing,
-        bottomBar = {
-            if (showBottomBar) {
-                NavigationBar(containerColor = CardWhite) {
-                    hubTabs.forEach { tab ->
-                        val selected = state.currentRoute == tab.route
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { viewModel.switchTab(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
-                            label = {
-                                Text(
-                                    stringResource(tab.labelRes),
-                                    fontFamily = FredokaFontFamily,
-                                    maxLines = 1
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = SkyBlue,
-                                selectedTextColor = SkyBlue,
-                                indicatorColor = SkyBlueSoft
-                            ),
-                            modifier = Modifier.testTag(tab.tag)
-                        )
-                    }
+        contentWindowInsets = WindowInsets.safeDrawing
+    ) { innerPadding ->
+      Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+      ) {
+        if (showBottomBar) {
+            // Landscape: side rail instead of bottom bar, so screens keep full height
+            NavigationRail(containerColor = CardWhite) {
+                hubTabs.forEach { tab ->
+                    val selected = state.currentRoute == tab.route
+                    NavigationRailItem(
+                        selected = selected,
+                        onClick = { viewModel.switchTab(tab.route) },
+                        icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                        label = {
+                            Text(
+                                stringResource(tab.labelRes),
+                                fontFamily = FredokaFontFamily,
+                                maxLines = 1
+                            )
+                        },
+                        colors = NavigationRailItemDefaults.colors(
+                            selectedIconColor = SkyBlue,
+                            selectedTextColor = SkyBlue,
+                            indicatorColor = SkyBlueSoft
+                        ),
+                        modifier = Modifier.testTag(tab.tag)
+                    )
                 }
             }
         }
-    ) { innerPadding ->
         Box(
             modifier = Modifier
+                .weight(1f)
                 .fillMaxSize()
-                .padding(innerPadding)
         ) {
             when (state.currentRoute) {
                 ScreenRoute.Splash -> SplashScreen(onFinished = { viewModel.onSplashFinished() })
@@ -282,6 +290,25 @@ private fun KidsLearningWorldApp(
                     onDismiss = { viewModel.dismissParentGate() }
                 )
             }
+
+            // Version badge so Ali can confirm the new landscape build in one glance
+            androidx.compose.material3.Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = CardWhite.copy(alpha = 0.85f),
+                modifier = Modifier
+                    .align(androidx.compose.ui.Alignment.BottomEnd)
+                    .padding(6.dp)
+            ) {
+                Text(
+                    text = "نیا ورژن v" + BuildConfig.VERSION_NAME + " • Landscape",
+                    fontFamily = FredokaFontFamily,
+                    fontSize = 11.sp,
+                    color = SkyBlue,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+            }
         }
+      }
     }
 }

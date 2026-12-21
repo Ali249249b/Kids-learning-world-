@@ -122,7 +122,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                 mood = CharacterMood.JUMPING,
                 isSpeaking = false,
                 modifier = Modifier
-                    .size(190.dp)
+                    .size(110.dp)
                     .scale(pulse)
             )
             Spacer(Modifier.height(14.dp))
@@ -130,7 +130,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                 text = "Kids Learning World",
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 34.sp,
+                fontSize = 28.sp,
                 color = CardWhite,
                 textAlign = TextAlign.Center
             )
@@ -142,7 +142,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(8.dp))
             Surface(
                 shape = RoundedCornerShape(24.dp),
                 color = Color.White.copy(alpha = 0.22f)
@@ -180,7 +180,7 @@ fun WelcomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 600.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.Center)
                 .padding(horizontal = 18.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -297,7 +297,7 @@ fun LanguageSelectionScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .widthIn(max = 600.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -307,7 +307,7 @@ fun LanguageSelectionScreen(
                 character = state.selectedCharacter,
                 mood = CharacterMood.TALKING,
                 isSpeaking = state.isSpeaking,
-                modifier = Modifier.size(78.dp)
+                modifier = Modifier.size(48.dp)
             )
             UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 17.sp, color = IslamicEmerald, lineHeightFactor = 1.95f)
             Column(
@@ -437,7 +437,7 @@ fun CharacterSelectionScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .widthIn(max = 600.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(bottom = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -457,7 +457,7 @@ fun CharacterSelectionScreen(
                     character = active,
                     mood = state.teacherMood,
                     isSpeaking = state.isSpeaking,
-                    modifier = Modifier.size(168.dp),
+                    modifier = Modifier.size(104.dp),
                     onTap = { viewModel.speakTeacher(active.greetingEn, active.greetingUr, CharacterMood.HAPPY) }
                 )
             }
@@ -510,7 +510,7 @@ fun CharacterSelectionScreen(
                                 CartoonCharacter3D(
                                     character = ch,
                                     mood = if (isSelected) CharacterMood.HAPPY else CharacterMood.IDLE,
-                                    modifier = Modifier.size(76.dp)
+                                    modifier = Modifier.size(54.dp)
                                 )
                                 if (!unlocked) {
                                     Box(
@@ -548,7 +548,7 @@ fun CharacterSelectionScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(2.dp))
             ToyButton(
                 text = "Let's Play & Learn!",
                 icon = Icons.Rounded.PlayArrow,

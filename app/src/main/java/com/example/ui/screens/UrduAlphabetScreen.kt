@@ -155,29 +155,34 @@ fun UrduAlphabetScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .widthIn(max = 600.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             val availH = maxHeight
             val isCompact = availH < 540.dp
+            val isShort = availH < 400.dp
             val isTall = availH >= 640.dp
             val boboSize = when {
+                isShort -> 46.dp
                 isCompact -> 65.dp
                 isTall -> 78.dp
                 else -> 72.dp
             }
             val letterSp = when {
+                isShort -> 62.sp
                 isCompact -> 84.sp
                 isTall -> 112.sp
                 else -> 98.sp
             }
             val artSize = when {
+                isShort -> 70.dp
                 isCompact -> 90.dp
                 isTall -> 116.dp
                 else -> 104.dp
             }
             val wordSp = when {
+                isShort -> 21.sp
                 isCompact -> 26.sp
                 isTall -> 36.sp
                 else -> 32.sp
@@ -502,7 +507,7 @@ fun UrduAlphabetScreen(
             },
             text = {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(5),
+                    columns = GridCells.Adaptive(minSize = 72.dp),
                     modifier = Modifier.heightIn(max = 340.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)

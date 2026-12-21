@@ -101,7 +101,7 @@ fun HomeDashboardScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 680.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
@@ -443,7 +443,7 @@ fun CategoriesHubScreen(
             StarPill(stars = state.settings.totalStars)
         }
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Adaptive(minSize = 170.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

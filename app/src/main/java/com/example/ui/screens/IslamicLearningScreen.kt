@@ -108,7 +108,7 @@ fun IslamicLearningScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 680.dp)
+                .widthIn(max = 960.dp)
                 .align(Alignment.CenterHorizontally),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
