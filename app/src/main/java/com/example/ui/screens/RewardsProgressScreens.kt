@@ -186,11 +186,13 @@ fun RewardsScreen(
                                 fontFamily = FredokaFontFamily,
                                 fontSize = 10.sp,
                                 color = InkDark,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             Text(
                                 if (unlocked) "Open" else "${ch.starsRequired}★",
                                 fontSize = 10.sp,
+                                maxLines = 1,
                                 color = if (unlocked) MeadowGreen else SunGoldDark
                             )
                         }

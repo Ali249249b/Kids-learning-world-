@@ -142,7 +142,7 @@ private fun CardMatchMemoryGame(viewModel: KidsViewModel) {
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1f)
+                                .aspectRatio(1.12f)
                                 .clickable(enabled = !locked && !isOpen) {
                                     viewModel.soundEngine.playFlip()
                                     val nowFlipped = flipped + card.id

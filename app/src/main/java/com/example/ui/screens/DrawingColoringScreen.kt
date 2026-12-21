@@ -192,7 +192,7 @@ fun DrawingColoringScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(310.dp)
+                    .height(260.dp)
                     .clip(RoundedCornerShape(28.dp))
                     .background(CardWhite)
                     .border(3.dp, RosePink.copy(alpha = 0.35f), RoundedCornerShape(28.dp))
@@ -282,7 +282,11 @@ fun DrawingColoringScreen(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         IconButton(onClick = { eraserMode = false; rainbowMode = false }) {
                             Icon(Icons.Rounded.Brush, contentDescription = "Brush", tint = if (!eraserMode && !rainbowMode) RosePink else InkSoft)
                         }
@@ -294,7 +298,7 @@ fun DrawingColoringScreen(
                             color = if (eraserMode) RosePinkSoft else Color(0xFFF1F5F9),
                             modifier = Modifier.clickable { eraserMode = !eraserMode }
                         ) {
-                            Text("Eraser", fontFamily = FredokaFontFamily, fontSize = 12.sp, color = if (eraserMode) RosePink else InkDark, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                            Text("Eraser", fontFamily = FredokaFontFamily, fontSize = 12.sp, maxLines = 1, color = if (eraserMode) RosePink else InkDark, modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp))
                         }
                         Spacer(Modifier.weight(1f))
                         IconButton(onClick = { if (strokes.isNotEmpty()) strokes.removeAt(strokes.lastIndex) }) {

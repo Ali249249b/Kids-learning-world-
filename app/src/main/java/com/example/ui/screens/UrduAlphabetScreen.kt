@@ -129,7 +129,7 @@ fun UrduAlphabetScreen(
                     selected = tabIndex == idx,
                     onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
                     text = {
-                        Text(label, fontFamily = FredokaFontFamily, fontSize = 14.sp, maxLines = 1)
+                        Text(label, fontFamily = FredokaFontFamily, fontSize = 12.sp, maxLines = 1)
                     }
                 )
             }
@@ -140,7 +140,7 @@ fun UrduAlphabetScreen(
                 .widthIn(max = 680.dp)
                 .align(Alignment.CenterHorizontally)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Prominent animated Bobo 3D teacher card (green & white theme)
@@ -151,21 +151,21 @@ fun UrduAlphabetScreen(
                         val played = viewModel.speakUrduLesson(item, slow = false)
                         urduMissingWarning = !played
                     },
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = CardWhite,
                 shadowElevation = 4.dp
             ) {
                 Row(
                     modifier = Modifier
-                        .border(2.dp, IslamicEmerald.copy(alpha = 0.25f), RoundedCornerShape(28.dp))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .border(2.dp, IslamicEmerald.copy(alpha = 0.25f), RoundedCornerShape(24.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     CartoonCharacter3D(
                         character = CharacterId.BOBO,
                         mood = state.teacherMood,
                         isSpeaking = state.isSpeaking,
-                        modifier = Modifier.size(112.dp),
+                        modifier = Modifier.size(92.dp),
                         onTap = {
                             val played = viewModel.speakUrduLesson(item, slow = false)
                             urduMissingWarning = !played
@@ -367,62 +367,60 @@ private fun UrduLearnTab(
     ) {
         Column(
             modifier = Modifier
-                .border(3.dp, IslamicEmerald.copy(alpha = 0.28f), RoundedCornerShape(34.dp))
-                .padding(horizontal = 20.dp, vertical = 22.dp),
+                .border(3.dp, IslamicEmerald.copy(alpha = 0.28f), RoundedCornerShape(30.dp))
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // HUGE main Urdu alphabet letter (126sp!) — tap to hear letter name only
+            // HUGE main Urdu alphabet letter (116sp!) — tap to hear letter name only
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(26.dp))
                     .background(IslamicEmeraldSoft.copy(alpha = 0.65f))
                     .clickable { bounce = !bounce; onTapLetter() }
-                    .padding(horizontal = 36.dp, vertical = 4.dp),
+                    .padding(horizontal = 32.dp, vertical = 2.dp),
                 contentAlignment = Alignment.Center
             ) {
                 UrduText(
                     text = item.letter,
-                    fontSize = 126.sp,
+                    fontSize = 116.sp,
                     color = IslamicEmerald,
                     textAlign = TextAlign.Center
                 )
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
 
-            // HUGE verified educational picture (172dp!) — real ruby Pomegranate for انار, Apple ONLY for سیب!
+            // HUGE verified educational picture (156dp!) — real ruby Pomegranate for انار, Apple ONLY for سیب!
             UrduObjectArtwork(
                 item = item,
                 modifier = Modifier
-                    .size(172.dp)
+                    .size(156.dp)
                     .clickable { bounce = !bounce; onTapWord() }
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
 
-            // BIG Urdu example word (52sp!) in authentic Noto Nastaliq Urdu
+            // BIG Urdu example word (48sp!) in authentic Noto Nastaliq Urdu
             UrduText(
                 text = item.exampleWordUr,
-                fontSize = 52.sp,
+                fontSize = 48.sp,
                 color = InkDark,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.clickable(onClick = onTapWord)
             )
 
-            Spacer(Modifier.height(2.dp))
-
-            // BIG English translation (30sp!)
+            // BIG English translation (28sp!)
             Text(
                 text = "${item.nameEn} for ${item.exampleWordEn}",
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                lineHeight = 34.sp,
+                fontSize = 26.sp,
+                lineHeight = 32.sp,
                 color = IslamicEmerald,
                 textAlign = TextAlign.Center
             )
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
 
             // Primary BIG Listen Urdu button
             ToyButton(

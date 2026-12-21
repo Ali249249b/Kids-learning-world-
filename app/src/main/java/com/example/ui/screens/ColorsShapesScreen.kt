@@ -121,7 +121,7 @@ fun ColorsShapesScreen(
                             baseColor = activeShape.color,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(220.dp)
+                                .height(196.dp)
                         )
                         Text(activeShape.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = activeShape.color)
                         UrduText(activeShape.nameUr, fontSize = 22.sp, color = InkDark)
@@ -170,7 +170,7 @@ fun ColorsShapesScreen(
                 }
             }
             1 -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 140.dp),
+                columns = GridCells.Fixed(2),
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)

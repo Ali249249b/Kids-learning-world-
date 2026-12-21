@@ -117,8 +117,8 @@ fun NumbersMathScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column {
-                            Text("${active.value}  |  ${active.urduDigits}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = Tangerine)
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text("${active.value}  |  ${active.urduDigits}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 32.sp, color = Tangerine)
                             Text(active.wordEn, fontFamily = FredokaFontFamily, fontSize = 18.sp, color = InkDark)
                             UrduText(active.wordUr, fontSize = 18.sp, color = InkSoft)
                         }

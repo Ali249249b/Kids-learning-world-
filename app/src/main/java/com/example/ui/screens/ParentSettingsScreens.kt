@@ -162,17 +162,17 @@ fun ParentDashboardScreen(
             Surface(shape = RoundedCornerShape(24.dp), color = CardWhite, shadowElevation = 3.dp) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Learning Summary", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = RoyalPlum)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        ParentMetric("Completed Lessons", "${state.progress.size}")
-                        ParentMetric("Quiz Accuracy", "${state.quizAccuracyPercent}%")
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ParentMetric("Completed Lessons", "${state.progress.size}", Modifier.weight(1f))
+                        ParentMetric("Quiz Accuracy", "${state.quizAccuracyPercent}%", Modifier.weight(1f))
                     }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        ParentMetric("Time Spent", "${state.settings.totalMinutesLearned} min")
-                        ParentMetric("Favorite World", state.favoriteCategory.titleEn)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ParentMetric("Time Spent", "${state.settings.totalMinutesLearned} min", Modifier.weight(1f))
+                        ParentMetric("Favorite World", state.favoriteCategory.titleEn, Modifier.weight(1f))
                     }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        ParentMetric("Total Stars", "${state.settings.totalStars}")
-                        ParentMetric("Saved Drawings", "${state.drawings.size}")
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ParentMetric("Total Stars", "${state.settings.totalStars}", Modifier.weight(1f))
+                        ParentMetric("Saved Drawings", "${state.drawings.size}", Modifier.weight(1f))
                     }
                 }
             }
@@ -372,8 +372,8 @@ private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 }
 
 @Composable
-private fun ParentMetric(label: String, value: String) {
-    Column(modifier = Modifier.width(140.dp)) {
+private fun ParentMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = InkSoft)
         Text(value, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkDark)
     }

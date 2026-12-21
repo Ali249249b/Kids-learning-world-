@@ -107,7 +107,7 @@ fun EnglishAlphabetScreen(
                 .widthIn(max = 640.dp)
                 .align(Alignment.CenterHorizontally)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             TeacherBanner(
@@ -140,26 +140,26 @@ fun EnglishAlphabetScreen(
                     ) {
                         Column(
                             modifier = Modifier
-                                .border(3.dp, SkyBlue.copy(alpha = 0.25f), RoundedCornerShape(32.dp))
-                                .padding(24.dp),
+                                .border(3.dp, SkyBlue.copy(alpha = 0.25f), RoundedCornerShape(30.dp))
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Row(verticalAlignment = Alignment.Bottom) {
-                                Text(item.upper.toString(), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 88.sp, color = SkyBlue)
+                                Text(item.upper.toString(), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 72.sp, color = SkyBlue)
                                 Spacer(Modifier.width(10.dp))
-                                Text(item.lower.toString(), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 68.sp, color = Tangerine)
+                                Text(item.lower.toString(), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 54.sp, color = Tangerine)
                             }
-                            Text(item.phonics, fontFamily = FredokaFontFamily, fontSize = 16.sp, color = InkSoft)
-                            Spacer(Modifier.height(10.dp))
+                            Text(item.phonics, fontFamily = FredokaFontFamily, fontSize = 15.sp, color = InkSoft)
+                            Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(item.emoji, fontSize = 52.sp)
-                                Spacer(Modifier.width(14.dp))
+                                Text(item.emoji, fontSize = 46.sp)
+                                Spacer(Modifier.width(12.dp))
                                 Column {
-                                    Text(item.wordEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = InkDark)
-                                    UrduText(item.wordUr, fontSize = 20.sp, color = InkSoft)
+                                    Text(item.wordEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = InkDark)
+                                    UrduText(item.wordUr, fontSize = 19.sp, color = InkSoft)
                                 }
                             }
-                            Spacer(Modifier.height(14.dp))
+                            Spacer(Modifier.height(10.dp))
                             ToyButton(
                                 text = "Listen Phonics",
                                 icon = Icons.AutoMirrored.Rounded.VolumeUp,

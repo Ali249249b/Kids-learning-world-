@@ -149,8 +149,8 @@ fun HomeDashboardScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(186.dp)
-                    .clip(RoundedCornerShape(30.dp))
+                    .height(168.dp)
+                    .clip(RoundedCornerShape(28.dp))
                     .clickable {
                         viewModel.speakTeacher(ch.greetingEn, ch.greetingUr, CharacterMood.HAPPY)
                     }
@@ -355,7 +355,7 @@ fun HomeDashboardScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "Quick Play Worlds",
                         fontFamily = FredokaFontFamily,
@@ -443,8 +443,8 @@ fun CategoriesHubScreen(
             StarPill(stars = state.settings.totalStars)
         }
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 160.dp),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            columns = GridCells.Fixed(2),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

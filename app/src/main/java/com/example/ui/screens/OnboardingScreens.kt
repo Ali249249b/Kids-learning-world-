@@ -211,13 +211,13 @@ fun WelcomeScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(240.dp)
-                    .clip(RoundedCornerShape(32.dp))
-                    .border(3.dp, CardWhite, RoundedCornerShape(32.dp))
+                    .height(210.dp)
+                    .clip(RoundedCornerShape(30.dp))
+                    .border(3.dp, CardWhite, RoundedCornerShape(30.dp))
             ) {
                 Image(
                     painter = painterResource(R.drawable.img_companions_group),
@@ -226,32 +226,32 @@ fun WelcomeScreen(
                     modifier = Modifier.fillMaxSize()
                 )
             }
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(14.dp))
             Text(
                 text = "Welcome to\nKids Learning World!",
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 30.sp,
-                lineHeight = 36.sp,
+                fontSize = 28.sp,
+                lineHeight = 34.sp,
                 color = SkyBlue,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             UrduText(
                 text = "خوش آمدید! کھیلیں، سنیں اور سیکھیں",
-                fontSize = 20.sp,
+                fontSize = 19.sp,
                 color = IslamicEmerald,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = "Explore Urdu & English alphabets, numbers, 3D shapes, animals, Islamic duas, puzzles, and drawing — completely offline and ad-free.",
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 color = InkSoft,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(18.dp))
             ToyButton(
                 text = "Start Adventure!",
                 icon = Icons.Rounded.PlayArrow,
@@ -314,18 +314,18 @@ fun LanguageSelectionScreen(
                 character = state.selectedCharacter,
                 mood = CharacterMood.TALKING,
                 isSpeaking = state.isSpeaking,
-                modifier = Modifier.size(140.dp)
+                modifier = Modifier.size(104.dp)
             )
-            Spacer(Modifier.height(8.dp))
-            UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 20.sp, color = IslamicEmerald)
+            Spacer(Modifier.height(4.dp))
+            UrduText("اپنی پسندیدہ زبان چنیں", fontSize = 18.sp, color = IslamicEmerald)
             Text(
                 "Pick how your teachers will talk to you!",
                 fontFamily = FredokaFontFamily,
-                fontSize = 16.sp,
+                fontSize = 14.sp,
                 color = InkSoft,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(10.dp))
             options.forEach { (lang, descEn, descUr) ->
                 val selected = state.language == lang
                 val accent = when (lang) {
@@ -336,27 +336,27 @@ fun LanguageSelectionScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 7.dp)
+                        .padding(vertical = 5.dp)
                         .testTag("lang_option_${lang.code}")
                         .clickable { viewModel.setLanguage(lang) },
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(22.dp),
                     color = if (selected) accent.copy(alpha = 0.12f) else CardWhite,
-                    shadowElevation = if (selected) 5.dp else 2.dp
+                    shadowElevation = if (selected) 4.dp else 2.dp
                 ) {
                     Row(
                         modifier = Modifier
                             .border(
                                 width = if (selected) 3.dp else 1.5.dp,
                                 color = if (selected) accent else Color(0xFFE2E8F0),
-                                shape = RoundedCornerShape(26.dp)
+                                shape = RoundedCornerShape(22.dp)
                             )
-                            .padding(18.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(54.dp)
-                                .clip(RoundedCornerShape(18.dp))
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(accent),
                             contentAlignment = Alignment.Center
                         ) {
@@ -410,7 +410,7 @@ fun LanguageSelectionScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(14.dp))
             ToyButton(
                 text = "Next: Pick Your Friend",
                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
@@ -419,7 +419,7 @@ fun LanguageSelectionScreen(
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "lang_continue_button"
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(10.dp))
         }
     }
 }
@@ -458,37 +458,37 @@ fun CharacterSelectionScreen(
                 modifier = Modifier
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
-                    .height(235.dp)
-                    .clip(RoundedCornerShape(32.dp))
+                    .height(198.dp)
+                    .clip(RoundedCornerShape(30.dp))
                     .background(Brush.verticalGradient(listOf(CardWhite, active.accentColor.copy(alpha = 0.14f))))
-                    .border(2.dp, active.accentColor.copy(alpha = 0.35f), RoundedCornerShape(32.dp)),
+                    .border(2.dp, active.accentColor.copy(alpha = 0.35f), RoundedCornerShape(30.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 CartoonCharacter3D(
                     character = active,
                     mood = state.teacherMood,
                     isSpeaking = state.isSpeaking,
-                    modifier = Modifier.size(210.dp),
+                    modifier = Modifier.size(182.dp),
                     onTap = { viewModel.speakTeacher(active.greetingEn, active.greetingUr, CharacterMood.HAPPY) }
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             BilingualText(
                 en = "${active.nameEn} • ${active.roleEn}",
                 ur = "${active.nameUr} — ${active.roleUr}",
-                enSize = 20.sp,
-                urSize = 20.sp,
+                enSize = 18.sp,
+                urSize = 18.sp,
                 color = active.accentColor,
                 horizontalAlignment = Alignment.CenterHorizontally,
                 textAlign = TextAlign.Center
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = "Tap any character to hear them say Salam!",
                 style = MaterialTheme.typography.bodyMedium,
                 color = InkSoft
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -567,7 +567,7 @@ fun CharacterSelectionScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
             ToyButton(
                 text = "Let's Play & Learn!",
                 icon = Icons.Rounded.PlayArrow,

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -145,31 +146,37 @@ private fun EasyMazeGame(viewModel: KidsViewModel) {
             Text("Guide Your Friend to the Star!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = IndigoNight)
             UrduText("راستہ تلاش کر کے ستارے تک پہنچیں", fontSize = 14.sp, color = InkSoft)
             Spacer(Modifier.height(10.dp))
-            maze.forEachIndexed { r, row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 3.dp)) {
-                    row.forEachIndexed { c, cell ->
-                        val isPlayer = pos == (r to c)
-                        val bg = when {
-                            cell == 1 -> IndigoNight
-                            cell == 2 -> SunGold.copy(alpha = 0.35f)
-                            else -> Color(0xFFF1F5F9)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(54.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(bg),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = when {
-                                    isPlayer -> "😊"
-                                    cell == 2 -> "⭐"
-                                    cell == 1 -> "🌳"
-                                    else -> ""
-                                },
-                                fontSize = 24.sp
-                            )
+            Column(modifier = Modifier.fillMaxWidth().widthIn(max = 310.dp)) {
+                maze.forEachIndexed { r, row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        row.forEachIndexed { c, cell ->
+                            val isPlayer = pos == (r to c)
+                            val bg = when {
+                                cell == 1 -> IndigoNight
+                                cell == 2 -> SunGold.copy(alpha = 0.35f)
+                                else -> Color(0xFFF1F5F9)
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(bg),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = when {
+                                        isPlayer -> "😊"
+                                        cell == 2 -> "⭐"
+                                        cell == 1 -> "🌳"
+                                        else -> ""
+                                    },
+                                    fontSize = 22.sp
+                                )
+                            }
                         }
                     }
                 }
@@ -222,11 +229,12 @@ private fun PatternRecognitionGame(viewModel: KidsViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(IndigoNightSoft, RoundedCornerShape(20.dp))
-                    .padding(14.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                    .padding(horizontal = 10.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                seq.forEach { Text(it, fontSize = 32.sp) }
-                Text("❓", fontSize = 32.sp)
+                seq.forEach { Text(it, fontSize = 26.sp) }
+                Text("❓", fontSize = 26.sp)
             }
             Spacer(Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -289,26 +297,28 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel) {
             Text("Put Numbers 1–8 in Order!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = IndigoNight)
             UrduText("۱ سے ۸ تک ترتیب میں رکھیں", fontSize = 14.sp, color = InkSoft)
             Spacer(Modifier.height(12.dp))
-            tiles.chunked(3).forEachIndexed { r, row ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEachIndexed { c, value ->
-                        val idx = r * 3 + c
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .clickable(enabled = value != 0) { tapTile(idx) },
-                            shape = RoundedCornerShape(20.dp),
-                            color = if (value == 0) Color(0xFFE2E8F0) else IndigoNightSoft,
-                            shadowElevation = if (value == 0) 0.dp else 3.dp
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.Center,
-                                horizontalAlignment = Alignment.CenterHorizontally
+            Column(modifier = Modifier.fillMaxWidth().widthIn(max = 310.dp)) {
+                tiles.chunked(3).forEachIndexed { r, row ->
+                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEachIndexed { c, value ->
+                            val idx = r * 3 + c
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1.08f)
+                                    .clickable(enabled = value != 0) { tapTile(idx) },
+                                shape = RoundedCornerShape(20.dp),
+                                color = if (value == 0) Color(0xFFE2E8F0) else IndigoNightSoft,
+                                shadowElevation = if (value == 0) 0.dp else 3.dp
                             ) {
-                                if (value != 0) {
-                                    Text(emojis[value].orEmpty(), fontSize = 28.sp)
-                                    Text("$value", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, color = IndigoNight)
+                                Column(
+                                    verticalArrangement = Arrangement.Center,
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    if (value != 0) {
+                                        Text(emojis[value].orEmpty(), fontSize = 26.sp)
+                                        Text("$value", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, color = IndigoNight)
+                                    }
                                 }
                             }
                         }
@@ -346,16 +356,18 @@ private fun SpotDifferenceGame(viewModel: KidsViewModel) {
                         .padding(vertical = 6.dp)
                         .clip(RoundedCornerShape(20.dp))
                         .background(Color(0xFFF1F8E9))
-                        .padding(10.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     scene.forEachIndexed { i, sym ->
                         val isFound = found.contains(i) && sceneIdx == 1
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .border(if (isFound) 3.dp else 0.dp, MeadowGreen, RoundedCornerShape(14.dp))
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .border(if (isFound) 3.dp else 0.dp, MeadowGreen, RoundedCornerShape(12.dp))
                                 .clickable(enabled = sceneIdx == 1 && !found.contains(i)) {
                                     if (diffIndices.contains(i)) {
                                         val next = found + i
@@ -370,7 +382,7 @@ private fun SpotDifferenceGame(viewModel: KidsViewModel) {
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(sym, fontSize = 26.sp)
+                            Text(sym, fontSize = 22.sp)
                         }
                     }
                 }
