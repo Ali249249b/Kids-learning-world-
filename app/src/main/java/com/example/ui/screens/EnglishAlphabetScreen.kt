@@ -146,10 +146,11 @@ fun EnglishAlphabetScreen(
                             shadowElevation = 5.dp
                         ) {
                             // Landscape hero: BIG Aa and its PICTURE side by
-                            // side at full card height (A next to the apple),
-                            // word pill over the picture, buttons in a side
-                            // column. Nothing stacked under the hero, so it
-                            // cannot be squeezed away in short height.
+                            // side (A next to the apple), buttons in a side
+                            // column. The word label sits BELOW the picture
+                            // in normal flow, never over it, so the picture
+                            // cannot hide behind the label (v1.6 screenshot:
+                            // apple hidden behind its pill).
                             BoxWithConstraints(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -159,7 +160,9 @@ fun EnglishAlphabetScreen(
                                 val heroH = maxHeight
                                 val bigSp = (heroH.value * 0.52f).coerceIn(40f, 96f).sp
                                 val smallSp = (heroH.value * 0.38f).coerceIn(30f, 72f).sp
-                                val picSp = (heroH.value * 0.55f).coerceIn(40f, 104f).sp
+                                // Picture shares its column with the word
+                                // label below it (~46dp); size to the rest.
+                                val picSp = ((heroH.value - 52f) * 0.72f).coerceIn(36f, 96f).sp
                                 val buttonsWidth = if (maxWidth > 620.dp) 200.dp else 160.dp
                                 Row(
                                     modifier = Modifier.fillMaxSize(),
@@ -202,21 +205,20 @@ fun EnglishAlphabetScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
-                                    Box(
+                                    Column(
                                         modifier = Modifier
                                             .weight(1.15f)
                                             .fillMaxHeight()
                                             .background(Color(0xFFFFF3E0), RoundedCornerShape(22.dp)),
-                                        contentAlignment = Alignment.Center
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
                                     ) {
                                         Text(item.emoji, fontSize = picSp, maxLines = 1)
+                                        Spacer(Modifier.height(2.dp))
                                         Surface(
                                             shape = RoundedCornerShape(16.dp),
                                             color = CardWhite.copy(alpha = 0.94f),
-                                            shadowElevation = 2.dp,
-                                            modifier = Modifier
-                                                .align(Alignment.BottomCenter)
-                                                .padding(bottom = 4.dp)
+                                            shadowElevation = 2.dp
                                         ) {
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,

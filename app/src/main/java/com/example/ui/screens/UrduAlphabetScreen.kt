@@ -579,11 +579,11 @@ private fun UrduLearnSingleScreenCard(
         color = CardWhite,
         shadowElevation = 5.dp
     ) {
-        // Landscape hero: BIG letter and its PICTURE side by side at full
-        // card height (e.g. الف next to the pomegranate artwork), word label
-        // as a pill over the picture, audio buttons in a side column.
-        // Nothing is stacked under the hero, so the letter/picture can
-        // never be squeezed to a strip in short landscape height.
+        // Landscape hero: BIG letter and its PICTURE side by side
+        // (e.g. الف next to the pomegranate artwork), audio buttons in a
+        // side column. The word label sits BELOW the picture in normal
+        // flow, never over it, so the picture can never hide behind the
+        // label (Ali's v1.6 screenshot: duck hidden behind its pill).
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
@@ -591,8 +591,14 @@ private fun UrduLearnSingleScreenCard(
                 .padding(horizontal = 10.dp, vertical = 6.dp)
         ) {
             val heroH = maxHeight
-            val fitLetterSp = ((heroH.value - 6f) / 2.25f).coerceIn(34f, 88f).sp
-            val artBoxSize = heroH.coerceAtMost(190.dp)
+            // Nastaliq letters like ب sit low in their line box and the
+            // dot hangs below it; at /2.25 the dot was clipped by the
+            // card edge (v1.6 screenshot). /3.0 keeps the letter big
+            // while leaving real room above and below for dots.
+            val fitLetterSp = ((heroH.value - 6f) / 3.0f).coerceIn(30f, 72f).sp
+            // Picture shares its column with the word label below it
+            // (~46dp), so size the artwork to what is actually left.
+            val artBoxSize = (heroH - 52.dp).coerceIn(64.dp, 170.dp)
             val buttonsWidth = if (maxWidth > 620.dp) 212.dp else 168.dp
             Row(
                 modifier = Modifier.fillMaxSize(),
@@ -614,22 +620,22 @@ private fun UrduLearnSingleScreenCard(
                         textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f
                     )
                 }
-                // Picture of the example word, with its name pill
-                Box(
+                // Picture of the example word, name label BELOW it in
+                // normal flow (never overlaid on the picture)
+                Column(
                     modifier = Modifier
                         .weight(1.15f)
                         .fillMaxHeight()
                         .clickable { bounce = !bounce; onTapWord() },
-                    contentAlignment = Alignment.Center
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
                     UrduObjectArtwork(item = item, modifier = Modifier.size(artBoxSize))
+                    Spacer(Modifier.height(2.dp))
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = CardWhite.copy(alpha = 0.94f),
-                        shadowElevation = 2.dp,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 4.dp)
+                        shadowElevation = 2.dp
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -718,7 +724,7 @@ private fun UrduTraceTab(
                     .padding(vertical = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
-                val traceSp = ((maxHeight.value - 10f) / 1.95f).coerceIn(48f, 132f).sp
+                val traceSp = ((maxHeight.value - 10f) / 2.6f).coerceIn(40f, 110f).sp
                 UrduText(letter, fontSize = traceSp, color = IslamicEmerald.copy(alpha = 0.22f), lineHeightFactor = 1.95f)
                 Canvas(
                     modifier = Modifier.fillMaxSize().pointerInput(letter) {
@@ -843,7 +849,7 @@ private fun UrduQuizTab(
                                     modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    val optSp = ((maxHeight.value - 6f) / 1.95f).coerceIn(20f, 40f).sp
+                                    val optSp = ((maxHeight.value - 6f) / 2.6f).coerceIn(18f, 36f).sp
                                     UrduText(
                                         opt.letter, fontSize = optSp,
                                         color = if (isPicked) CardWhite else IslamicEmerald,
