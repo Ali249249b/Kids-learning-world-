@@ -138,6 +138,20 @@ class KidsVoiceManager(
         return true
     }
 
+    /** Arabic text of a lesson: bundled recording first, else an Arabic voice on the phone. */
+    fun speakArabic(lessonId: String, text: String): Boolean {
+        stopRecording()
+        lastRecording = null
+        _lastUtteranceText.value = ""
+        if (playRecording("audio/ar_$lessonId.mp3", false)) return true
+        val engine = tts ?: return false
+        val voice = availableVoices.filter { it.locale.language == "ar" }
+            .minByOrNull { if (it.isNetworkConnectionRequired) 1 else 0 } ?: return false
+        engine.voice = voice
+        engine.setSpeechRate(0.7f)
+        return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString()) == TextToSpeech.SUCCESS
+    }
+
     fun speakForMode(mode: AppLanguage, textEn: String, textUr: String) {
         when (mode) {
             AppLanguage.URDU -> speakUrdu(textUr)

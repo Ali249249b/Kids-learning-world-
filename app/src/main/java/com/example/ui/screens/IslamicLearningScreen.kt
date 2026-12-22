@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -197,6 +198,19 @@ fun IslamicLearningScreen(
                                     color = InkDark,
                                     textAlign = TextAlign.Center
                                 )
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            var noArabicVoice by remember(lesson.id) { mutableStateOf(false) }
+                            ToyButton(
+                                text = "Listen Arabic",
+                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                                color = SunGold,
+                                contentColor = InkDark,
+                                onClick = { noArabicVoice = !viewModel.speakArabic(lesson.id, lesson.arabicText) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            if (noArabicVoice) {
+                                UrduText("اس فون میں عربی آواز موجود نہیں ہے۔", fontSize = 13.sp, color = InkSoft)
                             }
                         }
                         Spacer(Modifier.height(10.dp))
