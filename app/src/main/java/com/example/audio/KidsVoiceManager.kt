@@ -1,6 +1,7 @@
 package com.example.audio
 
 import android.content.Context
+import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
@@ -17,6 +18,9 @@ class KidsVoiceManager(
     context: Context,
     private val soundEngine: KidsSoundEngine
 ) : TextToSpeech.OnInitListener {
+
+    private val appContext = context.applicationContext
+    private var player: MediaPlayer? = null
 
     private var tts: TextToSpeech? = null
     private var initialized = false
@@ -111,6 +115,13 @@ class KidsVoiceManager(
         _lastUtteranceText.value = phrase
         lastSpokenIsUrdu = true
         lastSpokenSlow = slow
+        stopRecording()
+        // A bundled recording wins, so the lesson works without an Urdu voice pack.
+        if (playRecording("audio/ur_letter_%02d.mp3".format(Locale.US, item.index), slow)) {
+            lastRecording = item
+            return true
+        }
+        lastRecording = null
         if (!canSpeakVerifiedUrdu()) {
             soundEngine.playLetterChime(item.index)
             return false
@@ -143,7 +154,35 @@ class KidsVoiceManager(
         }
     }
 
+    private var lastRecording: UrduLetterItem? = null
+
+    private fun playRecording(path: String, slow: Boolean): Boolean {
+        val next = MediaPlayer()
+        return runCatching {
+            appContext.assets.openFd(path).use {
+                next.setDataSource(it.fileDescriptor, it.startOffset, it.length)
+            }
+            next.prepare()
+            if (slow) next.playbackParams = next.playbackParams.setSpeed(0.75f)
+            next.setOnCompletionListener { _isSpeaking.value = false }
+            tts?.stop()
+            next.start()
+            player = next
+            _isSpeaking.value = true
+        }.onFailure { next.release() }.isSuccess
+    }
+
+    private fun stopRecording() {
+        runCatching { player?.release() }
+        player = null
+        _isSpeaking.value = false
+    }
+
     fun speakUrdu(text: String, queue: Boolean = false, slow: Boolean = false): Boolean {
+        if (!queue) {
+            stopRecording()
+            lastRecording = null
+        }
         _lastUtteranceText.value = text
         lastSpokenIsUrdu = true
         lastSpokenSlow = slow
@@ -162,6 +201,10 @@ class KidsVoiceManager(
     }
 
     fun speakEnglish(text: String, queue: Boolean = false, slow: Boolean = false) {
+        if (!queue) {
+            stopRecording()
+            lastRecording = null
+        }
         _lastUtteranceText.value = text
         lastSpokenIsUrdu = false
         lastSpokenSlow = slow
@@ -192,6 +235,10 @@ class KidsVoiceManager(
     }
 
     fun repeatLast() {
+        lastRecording?.let {
+            speakUrduLesson(it, lastSpokenSlow)
+            return
+        }
         val text = _lastUtteranceText.value
         if (text.isBlank()) return
         if (lastSpokenIsUrdu) {
@@ -202,11 +249,13 @@ class KidsVoiceManager(
     }
 
     fun stop() {
+        stopRecording()
         runCatching { tts?.stop() }
         _isSpeaking.value = false
     }
 
     fun release() {
+        stopRecording()
         runCatching {
             tts?.stop()
             tts?.shutdown()
