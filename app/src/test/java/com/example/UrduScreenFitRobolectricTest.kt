@@ -79,7 +79,7 @@ class UrduScreenFitRobolectricTest {
         show { UrduAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
         assertFits(*Array(38) { "urdu_letter_$it" })
         tap("urdu_letter_0")
-        assertFits("urdu_listen_button", "urdu_slow_button", "popup_close", "popup_prev", "popup_next")
+        assertFits("urdu_listen_button", "urdu_slow_button", "mic_practice_button", "popup_close", "popup_prev", "popup_next")
         composeRule.onNodeWithText("انار", useUnmergedTree = true).assertExists()
         tap("popup_next")
         composeRule.onNodeWithText("آم", useUnmergedTree = true).assertExists()

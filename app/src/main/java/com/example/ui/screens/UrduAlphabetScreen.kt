@@ -167,6 +167,15 @@ fun UrduAlphabetScreen(
                 actions = {
                     PopupButton("سنیں", IslamicEmerald, "urdu_listen_button") { viewModel.speakUrduLesson(item) }
                     PopupButton("آہستہ", Tangerine, "urdu_slow_button") { viewModel.speakUrduLesson(item, slow = true) }
+                    SpeakPracticeButton(
+                        targetWord = item.exampleWordUr,
+                        expectedTargets = listOf(item.exampleWordUr, item.nameUr, item.letter, item.exampleWordEn, item.nameEn),
+                        languageTag = "ur-PK",
+                        buttonLabel = "بولیں",
+                        isUrduMode = true, compact = true, showNote = false,
+                        onResult = { matched, _ -> if (matched) viewModel.speakUrduLesson(item) },
+                        modifier = Modifier.weight(1.4f).testTag("mic_practice_button")
+                    )
                     PopupButton("لکھیں", SkyBlue, "urdu_write_button") { open = false; tabIndex = 1 }
                 }
             ) {

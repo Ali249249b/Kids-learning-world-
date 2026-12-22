@@ -135,7 +135,18 @@ fun EnglishAlphabetScreen(
                 onClose = { open = false },
                 onPrev = { show(selectedIdx - 1) },
                 onNext = { show(selectedIdx + 1) },
-                actions = { PopupButton("Listen", SkyBlue, "english_listen_button") { say(selectedIdx) } }
+                actions = {
+                    PopupButton("Listen", SkyBlue, "english_listen_button") { say(selectedIdx) }
+                    SpeakPracticeButton(
+                        targetWord = item.wordEn,
+                        languageTag = "en-US",
+                        compact = true, showNote = false,
+                        onResult = { ok, _ ->
+                            if (ok) viewModel.recordQuizAnswer(CategoryId.ENGLISH_ALPHABET, true, "en_say_${item.upper}")
+                        },
+                        modifier = Modifier.weight(1.4f)
+                    )
+                }
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight.value
