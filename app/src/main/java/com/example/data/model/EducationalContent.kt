@@ -50,7 +50,7 @@ object EducationalContent {
         EnglishLetterItem(3, 'D', 'd', "/d/ as in Duck", "Duck", "بطخ", "🦆"),
         EnglishLetterItem(4, 'E', 'e', "/ɛ/ as in Elephant", "Elephant", "ہاتھی", "🐘"),
         EnglishLetterItem(5, 'F', 'f', "/f/ as in Fish", "Fish", "مچھلی", "🐟"),
-        EnglishLetterItem(6, 'G', 'g', "/ɡ/ as in Giraffe", "Grapes", "انگور", "🍇"),
+        EnglishLetterItem(6, 'G', 'g', "/ɡ/ as in Grapes", "Grapes", "انگور", "🍇"),
         EnglishLetterItem(7, 'H', 'h', "/h/ as in House", "House", "گھر", "🏠"),
         EnglishLetterItem(8, 'I', 'i', "/ɪ/ as in Ice cream", "Ice Cream", "آئس کریم", "🍦"),
         EnglishLetterItem(9, 'J', 'j', "/dʒ/ as in Juice", "Juice", "جوس", "🧃"),
