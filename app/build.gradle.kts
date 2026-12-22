@@ -16,8 +16,8 @@ android {
     applicationId = "com.kidslearningworld.app"
     minSdk = 24
     targetSdk = 37
-    versionCode = 12
-    versionName = "1.11"
+    versionCode = 13
+    versionName = "1.12"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

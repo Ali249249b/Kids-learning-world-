@@ -98,7 +98,7 @@ object EducationalContentMore {
             section = IslamicSection.DUA,
             titleEn = "After Eating",
             titleUr = "کھانے کے بعد کی دعا",
-            arabicText = "الْحَمْدُ لِلّٰهِ الَّذِيْ أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِيْنَ",
+            arabicText = "الْحَمْدُ لِلّٰهِ الَّذِيْ أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِيْنَ",
             bodyUr = "سب تعریف اللہ کے لیے جس نے ہمیں کھلایا، پلایا اور مسلمان بنایا۔",
             bodyEn = "All praise is for Allah who fed us, gave us drink, and made us Muslims.",
             iconEmoji = "🤲"
