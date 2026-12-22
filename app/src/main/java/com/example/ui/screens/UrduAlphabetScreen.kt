@@ -174,7 +174,7 @@ fun UrduAlphabetScreen(
                         buttonLabel = "بولیں",
                         isUrduMode = true, compact = true, showNote = false,
                         onResult = { matched, _ -> if (matched) viewModel.speakUrduLesson(item) },
-                        modifier = Modifier.weight(1.4f).testTag("mic_practice_button")
+                        modifier = Modifier.weight(1.4f)
                     )
                     PopupButton("لکھیں", SkyBlue, "urdu_write_button") { open = false; tabIndex = 1 }
                 }
