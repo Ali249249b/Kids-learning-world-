@@ -67,7 +67,7 @@ object EducationalContent {
         EnglishLetterItem(20, 'U', 'u', "/ʌ/ as in Umbrella", "Umbrella", "چھتری", "☂️"),
         EnglishLetterItem(21, 'V', 'v', "/v/ as in Van", "Van", "وین", "🚐"),
         EnglishLetterItem(22, 'W', 'w', "/w/ as in Watch", "Watch", "گھڑی", "⌚"),
-        EnglishLetterItem(23, 'X', 'x', "/ks/ as in Box", "Xylophone", "زائلوفون", "🎵"),
+        EnglishLetterItem(23, 'X', 'x', "/z/ as in Xylophone", "Xylophone", "زائلوفون", "🎵"),
         EnglishLetterItem(24, 'Y', 'y', "/j/ as in Yo-yo", "Yak", "یاک", "🐂"),
         EnglishLetterItem(25, 'Z', 'z', "/z/ as in Zebra", "Zebra", "زیبرا", "🦓")
     )
