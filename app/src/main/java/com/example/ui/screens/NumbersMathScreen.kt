@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.unit.min
+import com.example.ui.components.SegmentTabs
+import com.example.ui.components.PopupButton
+import com.example.ui.components.BigPopup
+import com.example.ui.components.FitGrid
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,197 +75,41 @@ fun NumbersMathScreen(
 ) {
     val allNumbers = EducationalContent.numbers1To100
     var tabIndex by remember { mutableIntStateOf(0) }
+    var page by remember { mutableIntStateOf(0) }
     var selectedNum by remember { mutableIntStateOf(1) }
-    val active = allNumbers[selectedNum - 1]
+    var open by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(TangerineSoft, SkyCream)))
-    ) {
-        TopGameBar(
-            titleEn = "Numbers & Math",
-            titleUr = "گنتی اور حساب",
-            stars = state.settings.totalStars,
-            onBack = onBack,
-            onRepeatAudio = { viewModel.repeatAudio() },
-            accentColor = Tangerine
-        )
-        TabRow(selectedTabIndex = tabIndex, containerColor = CardWhite, contentColor = Tangerine) {
-            listOf("1–100", "Count Fruits", "Add & Sub").forEachIndexed { idx, label ->
-                Tab(
-                    selected = tabIndex == idx,
-                    onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    modifier = Modifier.height(38.dp),
-                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
-                )
+    fun show(v: Int) {
+        selectedNum = v.coerceIn(1, 100)
+        page = (selectedNum - 1) / 20
+        open = true
+        val n = allNumbers[selectedNum - 1]
+        viewModel.speakTeacher(n.wordEn, n.wordUr)
+        viewModel.completeLesson(CategoryId.NUMBERS_MATH, "num_${n.value}", 1)
+    }
+
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(TangerineSoft, SkyCream)))) {
+        Column(Modifier.fillMaxSize()) {
+            TopGameBar(
+                titleEn = "Numbers & Math",
+                titleUr = "گنتی اور حساب",
+                stars = state.settings.totalStars,
+                onBack = onBack,
+                accentColor = Tangerine
+            )
+            SegmentTabs(listOf("1–100", "Count Fruits", "Add & Sub"), tabIndex, Tangerine) {
+                tabIndex = it; viewModel.soundEngine.playTap()
             }
-        }
         when (tabIndex) {
-            0 -> Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .widthIn(max = 960.dp)
-                    .align(Alignment.CenterHorizontally)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                // Landscape hero: BIG number in the middle, and beside it
-                // exactly that many things to count (1 = one apple,
-                // 5 = five apples...), word + Say button on the side.
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .testTag("selected_number_card")
-                        .clickable {
-                            viewModel.soundEngine.playLetterChime(active.value)
-                            viewModel.speakTeacher(active.wordEn, active.wordUr)
-                        },
-                    shape = RoundedCornerShape(22.dp),
-                    color = CardWhite,
-                    shadowElevation = 4.dp
-                ) {
-                    BoxWithConstraints(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .border(2.dp, Tangerine.copy(alpha = 0.3f), RoundedCornerShape(22.dp))
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        val heroH = maxHeight
-                        val heroW = maxWidth
-                        val bigSp = (heroH.value * 0.55f).coerceIn(44f, 110f).sp
-                        val countEmoji = listOf("🍎", "🍊", "🥭", "🍓", "⭐", "🌸", "🦆", "🐱")[(active.value - 1) % 8]
-                        val thingSp = when {
-                            active.value <= 5 -> 44.sp
-                            active.value <= 10 -> 36.sp
-                            active.value <= 20 -> 28.sp
-                            active.value <= 50 -> 20.sp
-                            else -> 15.sp
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(0.9f)
-                                    .fillMaxHeight()
-                                    .background(TangerineSoft.copy(alpha = 0.8f), RoundedCornerShape(20.dp)),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = "${active.value}",
-                                    fontFamily = FredokaFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = bigSp,
-                                    color = Tangerine,
-                                    maxLines = 1
-                                )
-                                Text(
-                                    text = active.urduDigits,
-                                    fontFamily = FredokaFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 24.sp,
-                                    color = InkSoft,
-                                    maxLines = 1
-                                )
-                            }
-                            // Exactly `value` things to count, in rows of 10
-                            Box(
-                                modifier = Modifier
-                                    .weight(1.5f)
-                                    .fillMaxHeight()
-                                    .background(Color(0xFFFFF8E1), RoundedCornerShape(20.dp))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    List(active.value) { countEmoji }
-                                        .chunked(10)
-                                        .forEach { rowItems ->
-                                            Text(
-                                                text = rowItems.joinToString(" "),
-                                                fontSize = thingSp,
-                                                maxLines = 1,
-                                                textAlign = TextAlign.Center
-                                            )
-                                        }
-                                }
-                            }
-                            Column(
-                                modifier = Modifier.width(if (heroW > 620.dp) 170.dp else 140.dp).fillMaxHeight(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
-                            ) {
-                                Text(
-                                    text = active.wordEn,
-                                    fontFamily = FredokaFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 20.sp,
-                                    color = InkDark,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center
-                                )
-                                UrduText(
-                                    text = active.wordUr,
-                                    fontSize = 19.sp,
-                                    color = InkSoft,
-                                    lineHeightFactor = 2.15f,
-                                    maxLines = 1,
-                                    textAlign = TextAlign.Center
-                                )
-                                ToyButton(
-                                    text = "Say",
-                                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                                    color = Tangerine,
-                                    compact = true,
-                                    onClick = { viewModel.speakTeacher(active.wordEn, active.wordUr) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    testTag = "number_say_button"
-                                )
-                            }
-                        }
+            0 -> Column(Modifier.weight(1f).fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    repeat(5) { p ->
+                        PopupButton("${p * 20 + 1}–${p * 20 + 20}", if (p == page) Tangerine else InkSoft, "number_page_$p") { page = p }
                     }
                 }
-                // Number strip: one fully-visible 44dp row (scroll sideways),
-                // never a half-cut grid row at the bottom.
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(allNumbers) { n ->
-                        val isSel = n.value == selectedNum
-                        Surface(
-                            modifier = Modifier
-                                .size(width = 52.dp, height = 44.dp)
-                                .clickable {
-                                    selectedNum = n.value
-                                    viewModel.soundEngine.playLetterChime(n.value)
-                                    viewModel.speakTeacher(n.wordEn, n.wordUr)
-                                    viewModel.completeLesson(CategoryId.NUMBERS_MATH, "num_${n.value}", 1)
-                                },
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSel) Tangerine else CardWhite,
-                            shadowElevation = if (isSel) 4.dp else 1.dp
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.Center,
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(n.value.toString(), fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (isSel) CardWhite else InkDark, maxLines = 1)
-                                Text(n.urduDigits, fontSize = 11.sp, color = if (isSel) CardWhite.copy(alpha = 0.9f) else InkSoft, maxLines = 1)
-                            }
-                        }
-                    }
+                FitGrid(count = 20, columns = 5, tagPrefix = "number", modifier = Modifier.weight(1f).fillMaxWidth(), onClick = { show(page * 20 + it + 1) }) { i, _, h ->
+                    val n = allNumbers[page * 20 + i]
+                    Text("${n.value}  ${n.urduDigits}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h.value * 0.4f).coerceIn(14f, 30f).sp, color = Tangerine, maxLines = 1)
                 }
             }
 
@@ -310,6 +159,44 @@ fun NumbersMathScreen(
                     onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.NUMBERS_MATH, ok, if (ok) key else null) },
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
+            }
+        }
+        }
+
+        if (open) {
+            val active = allNumbers[selectedNum - 1]
+            BigPopup(
+                accent = Tangerine,
+                onClose = { open = false },
+                onPrev = if (selectedNum > 1) ({ show(selectedNum - 1) }) else null,
+                onNext = if (selectedNum < 100) ({ show(selectedNum + 1) }) else null,
+                actions = { PopupButton("Say", Tangerine, "number_say_button") { viewModel.speakTeacher(active.wordEn, active.wordUr) } }
+            ) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val h = maxHeight.value
+                    val countEmoji = listOf("🍎", "🍊", "🥭", "🍓", "⭐", "🌸", "🦆", "🐱")[(active.value - 1) % 8]
+                    val thing = when {
+                        active.value <= 5 -> 0.14f
+                        active.value <= 20 -> 0.10f
+                        active.value <= 50 -> 0.075f
+                        else -> 0.05f
+                    }
+                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("${active.value}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.36f).sp, color = Tangerine, maxLines = 1)
+                            Text(active.urduDigits, fontWeight = FontWeight.Bold, fontSize = (h * 0.14f).sp, color = InkSoft, maxLines = 1)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            List(active.value) { countEmoji }.chunked(10).forEach { row ->
+                                Text(row.joinToString(""), fontSize = (h * thing).sp, lineHeight = (h * thing * 1.1f).sp, maxLines = 1)
+                            }
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(active.wordEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.09f).sp, color = InkDark, maxLines = 1)
+                            UrduText(active.wordUr, fontSize = (h * 0.12f).sp, color = InkSoft, maxLines = 1, lineHeightFactor = 2.15f)
+                        }
+                    }
+                }
             }
         }
     }

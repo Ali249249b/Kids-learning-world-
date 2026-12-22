@@ -340,35 +340,11 @@ fun TopGameBar(
         }
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            if (lang == AppLanguage.URDU) {
-                UrduText(titleUr, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 2.15f)
-            } else if (lang == AppLanguage.ENGLISH) {
-                Text(
-                    titleEn,
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = InkDark,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            // One heading only.
+            if (lang == AppLanguage.ENGLISH) {
+                Text(titleEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
-                // Landscape height is precious: English + Urdu titles sit
-                // side by side in one slim row instead of stacking, so the
-                // big letter / picture card below keeps real height.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        titleEn,
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        color = InkDark,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    UrduText(titleUr, fontSize = 13.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 2.15f)
-                }
+                UrduText(titleUr, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 2.15f)
             }
         }
         if (onRepeatAudio != null) {

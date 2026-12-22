@@ -1,5 +1,16 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.SunGoldDark
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.min
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.example.ui.components.SegmentTabs
+import com.example.ui.components.PopupButton
+import com.example.ui.components.BigPopup
+import com.example.ui.components.FitGrid
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,95 +85,63 @@ fun IslamicLearningScreen(
     var tabIndex by remember { mutableIntStateOf(0) }
     val activeSection = sections[tabIndex]
     val lessons = EducationalContentMore.islamicLessons.filter { it.section == activeSection }
+    var openIdx by remember(tabIndex) { mutableIntStateOf(-1) }
+    var noArabicVoice by remember(tabIndex, openIdx) { mutableStateOf(false) }
     val completedKeys = state.progress.filter { it.categoryId == CategoryId.ISLAMIC_LEARNING.id }.map { it.lessonKey }.toSet()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(IslamicEmeraldSoft, SkyCream)))
-    ) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(IslamicEmeraldSoft, SkyCream)))) {
+    Column(Modifier.fillMaxSize()) {
         TopGameBar(
             titleEn = "Islamic Learning",
             titleUr = "اسلامی تعلیم و آداب",
             stars = state.settings.totalStars,
             onBack = onBack,
-            onRepeatAudio = { viewModel.repeatAudio() },
             accentColor = IslamicEmerald
         )
-        ScrollableTabRow(
-            selectedTabIndex = tabIndex,
-            containerColor = CardWhite,
-            contentColor = IslamicEmerald,
-            edgePadding = 12.dp
-        ) {
-            sections.forEachIndexed { idx, s ->
-                Tab(
-                    selected = tabIndex == idx,
-                    onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    modifier = Modifier.height(42.dp),
-                    text = {
-                        Text("${s.labelEn} • ${s.labelUr}", fontFamily = FredokaFontFamily, fontSize = 12.sp, maxLines = 1)
-                    }
-                )
+        SegmentTabs(sections.map { it.labelUr }, tabIndex, IslamicEmerald) {
+            tabIndex = it; viewModel.soundEngine.playTap()
+        }
+        FitGrid(
+            count = lessons.size,
+            columns = 3,
+            tagPrefix = "lesson",
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            color = { if (completedKeys.contains(lessons[it].id)) Color(0xFFFFF8E1) else CardWhite },
+            onClick = { openIdx = it }
+        ) { i, _, h ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (h > 100.dp) Text(lessons[i].iconEmoji, fontSize = 30.sp)
+                UrduText(lessons[i].titleUr, fontSize = 17.sp, color = IslamicEmerald, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f)
             }
         }
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 960.dp)
-                .align(Alignment.CenterHorizontally),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(92.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.img_islamic_meadow),
-                        contentDescription = "Peaceful Islamic garden courtyard",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Brush.horizontalGradient(listOf(Color(0xAA0A614B), Color(0x33000000))))
-                            .padding(16.dp),
-                        contentAlignment = Alignment.BottomStart
-                    ) {
-                        Column {
-                            UrduText("بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ", color = CardWhite, fontSize = 18.sp)
-                            Text(
-                                "Kindness, honesty, respect & daily prayers",
-                                fontFamily = FredokaFontFamily,
-                                fontSize = 13.sp,
-                                color = CardWhite.copy(alpha = 0.92f)
-                            )
-                        }
+    }
+
+        if (openIdx in lessons.indices) {
+            val lesson = lessons[openIdx]
+            val isDone = completedKeys.contains(lesson.id)
+            BigPopup(
+                accent = IslamicEmerald,
+                onClose = { openIdx = -1 },
+                onPrev = if (openIdx > 0) ({ openIdx-- }) else null,
+                onNext = if (openIdx < lessons.lastIndex) ({ openIdx++ }) else null,
+                actions = {
+                    if (lesson.arabicText.isNotBlank()) {
+                        PopupButton("عربی", SunGoldDark, "arabic_listen_button") { noArabicVoice = !viewModel.speakArabic(lesson.id, lesson.arabicText) }
+                    }
+                    PopupButton("ترجمہ", IslamicEmerald, "lesson_listen_button") {
+                        viewModel.speakTeacher("${lesson.titleEn}. ${lesson.bodyEn}", "${lesson.titleUr}۔ ${lesson.bodyUr}")
+                    }
+                    PopupButton(if (isDone) "★" else "✓", if (isDone) SunGold else MeadowGreen, "lesson_done_button") {
+                        viewModel.completeLesson(CategoryId.ISLAMIC_LEARNING, lesson.id, 2, celebrate = !isDone)
                     }
                 }
-            }
-            items(lessons) { lesson ->
-                val isDone = completedKeys.contains(lesson.id)
-                Surface(
-                    shape = RoundedCornerShape(26.dp),
-                    color = CardWhite,
-                    shadowElevation = 4.dp,
-                    modifier = Modifier.fillMaxWidth()
+            ) {
+                // Only an unusually long lesson (a story) can need to move.
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .border(
-                                width = if (isDone) 2.5.dp else 1.5.dp,
-                                color = if (isDone) SunGold else IslamicEmerald.copy(alpha = 0.22f),
-                                shape = RoundedCornerShape(26.dp)
-                            )
-                            .padding(18.dp)
-                    ) {
+                    if (noArabicVoice) UrduText("اس فون میں عربی آواز موجود نہیں ہے۔", fontSize = 13.sp, color = InkSoft)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
@@ -194,23 +173,10 @@ fun IslamicLearningScreen(
                             ) {
                                 UrduText(
                                     text = lesson.arabicText,
-                                    fontSize = 21.sp,
+                                    fontSize = 26.sp,
                                     color = InkDark,
                                     textAlign = TextAlign.Center
                                 )
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            var noArabicVoice by remember(lesson.id) { mutableStateOf(false) }
-                            ToyButton(
-                                text = "Listen Arabic",
-                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                                color = SunGold,
-                                contentColor = InkDark,
-                                onClick = { noArabicVoice = !viewModel.speakArabic(lesson.id, lesson.arabicText) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            if (noArabicVoice) {
-                                UrduText("اس فون میں عربی آواز موجود نہیں ہے۔", fontSize = 13.sp, color = InkSoft)
                             }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -230,28 +196,6 @@ fun IslamicLearningScreen(
                                 }
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            ToyButton(
-                                text = "Listen",
-                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                                color = IslamicEmerald,
-                                onClick = {
-                                    viewModel.speakTeacher("${lesson.titleEn}. ${lesson.bodyEn}", "${lesson.titleUr}۔ ${lesson.bodyUr}")
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                            ToyButton(
-                                text = if (isDone) "Learned ★" else "I Learned!",
-                                color = if (isDone) SunGold else MeadowGreen,
-                                contentColor = if (isDone) InkDark else CardWhite,
-                                onClick = {
-                                    viewModel.completeLesson(CategoryId.ISLAMIC_LEARNING, lesson.id, 2, celebrate = !isDone)
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
                 }
             }
         }

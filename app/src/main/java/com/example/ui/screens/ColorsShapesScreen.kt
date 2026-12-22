@@ -1,5 +1,13 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.example.ui.components.SegmentTabs
+import com.example.ui.components.PopupButton
+import com.example.ui.components.BigPopup
+import com.example.ui.components.FitGrid
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,151 +78,49 @@ fun ColorsShapesScreen(
     val colors = EducationalContentMore.colorsList
     val shapes = EducationalContentMore.shapesList
     var tabIndex by remember { mutableIntStateOf(0) }
-    var activeShape by remember { mutableStateOf(shapes.first()) }
+    var selected by remember { mutableIntStateOf(0) }
+    var open by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(BerryCoralSoft, SkyCream)))
-    ) {
-        TopGameBar(
-            titleEn = "Colors & 3D Shapes",
-            titleUr = "رنگ اور اشکال",
-            stars = state.settings.totalStars,
-            onBack = onBack,
-            onRepeatAudio = { viewModel.repeatAudio() },
-            accentColor = BerryCoral
-        )
-        TabRow(selectedTabIndex = tabIndex, containerColor = CardWhite, contentColor = BerryCoral) {
-            listOf("3D Shapes", "Colors", "Match Quiz").forEachIndexed { idx, label ->
-                Tab(
-                    selected = tabIndex == idx,
-                    onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    modifier = Modifier.height(38.dp),
-                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
-                )
-            }
+    fun say() {
+        if (tabIndex == 0) {
+            val s = shapes[selected]
+            viewModel.speakTeacher("${s.nameEn}, like a ${s.exampleEn}", "${s.nameUr}، جیسے ${s.exampleUr}")
+        } else {
+            val c = colors[selected]
+            viewModel.speakTeacher("${c.nameEn} like ${c.exampleEn}", "${c.nameUr} رنگ، جیسے ${c.exampleUr}")
         }
+    }
+    fun show(i: Int) {
+        val size = if (tabIndex == 0) shapes.size else colors.size
+        selected = (i + size) % size
+        open = true
+        say()
+        val key = if (tabIndex == 0) "shape_${shapes[selected].id}" else "color_${colors[selected].id}"
+        viewModel.completeLesson(CategoryId.COLORS_SHAPES, key, 1)
+    }
+
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(BerryCoralSoft, SkyCream)))) {
+        Column(Modifier.fillMaxSize()) {
+            TopGameBar(
+                titleEn = "Colors & 3D Shapes",
+                titleUr = "رنگ اور اشکال",
+                stars = state.settings.totalStars,
+                onBack = onBack,
+                accentColor = BerryCoral
+            )
+            SegmentTabs(listOf("اشکال", "رنگ", "Match Quiz"), tabIndex, BerryCoral) {
+                tabIndex = it; open = false; viewModel.soundEngine.playTap()
+            }
         when (tabIndex) {
-            0 -> Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .widthIn(max = 960.dp)
-                    .align(Alignment.CenterHorizontally)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    shape = RoundedCornerShape(28.dp),
-                    color = CardWhite,
-                    shadowElevation = 4.dp
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(14.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Drag to spin in 3D!", fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkSoft)
-                        InteractiveShape3D(
-                            shapeType = activeShape.type,
-                            baseColor = activeShape.color,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                        )
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(activeShape.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = activeShape.color)
-                            UrduText(activeShape.nameUr, fontSize = 20.sp, color = InkDark, lineHeightFactor = 1.95f)
-                            Text("${activeShape.sidesLabel} • Like a ${activeShape.exampleEn}", fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkSoft, maxLines = 1)
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        ToyButton(
-                            text = "Listen • سنیں",
-                            icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                            color = activeShape.color,
-                            compact = true,
-                            onClick = {
-                                viewModel.speakTeacher("${activeShape.nameEn}, like a ${activeShape.exampleEn}", "${activeShape.nameUr}، جیسے ${activeShape.exampleUr}")
-                                viewModel.completeLesson(CategoryId.COLORS_SHAPES, "shape_${activeShape.id}", 1)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(shapes) { s ->
-                        val sel = s.id == activeShape.id
-                        Surface(
-                            modifier = Modifier
-                                .clickable {
-                                    activeShape = s
-                                    viewModel.soundEngine.playLetterChime(s.hashCode())
-                                    viewModel.speakTeacher(s.nameEn, s.nameUr)
-                                    viewModel.completeLesson(CategoryId.COLORS_SHAPES, "shape_${s.id}", 1)
-                                },
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (sel) s.color else CardWhite,
-                            shadowElevation = 2.dp
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(s.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (sel) CardWhite else InkDark)
-                                UrduText(s.nameUr, fontSize = 12.sp, color = if (sel) CardWhite else InkSoft, lineHeightFactor = 1.95f)
-                            }
-                        }
-                    }
+            0 -> FitGrid(count = shapes.size, columns = 5, tagPrefix = "shape", modifier = Modifier.weight(1f).fillMaxWidth(), color = { shapes[it].color }, onClick = { show(it) }) { i, _, _ ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    UrduText(shapes[i].nameUr, fontSize = 22.sp, color = CardWhite, maxLines = 1, lineHeightFactor = 2.15f)
+                    Text(shapes[i].nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = CardWhite, maxLines = 1)
                 }
             }
-            1 -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 170.dp),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(colors) { c ->
-                    Surface(
-                        modifier = Modifier
-                            .clickable {
-                                viewModel.soundEngine.playLetterChime(c.hashCode())
-                                viewModel.speakTeacher("${c.nameEn} like ${c.exampleEn}", "${c.nameUr} رنگ، جیسے ${c.exampleUr}")
-                                viewModel.completeLesson(CategoryId.COLORS_SHAPES, "color_${c.id}", 1)
-                            },
-                        shape = RoundedCornerShape(24.dp),
-                        color = CardWhite,
-                        shadowElevation = 3.dp
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(72.dp)
-                                    .clip(CircleShape)
-                                    .background(c.color)
-                                    .border(3.dp, Color(0x22000000), CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(c.emoji, fontSize = 28.sp)
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Text(c.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = InkDark)
-                            UrduText(c.nameUr, fontSize = 15.sp, color = InkSoft)
-                        }
-                    }
+            1 -> FitGrid(count = colors.size, columns = 6, tagPrefix = "color", modifier = Modifier.weight(1f).fillMaxWidth(), color = { colors[it].color }, onClick = { show(it) }) { i, _, _ ->
+                Surface(shape = RoundedCornerShape(10.dp), color = CardWhite) {
+                    UrduText(colors[i].nameUr, fontSize = 18.sp, color = InkDark, maxLines = 1, lineHeightFactor = 2.15f, modifier = Modifier.padding(horizontal = 10.dp))
                 }
             }
             else -> Column(
@@ -230,6 +136,40 @@ fun ColorsShapesScreen(
                     onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.COLORS_SHAPES, ok, if (ok) key else null) },
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
+            }
+        }
+        }
+
+        if (open) {
+            BigPopup(
+                accent = BerryCoral,
+                onClose = { open = false },
+                onPrev = { show(selected - 1) },
+                onNext = { show(selected + 1) },
+                actions = { PopupButton("سنیں", BerryCoral, "color_listen_button") { say() } }
+            ) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val h = maxHeight
+                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        val nameUr: String
+                        val nameEn: String
+                        if (tabIndex == 0) {
+                            val s = shapes[selected]
+                            InteractiveShape3D(shapeType = s.type, baseColor = s.color, modifier = Modifier.size(h * 0.95f))
+                            nameUr = s.nameUr; nameEn = s.nameEn
+                        } else {
+                            val c = colors[selected]
+                            Box(Modifier.size(h * 0.85f).clip(CircleShape).background(c.color).border(4.dp, Color(0x33000000), CircleShape), contentAlignment = Alignment.Center) {
+                                Text(c.emoji, fontSize = (h.value * 0.4f).sp)
+                            }
+                            nameUr = c.nameUr; nameEn = c.nameEn
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            UrduText(nameUr, fontSize = (h.value * 0.2f).sp, color = InkDark, maxLines = 1, lineHeightFactor = 2.15f)
+                            Text(nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h.value * 0.11f).sp, color = BerryCoral, maxLines = 1)
+                        }
+                    }
+                }
             }
         }
     }

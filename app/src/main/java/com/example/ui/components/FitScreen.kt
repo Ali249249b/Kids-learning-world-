@@ -1,0 +1,161 @@
+package com.example.ui.components
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.ui.theme.CardWhite
+import com.example.ui.theme.FredokaFontFamily
+import com.example.ui.theme.InkDark
+
+/** A grid that always fits its space: rows share the height, so nothing scrolls. */
+@Composable
+fun FitGrid(
+    count: Int,
+    columns: Int,
+    modifier: Modifier = Modifier,
+    rtl: Boolean = false,
+    tagPrefix: String = "tile",
+    color: (Int) -> Color = { CardWhite },
+    onClick: (Int) -> Unit,
+    content: @Composable (index: Int, width: Dp, height: Dp) -> Unit
+) {
+    val rows = (count + columns - 1) / columns
+    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        Column(modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            repeat(rows) { r ->
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    repeat(columns) { c ->
+                        val i = r * columns + c
+                        if (i < count) {
+                            Surface(
+                                modifier = Modifier.weight(1f).fillMaxHeight()
+                                    .testTag("${tagPrefix}_$i")
+                                    .clickable { onClick(i) },
+                                shape = RoundedCornerShape(14.dp),
+                                color = color(i),
+                                shadowElevation = 2.dp
+                            ) {
+                                BoxWithConstraints(contentAlignment = Alignment.Center) {
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                        content(i, maxWidth, maxHeight)
+                                    }
+                                }
+                            }
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Small one-line tab buttons shown under the page heading. */
+@Composable
+fun SegmentTabs(labels: List<String>, selected: Int, color: Color, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        labels.forEachIndexed { i, label ->
+            Surface(
+                modifier = Modifier.weight(1f).height(32.dp).testTag("tab_$i").clickable { onSelect(i) },
+                shape = RoundedCornerShape(12.dp),
+                color = if (i == selected) color else CardWhite,
+                shadowElevation = 1.dp
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        label, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp, maxLines = 1,
+                        color = if (i == selected) CardWhite else InkDark
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Full-screen pop-up: big content in the middle, one row of big buttons below. */
+@Composable
+fun BigPopup(
+    accent: Color,
+    onClose: () -> Unit,
+    onPrev: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit
+) {
+    BackHandler(onBack = onClose)
+    Box(
+        Modifier.fillMaxSize().background(Color(0xB3000000)).testTag("big_popup")
+            .clickable(remember { MutableInteractionSource() }, indication = null) {}
+            .padding(8.dp)
+    ) {
+        Surface(Modifier.fillMaxSize(), shape = RoundedCornerShape(24.dp), color = CardWhite) {
+            Column(Modifier.fillMaxSize().padding(8.dp)) {
+                Column(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    content = content
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (onPrev != null) PopupButton("◀", accent, "popup_prev", onPrev)
+                    actions()
+                    PopupButton("✕", Color(0xFFE53935), "popup_close", onClose)
+                    if (onNext != null) PopupButton("▶", accent, "popup_next", onNext)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun RowScope.PopupButton(label: String, color: Color, tag: String, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.weight(1f).height(46.dp).testTag(tag).clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = color,
+        shadowElevation = 3.dp
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(label, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = CardWhite, maxLines = 1)
+        }
+    }
+}
