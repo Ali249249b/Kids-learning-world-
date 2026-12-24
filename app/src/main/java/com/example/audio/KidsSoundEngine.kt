@@ -1,15 +1,14 @@
 package com.example.audio
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.MediaPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.exp
@@ -18,7 +17,9 @@ import kotlin.math.sin
 class KidsSoundEngine {
     private val sampleRate = 22050
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private var musicJob: Job? = null
+    private var music: MediaPlayer? = null
+    /** Needed to read the music file from assets. */
+    var appContext: Context? = null
     @Volatile var sfxEnabled: Boolean = true
     @Volatile var musicEnabled: Boolean = true
 
@@ -97,33 +98,36 @@ class KidsSoundEngine {
     }
 
     fun startBackgroundMusic() {
-        if (musicJob?.isActive == true || !musicEnabled) return
-        val melody = floatArrayOf(
-            392.0f, 440.0f, 523.25f, 659.25f,
-            587.33f, 523.25f, 440.0f, 392.0f,
-            329.63f, 392.0f, 440.0f, 523.25f,
-            493.88f, 440.0f, 392.0f, 0f
-        )
-        musicJob = scope.launch {
-            var step = 0
-            while (isActive) {
-                if (!musicEnabled) {
-                    delay(400)
-                    continue
+        if (music != null || !musicEnabled) return
+        val context = appContext ?: return
+        music = runCatching {
+            MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_GAME)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                context.assets.openFd("audio/bg_music.ogg").use {
+                    setDataSource(it.fileDescriptor, it.startOffset, it.length)
                 }
-                val freq = melody[step % melody.size]
-                if (freq > 0f) {
-                    writePcm(buildMusicBoxTone(freq, 380, 0.045f))
-                }
-                step++
-                delay(280)
+                isLooping = true
+                setVolume(MUSIC_VOLUME, MUSIC_VOLUME)
+                prepare()
+                start()
             }
-        }
+        }.getOrNull()
     }
 
     fun stopBackgroundMusic() {
-        musicJob?.cancel()
-        musicJob = null
+        music?.release()
+        music = null
+    }
+
+    /** Keeps the music very quiet while a word is being spoken. */
+    fun setMusicDucked(ducked: Boolean) {
+        val volume = if (ducked) DUCKED_VOLUME else MUSIC_VOLUME
+        runCatching { music?.setVolume(volume, volume) }
     }
 
     fun release() {
@@ -149,18 +153,6 @@ class KidsSoundEngine {
             val t = i.toDouble() / sampleRate
             val env = (1.0 - exp(-t * 80.0)) * exp(-t * 5.0)
             val s = sin(2.0 * PI * freq * t) * 0.75 + sin(4.0 * PI * freq * t) * 0.25
-            out[i] = (s * env * volume * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
-        }
-        return out
-    }
-
-    private fun buildMusicBoxTone(freq: Float, durationMs: Int, volume: Float): ShortArray {
-        val count = (sampleRate * durationMs) / 1000
-        val out = ShortArray(count)
-        for (i in 0 until count) {
-            val t = i.toDouble() / sampleRate
-            val env = (1.0 - exp(-t * 50.0)) * exp(-t * 4.2)
-            val s = sin(2.0 * PI * freq * t)
             out[i] = (s * env * volume * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
         }
         return out
@@ -261,6 +253,11 @@ class KidsSoundEngine {
             track.stop()
             track.release()
         }
+    }
+
+    private companion object {
+        const val MUSIC_VOLUME = 0.25f
+        const val DUCKED_VOLUME = 0.06f
     }
 
     private data class ToneNote(val freq: Float, val durationMs: Int, val volume: Float)

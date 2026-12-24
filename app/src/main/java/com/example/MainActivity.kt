@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
 
         val db = KidsDatabase.getInstance(applicationContext)
         val repository = KidsRepository(applicationContext, db.kidsDao())
-        soundEngine = KidsSoundEngine()
+        soundEngine = KidsSoundEngine().also { it.appContext = applicationContext }
         voiceManager = KidsVoiceManager(applicationContext, soundEngine)
         viewModel = ViewModelProvider(
             this,
