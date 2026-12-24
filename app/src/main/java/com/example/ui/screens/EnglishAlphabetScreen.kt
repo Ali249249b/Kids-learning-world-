@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.platform.testTag
+import com.example.ui.components.GameCard
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ui.components.SegmentTabs
@@ -177,13 +179,16 @@ private fun CapitalSmallMatchGame(
     var selectedUpper by remember(round) { mutableStateOf<Char?>(null) }
     var matched by remember(round) { mutableStateOf<Set<Char>>(emptySet()) }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("Match BIG & small Letters!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = SkyBlue)
+            
+            if (matched.size == pool.size) {
+                ToyButton(text = "Play Again!", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
             Row(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -196,6 +201,7 @@ private fun CapitalSmallMatchGame(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f)
+                                .testTag("match_up_${pool.indexOf(item)}")
                                 .clickable(enabled = !isMatched) { selectedUpper = item.upper },
                             shape = RoundedCornerShape(16.dp),
                             color = when {
@@ -217,6 +223,7 @@ private fun CapitalSmallMatchGame(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f)
+                                .testTag("match_low_${lowers.indexOf(item)}")
                                 .clickable(enabled = !isMatched && selectedUpper != null) {
                                     if (selectedUpper == item.upper) {
                                         val next = matched + item.upper
@@ -239,11 +246,8 @@ private fun CapitalSmallMatchGame(
                     }
                 }
             }
-            if (matched.size == pool.size) {
-                ToyButton(text = "Play Again!", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }
 
 @Composable
@@ -260,15 +264,18 @@ private fun EnglishQuizGame(
     }
     var picked by remember(round) { mutableStateOf<Char?>(null) }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("Which letter starts with:", fontFamily = FredokaFontFamily, fontSize = 15.sp, color = InkSoft)
             Text("${target.emoji} ${target.wordEn}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = InkDark)
             ToyButton(text = "Hear Word", icon = Icons.AutoMirrored.Rounded.VolumeUp, color = SkyBlue, compact = true, onClick = { onPrompt(target) }, modifier = Modifier.fillMaxWidth())
+            
+            if (picked == target.upper) {
+                ToyButton(text = "Next Letter →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
             Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.chunked(2).forEach { pair ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -279,6 +286,7 @@ private fun EnglishQuizGame(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .testTag("en_option_${options.indexOf(opt)}")
                                     .clickable {
                                         picked = opt.upper
                                         onAnswer(right, "en_quiz_${target.upper}")
@@ -291,16 +299,13 @@ private fun EnglishQuizGame(
                                 }
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Text("${opt.upper}${opt.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = if (isPicked) CardWhite else SkyBlue)
+                                    Text("${opt.upper}${opt.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = if (isPicked) CardWhite else SkyBlue)
                                 }
                             }
                         }
                     }
                 }
             }
-            if (picked == target.upper) {
-                ToyButton(text = "Next Letter →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }

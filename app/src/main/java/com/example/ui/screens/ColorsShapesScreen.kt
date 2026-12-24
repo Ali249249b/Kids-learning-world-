@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.platform.testTag
+import com.example.ui.components.GameCard
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.text.style.TextAlign
@@ -188,15 +190,18 @@ private fun ColorQuizGame(
     }
     var pickedId by remember(round) { mutableStateOf<String?>(null) }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("Find the color:", fontFamily = FredokaFontFamily, fontSize = 16.sp, color = InkSoft)
             Text("${target.nameEn} ${target.emoji}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = InkDark)
             UrduText(target.nameUr, fontSize = 20.sp, color = BerryCoral, lineHeightFactor = 1.95f)
+            
+            if (pickedId == target.id) {
+                ToyButton(text = "Next Color →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
             Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 options.chunked(2).forEach { pair ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -214,6 +219,7 @@ private fun ColorQuizGame(
                                         color = if (isPicked && right) MeadowGreen else if (isPicked) InkDark else Color(0x33000000),
                                         shape = RoundedCornerShape(20.dp)
                                     )
+                                    .testTag("color_option_${options.indexOf(opt)}")
                                     .clickable {
                                         pickedId = opt.id
                                         onAnswer(right, "color_quiz_${target.id}")
@@ -228,9 +234,6 @@ private fun ColorQuizGame(
                     }
                 }
             }
-            if (pickedId == target.id) {
-                ToyButton(text = "Next Color →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }

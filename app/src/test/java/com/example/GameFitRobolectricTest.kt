@@ -21,6 +21,10 @@ import com.example.data.local.KidsRepository
 import com.example.data.model.AppLanguage
 import com.example.ui.screens.AnimalsBirdsScreen
 import com.example.ui.screens.BrainPuzzlesScreen
+import com.example.ui.screens.ColorsShapesScreen
+import com.example.ui.screens.DrawingColoringScreen
+import com.example.ui.screens.EnglishAlphabetScreen
+import com.example.ui.screens.UrduAlphabetScreen
 import com.example.ui.screens.MemoryGamesScreen
 import com.example.ui.screens.NumbersMathScreen
 import com.example.ui.theme.KidsLearningWorldTheme
@@ -117,5 +121,38 @@ class GameFitRobolectricTest {
         assertFits(*Array(12) { "card_$it" })
         tapText("Sequence")
         assertFits(*options("pad"))
+    }
+
+    @Test
+    fun `english match and quiz fit`() {
+        show { EnglishAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        tap("tab_1")
+        assertFits(*options("match_up"), *options("match_low"))
+        tap("tab_2")
+        assertFits(*options("en_option"))
+    }
+
+    @Test
+    fun `color quiz fits`() {
+        show { ColorsShapesScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        tap("tab_2")
+        assertFits(*options("color_option"))
+    }
+
+    @Test
+    fun `drawing canvas is large and tools fit`() {
+        show { DrawingColoringScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        assertFits("draw_canvas", "save_drawing_button", "open_gallery_button", *Array(10) { "paint_$it" })
+        val canvas = composeRule.onNodeWithTag("draw_canvas", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("canvas $canvas is too small", canvas.height >= 160.dp)
+    }
+
+    @Test
+    fun `urdu writing and quiz fit`() {
+        show { UrduAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        tap("tab_1")
+        assertFits("urdu_trace_done")
+        tap("tab_2")
+        assertFits(*options("urdu_quiz_option"))
     }
 }
