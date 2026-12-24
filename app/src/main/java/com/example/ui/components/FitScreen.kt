@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +49,8 @@ fun FitGrid(
     rtl: Boolean = false,
     tagPrefix: String = "tile",
     color: (Int) -> Color = { CardWhite },
+    /** Adds light from the top and a fine highlight edge; keep off where the exact colour matters. */
+    glossy: Boolean = false,
     onClick: (Int) -> Unit,
     content: @Composable (index: Int, width: Dp, height: Dp) -> Unit
 ) {
@@ -61,11 +66,18 @@ fun FitGrid(
                                 modifier = Modifier.weight(1f).fillMaxHeight()
                                     .testTag("${tagPrefix}_$i")
                                     .clickable { onClick(i) },
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 color = color(i),
-                                shadowElevation = 2.dp
+                                shadowElevation = 3.dp
                             ) {
-                                BoxWithConstraints(contentAlignment = Alignment.Center) {
+                                BoxWithConstraints(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = if (glossy) {
+                                        Modifier
+                                            .background(Brush.verticalGradient(listOf(lerp(color(i), Color.White, 0.22f), color(i), lerp(color(i), Color.Black, 0.12f))))
+                                            .border(1.5.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+                                    } else Modifier
+                                ) {
                                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                         content(i, maxWidth, maxHeight)
                                     }

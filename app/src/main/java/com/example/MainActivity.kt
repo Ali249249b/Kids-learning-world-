@@ -192,7 +192,7 @@ private fun KidsLearningWorldApp(
           Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 26.dp)
+                .padding(bottom = 4.dp)
           ) {
             when (state.currentRoute) {
                 ScreenRoute.Splash -> SplashScreen(onFinished = { viewModel.onSplashFinished() })
@@ -296,25 +296,6 @@ private fun KidsLearningWorldApp(
                 ParentGateDialog(
                     onSuccess = { viewModel.onParentGatePassed() },
                     onDismiss = { viewModel.dismissParentGate() }
-                )
-            }
-
-            // Version badge so Ali can confirm the new landscape build in one glance
-            androidx.compose.material3.Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = CardWhite.copy(alpha = 0.85f),
-                modifier = Modifier
-                    .align(androidx.compose.ui.Alignment.BottomEnd)
-                    .padding(end = 6.dp, bottom = 3.dp)
-            ) {
-                Text(
-                    text = "نیا ورژن v" + BuildConfig.VERSION_NAME + " • Landscape",
-                    fontFamily = FredokaFontFamily,
-                    fontSize = 10.sp,
-                    lineHeight = 18.sp,
-                    color = SkyBlue,
-                    maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                 )
             }
         }

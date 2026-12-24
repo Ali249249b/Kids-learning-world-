@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.ui.theme.IndigoNight
 import androidx.compose.ui.unit.min
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.text.style.TextAlign
@@ -98,18 +100,12 @@ fun HomeDashboardScreen(
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SkyCreamAlt, SkyCream)))) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             StarPill(stars = state.settings.totalStars, onClick = { onNavigate(ScreenRoute.Rewards) })
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                UrduText("بچوں کی دنیا", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InkDark, maxLines = 1, lineHeightFactor = 2.15f)
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Kids Learning World", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = IndigoNight, maxLines = 1)
             }
-            IconButton(onClick = { onNavigate(ScreenRoute.CharacterSelect) }, modifier = Modifier.size(40.dp).testTag("home_character_switch")) {
-                Icon(Icons.Rounded.SwapHoriz, contentDescription = "Switch character", tint = state.selectedCharacter.accentColor)
-            }
-            IconButton(onClick = { onNavigate(ScreenRoute.ParentDashboard) }, modifier = Modifier.size(40.dp).testTag("home_parent_button")) {
-                Icon(Icons.Rounded.Shield, contentDescription = stringResource(R.string.cd_parent_gate), tint = RoyalPlum)
-            }
-            IconButton(onClick = { onNavigate(ScreenRoute.Settings) }, modifier = Modifier.size(40.dp).testTag("home_settings_button")) {
-                Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.cd_settings), tint = SkyBlue)
-            }
+            HeaderButton(Icons.Rounded.SwapHoriz, "Switch character", state.selectedCharacter.accentColor, "home_character_switch") { onNavigate(ScreenRoute.CharacterSelect) }
+            HeaderButton(Icons.Rounded.Shield, stringResource(R.string.cd_parent_gate), RoyalPlum, "home_parent_button") { onNavigate(ScreenRoute.ParentDashboard) }
+            HeaderButton(Icons.Rounded.Settings, stringResource(R.string.cd_settings), SkyBlue, "home_settings_button") { onNavigate(ScreenRoute.Settings) }
         }
         WorldGrid(
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -117,6 +113,15 @@ fun HomeDashboardScreen(
             onClaim = { viewModel.claimDailyChallenge() },
             onNavigate = onNavigate
         )
+    }
+}
+
+@Composable
+private fun HeaderButton(icon: ImageVector, description: String, tint: Color, tag: String, onClick: () -> Unit) {
+    Surface(shape = CircleShape, color = CardWhite, shadowElevation = 2.dp, modifier = Modifier.padding(start = 8.dp)) {
+        IconButton(onClick = onClick, modifier = Modifier.size(40.dp).testTag(tag)) {
+            Icon(icon, contentDescription = description, tint = tint)
+        }
     }
 }
 
@@ -134,11 +139,15 @@ fun WorldGrid(
         columns = 5,
         tagPrefix = "world",
         modifier = modifier,
+        glossy = true,
         color = { if (it < worlds.size) worlds[it].color else SunGold },
         onClick = { if (it < worlds.size) onNavigate(worlds[it].route) else if (!dailyClaimed) onClaim() }
     ) { i, _, h ->
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (i < worlds.size) worlds[i].emoji else if (dailyClaimed) "✅" else "🎁", fontSize = (h.value * 0.25f).coerceIn(18f, 44f).sp, color = CardWhite, maxLines = 1)
+            val medal = (h.value * 0.46f).coerceIn(34f, 72f)
+            Box(Modifier.size(medal.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.92f)), contentAlignment = Alignment.Center) {
+                Text(if (i < worlds.size) worlds[i].emoji else if (dailyClaimed) "✅" else "🎁", fontSize = (medal * 0.48f).sp, color = InkDark, maxLines = 1)
+            }
             UrduText(if (i < worlds.size) worlds[i].titleUr else "روزانہ ستارے", fontSize = 16.sp, color = CardWhite, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f)
         }
     }
