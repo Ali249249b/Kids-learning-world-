@@ -181,12 +181,41 @@ fun UrduAlphabetScreen(
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight
-                    val side = min(h, maxWidth * 0.5f)
-                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                        UrduObjectArtwork(item = item, emojiSize = (side.value * 0.55f).sp, modifier = Modifier.size(side))
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            UrduText(item.letter, fontSize = (h.value * 0.24f).sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 2.15f)
-                            UrduText(item.exampleWordUr, fontSize = (h.value * 0.17f).sp, color = InkDark, textAlign = TextAlign.Center, lineHeightFactor = 2.15f)
+                    // Keep the illustration and both Urdu text lines inside the
+                    // content viewport; the action bar is measured separately by BigPopup.
+                    val side = min(h * 0.82f, maxWidth * 0.42f)
+                    Row(
+                        Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        UrduObjectArtwork(
+                            item = item,
+                            emojiSize = (side.value * 0.48f).sp,
+                            modifier = Modifier.size(side)
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            UrduText(
+                                item.letter,
+                                fontSize = (h.value * 0.17f).coerceIn(34f, 76f).sp,
+                                color = IslamicEmerald,
+                                textAlign = TextAlign.Center,
+                                lineHeightFactor = 1.65f,
+                                maxLines = 1
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            UrduText(
+                                item.exampleWordUr,
+                                fontSize = (h.value * 0.105f).coerceIn(24f, 46f).sp,
+                                color = InkDark,
+                                textAlign = TextAlign.Center,
+                                lineHeightFactor = 1.55f,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
