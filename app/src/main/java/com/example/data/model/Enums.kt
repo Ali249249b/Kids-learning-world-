@@ -156,6 +156,7 @@ sealed interface ScreenRoute {
     data object CharacterSelect : ScreenRoute
     data object Home : ScreenRoute
     data object Categories : ScreenRoute
+    data object LearningVideos : ScreenRoute
     data object UrduAlphabet : ScreenRoute
     data object EnglishAlphabet : ScreenRoute
     data object NumbersMath : ScreenRoute

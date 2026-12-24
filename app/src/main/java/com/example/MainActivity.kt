@@ -50,6 +50,7 @@ import com.example.ui.screens.EnglishAlphabetScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.IslamicLearningScreen
 import com.example.ui.screens.LanguageSelectionScreen
+import com.example.ui.screens.LearningVideosScreen
 import com.example.ui.screens.MemoryGamesScreen
 import com.example.ui.screens.NumbersMathScreen
 import com.example.ui.screens.ParentDashboardScreen
@@ -221,6 +222,10 @@ private fun KidsLearningWorldApp(
                 ScreenRoute.Categories -> CategoriesHubScreen(
                     state = state,
                     onNavigate = { viewModel.navigateTo(it) }
+                )
+                ScreenRoute.LearningVideos -> LearningVideosScreen(
+                    language = state.language,
+                    onBack = { viewModel.navigateBack() }
                 )
                 ScreenRoute.UrduAlphabet -> UrduAlphabetScreen(
                     state = state,

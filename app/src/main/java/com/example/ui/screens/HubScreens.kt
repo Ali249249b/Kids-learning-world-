@@ -136,20 +136,20 @@ fun WorldGrid(
 ) {
     val worlds = CategoryId.entries
     FitGrid(
-        count = worlds.size + 1,
+        count = worlds.size + 2,
         columns = 5,
         tagPrefix = "world",
         modifier = modifier,
         glossy = true,
         color = { if (it < worlds.size) worlds[it].color else SunGold },
-        onClick = { if (it < worlds.size) onNavigate(worlds[it].route) else if (!dailyClaimed) onClaim() }
+        onClick = { if (it < worlds.size) onNavigate(worlds[it].route) else if (it == worlds.size) onNavigate(ScreenRoute.LearningVideos) else if (!dailyClaimed) onClaim() }
     ) { i, _, h ->
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val medal = (h.value * 0.46f).coerceIn(34f, 72f)
             Box(Modifier.size(medal.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.92f)), contentAlignment = Alignment.Center) {
-                Text(if (i < worlds.size) worlds[i].emoji else if (dailyClaimed) "✅" else "🎁", fontSize = (medal * 0.48f).sp, color = InkDark, maxLines = 1)
+                Text(if (i < worlds.size) worlds[i].emoji else if (i == worlds.size) "🎬" else if (dailyClaimed) "✅" else "🎁", fontSize = (medal * 0.48f).sp, color = InkDark, maxLines = 1)
             }
-            UrduText(if (i < worlds.size) worlds[i].titleUr else "روزانہ ستارے", fontSize = 16.sp, color = CardWhite, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f)
+            UrduText(if (i < worlds.size) worlds[i].titleUr else if (i == worlds.size) "تعلیمی ویڈیوز" else "روزانہ ستارے", fontSize = 16.sp, color = CardWhite, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f)
         }
     }
 }
