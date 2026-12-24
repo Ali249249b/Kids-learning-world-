@@ -19,10 +19,14 @@ import com.example.data.local.KidsDatabase
 import com.example.data.local.KidsRepository
 import com.example.data.model.AppLanguage
 import com.example.ui.screens.NumbersMathScreen
+import com.example.ui.screens.HomeDashboardScreen
+import com.example.ui.screens.AnimalsBirdsScreen
+import com.example.ui.screens.EnglishAlphabetScreen
 import com.example.ui.screens.UrduAlphabetScreen
 import com.example.ui.theme.KidsLearningWorldTheme
 import com.example.ui.viewmodel.KidsUiState
 import com.example.ui.viewmodel.KidsViewModel
+import androidx.compose.runtime.Composable
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,7 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w411dp-h915dp-mdpi")
+@Config(sdk = [36], qualifiers = "w800dp-h360dp-mdpi")
 class UrduScreenFitRobolectricTest {
 
     @get:Rule
@@ -45,155 +49,74 @@ class UrduScreenFitRobolectricTest {
         return KidsViewModel(repository, soundEngine, voiceManager)
     }
 
-    private fun assertControlsFitInPortrait(width: Dp, usableHeight: Dp, label: String) {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val viewModel = createViewModel(context)
+    // Landscape phone, minus the 26dp version strip.
+    private val width = 800.dp
+    private val height = 334.dp
 
+    private fun show(content: @Composable (KidsViewModel) -> Unit) {
+        val viewModel = createViewModel(ApplicationProvider.getApplicationContext())
         composeRule.setContent {
             KidsLearningWorldTheme(language = AppLanguage.BILINGUAL, lowGraphicsMode = false) {
-                Box(modifier = Modifier.size(width = width, height = usableHeight)) {
-                    UrduAlphabetScreen(
-                        state = KidsUiState(urduVoiceReady = false),
-                        viewModel = viewModel,
-                        onBack = {}
-                    )
-                }
+                Box(modifier = Modifier.size(width = width, height = height)) { content(viewModel) }
             }
         }
         composeRule.waitForIdle()
-
-        val requiredTags = listOf(
-            "back_button",
-            "urdu_listen_button",
-            "urdu_slow_button",
-            "urdu_english_audio_button",
-            "mic_practice_button",
-            "urdu_repeat_button",
-            "urdu_prev_button",
-            "urdu_all_letters_button",
-            "urdu_next_button"
-        )
-
-        requiredTags.forEach { tag ->
-            val bounds = composeRule.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
-            assertTrue(
-                "$label: $tag bottom (${bounds.bottom}) must fit within usableHeight ($usableHeight)",
-                bounds.bottom <= usableHeight + 1.dp
-            )
-            assertTrue(
-                "$label: $tag right (${bounds.right}) must fit within width ($width)",
-                bounds.right <= width + 1.dp
-            )
-            assertTrue(
-                "$label: $tag left (${bounds.left}) must be >= 0.dp",
-                bounds.left >= (-1).dp
-            )
-        }
     }
 
-    @Test
-    fun `urdu alphabet fits 360x640 portrait without scrolling`() {
-        assertControlsFitInPortrait(width = 360.dp, usableHeight = 568.dp, label = "360x640")
+    private fun assertFits(vararg tags: String) = tags.forEach { tag ->
+        val b = composeRule.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("$tag $b must be on screen", b.top >= 0.dp && b.left >= 0.dp && b.bottom <= height && b.right <= width)
+        assertTrue("$tag height ${b.height} must be touchable", b.height >= 32.dp)
     }
 
-    @Test
-    fun `urdu alphabet fits 360x780 portrait without scrolling`() {
-        assertControlsFitInPortrait(width = 360.dp, usableHeight = 708.dp, label = "360x780")
-    }
-
-    @Test
-    fun `urdu alphabet fits 393x852 portrait without scrolling`() {
-        assertControlsFitInPortrait(width = 393.dp, usableHeight = 780.dp, label = "393x852")
-    }
-
-    @Test
-    fun `urdu quiz option tiles have tall unclipped height in portrait`() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val viewModel = createViewModel(context)
-        val width = 360.dp
-        val height = 708.dp
-
-        composeRule.setContent {
-            KidsLearningWorldTheme(language = AppLanguage.BILINGUAL, lowGraphicsMode = false) {
-                Box(modifier = Modifier.size(width = width, height = height)) {
-                    UrduAlphabetScreen(
-                        state = KidsUiState(urduVoiceReady = false),
-                        viewModel = viewModel,
-                        onBack = {}
-                    )
-                }
-            }
-        }
+    private fun tap(tag: String) {
+        composeRule.onNodeWithTag(tag).performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Quiz • کھیل").performClick()
-        composeRule.waitForIdle()
-
-        (0..3).forEach { i ->
-            val bounds = composeRule.onNodeWithTag("urdu_quiz_option_$i", useUnmergedTree = true).getUnclippedBoundsInRoot()
-            assertTrue("Option $i height (${bounds.height}) must be >= 68.dp", bounds.height >= 68.dp)
-            assertTrue("Option $i bottom (${bounds.bottom}) must fit within $height", bounds.bottom <= height + 1.dp)
-        }
     }
 
     @Test
-    fun `numbers 1 to 100 card gives text room without say button overlap`() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val viewModel = createViewModel(context)
-
-        composeRule.setContent {
-            KidsLearningWorldTheme(language = AppLanguage.BILINGUAL, lowGraphicsMode = false) {
-                Box(modifier = Modifier.size(width = 360.dp, height = 708.dp)) {
-                    NumbersMathScreen(
-                        state = KidsUiState(),
-                        viewModel = viewModel,
-                        onBack = {}
-                    )
-                }
-            }
-        }
-        composeRule.waitForIdle()
-
-        val cardBounds = composeRule.onNodeWithTag("selected_number_card", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val sayBounds = composeRule.onNodeWithTag("number_say_button", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val urduWordBounds = composeRule.onNodeWithText("ایک", useUnmergedTree = true).getUnclippedBoundsInRoot()
-
-        // Word now sits above the Say button in the side column: the two
-        // must not overlap in either direction.
-        assertTrue(
-            "Urdu word ایک ($urduWordBounds) must not overlap Say button ($sayBounds)",
-            urduWordBounds.right <= sayBounds.left || urduWordBounds.bottom <= sayBounds.top
-        )
-        assertTrue(
-            "Say button should stay compact on the right (left=${sayBounds.left}, cardLeft=${cardBounds.left})",
-            sayBounds.left - cardBounds.left > 140.dp
-        )
+    fun `all urdu letters are visible and open a big popup`() {
+        show { UrduAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        assertFits(*Array(38) { "urdu_letter_$it" })
+        tap("urdu_letter_0")
+        assertFits("urdu_listen_button", "urdu_slow_button", "mic_practice_button", "popup_close", "popup_prev", "popup_next")
+        composeRule.onNodeWithText("انار", useUnmergedTree = true).assertExists()
+        tap("popup_next")
+        composeRule.onNodeWithText("آم", useUnmergedTree = true).assertExists()
     }
 
     @Test
-    fun `urdu english numbers heroes fit 800x360 landscape`() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val viewModel = createViewModel(context)
-        val width = 800.dp
-        val height = 360.dp
+    fun `urdu quiz options fit`() {
+        show { UrduAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        tap("tab_2")
+        assertFits(*Array(4) { "urdu_quiz_option_$it" })
+    }
 
-        // Urdu: big letter + picture card, all audio/nav buttons inside
-        composeRule.setContent {
-            KidsLearningWorldTheme(language = AppLanguage.BILINGUAL, lowGraphicsMode = false) {
-                Box(modifier = Modifier.size(width = width, height = height)) {
-                    UrduAlphabetScreen(state = KidsUiState(urduVoiceReady = false), viewModel = viewModel, onBack = {})
-                }
-            }
-        }
-        composeRule.waitForIdle()
-        listOf("urdu_listen_button", "urdu_slow_button", "urdu_english_audio_button",
-               "mic_practice_button", "urdu_repeat_button", "urdu_prev_button", "urdu_next_button")
-            .forEach { tag ->
-                val b = composeRule.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
-                assertTrue("Urdu landscape: $tag bottom ${b.bottom} <= $height", b.bottom <= height + 1.dp)
-                assertTrue("Urdu landscape: $tag right ${b.right} <= $width", b.right <= width + 1.dp)
-            }
-        // The example word pill over the picture must be visible
-        val pill = composeRule.onNodeWithText("انار", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        assertTrue("Urdu landscape: انار pill bottom ${pill.bottom} <= $height", pill.bottom <= height + 1.dp)
+    @Test
+    fun `all english letters fit`() {
+        show { EnglishAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        assertFits(*Array(26) { "english_letter_$it" })
+        tap("english_letter_0")
+        assertFits("english_listen_button", "popup_close")
+    }
+
+    @Test
+    fun `a page of numbers fits`() {
+        show { NumbersMathScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        assertFits(*Array(20) { "number_$it" })
+        tap("number_19")
+        assertFits("number_say_button", "popup_close")
+    }
+
+    @Test
+    fun `all animals and worlds fit`() {
+        show { AnimalsBirdsScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        assertFits(*Array(16) { "animal_$it" })
+    }
+
+    @Test
+    fun `home shows every world`() {
+        show { HomeDashboardScreen(state = KidsUiState(), viewModel = it, onNavigate = {}) }
+        assertFits(*Array(10) { "world_$it" })
     }
 }

@@ -1,5 +1,13 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.unit.min
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.example.ui.components.SegmentTabs
+import com.example.ui.components.PopupButton
+import com.example.ui.components.BigPopup
+import com.example.ui.components.FitGrid
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,323 +95,51 @@ fun HomeDashboardScreen(
     viewModel: KidsViewModel,
     onNavigate: (ScreenRoute) -> Unit
 ) {
-    val lang = LocalAppLanguage.current
-    val lastCategory = CategoryId.fromId(state.settings.lastCategoryId)
-    val ch = state.selectedCharacter
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(SkyCreamAlt, SkyCream)))
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 960.dp)
-                .align(Alignment.CenterHorizontally)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
-        ) {
-            // Top bar with Star counter, Character switch, Parent lock & Settings
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                StarPill(
-                    stars = state.settings.totalStars,
-                    onClick = { onNavigate(ScreenRoute.Rewards) }
-                )
-                Spacer(Modifier.weight(1f))
-                Surface(shape = CircleShape, color = CardWhite, shadowElevation = 2.dp) {
-                    IconButton(
-                        onClick = { onNavigate(ScreenRoute.CharacterSelect) },
-                        modifier = Modifier.size(42.dp).testTag("home_character_switch")
-                    ) {
-                        Icon(Icons.Rounded.SwapHoriz, contentDescription = "Switch character", tint = ch.accentColor)
-                    }
-                }
-                Spacer(Modifier.width(6.dp))
-                Surface(shape = CircleShape, color = CardWhite, shadowElevation = 2.dp) {
-                    IconButton(
-                        onClick = { onNavigate(ScreenRoute.ParentDashboard) },
-                        modifier = Modifier.size(42.dp).testTag("home_parent_button")
-                    ) {
-                        Icon(Icons.Rounded.Shield, contentDescription = stringResource(R.string.cd_parent_gate), tint = RoyalPlum)
-                    }
-                }
-                Spacer(Modifier.width(6.dp))
-                Surface(shape = CircleShape, color = CardWhite, shadowElevation = 2.dp) {
-                    IconButton(
-                        onClick = { onNavigate(ScreenRoute.Settings) },
-                        modifier = Modifier.size(42.dp).testTag("home_settings_button")
-                    ) {
-                        Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.cd_settings), tint = SkyBlue)
-                    }
-                }
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SkyCreamAlt, SkyCream)))) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            StarPill(stars = state.settings.totalStars, onClick = { onNavigate(ScreenRoute.Rewards) })
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                UrduText("بچوں کی دنیا", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InkDark, maxLines = 1, lineHeightFactor = 2.15f)
             }
-
-            Spacer(Modifier.height(12.dp))
-
-            // 3D Hero Island Card with live animated teacher character
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(168.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .clickable {
-                        viewModel.speakTeacher(ch.greetingEn, ch.greetingUr, CharacterMood.HAPPY)
-                    }
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.img_world_hero),
-                    contentDescription = "Kids Learning World island",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xBB0D47A1), Color(0x551E88E5), Color(0x22000000))
-                            )
-                        )
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        RoundedPillTag(
-                            text = "Offline World",
-                            color = Color.White,
-                            textColor = CardWhite
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        if (lang == AppLanguage.URDU || lang == AppLanguage.BILINGUAL) {
-                            UrduText(
-                                text = "السلام علیکم! خوش آمدید",
-                                color = CardWhite,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Text(
-                            text = if (lang == AppLanguage.URDU) ch.nameUr else "Hi with ${ch.nameEn}!",
-                            fontFamily = FredokaFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
-                            color = Color(0xFFFFF8E1)
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "Tap ${ch.nameEn.substringBefore(" ")} to talk!",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = CardWhite.copy(alpha = 0.9f)
-                        )
-                    }
-                    CartoonCharacter3D(
-                        character = ch,
-                        mood = state.teacherMood,
-                        isSpeaking = state.isSpeaking,
-                        modifier = Modifier.size(138.dp),
-                        onTap = { viewModel.speakTeacher(ch.greetingEn, ch.greetingUr, CharacterMood.JUMPING) }
-                    )
-                }
+            IconButton(onClick = { onNavigate(ScreenRoute.CharacterSelect) }, modifier = Modifier.size(40.dp).testTag("home_character_switch")) {
+                Icon(Icons.Rounded.SwapHoriz, contentDescription = "Switch character", tint = state.selectedCharacter.accentColor)
             }
-
-            Spacer(Modifier.height(14.dp))
-
-            // Interactive Teacher Speech Bubble
-            TeacherBanner(
-                character = ch,
-                mood = state.teacherMood,
-                isSpeaking = state.isSpeaking,
-                messageEn = state.teacherMessageEn,
-                messageUr = state.teacherMessageUr,
-                onSpeak = {
-                    viewModel.speakTeacher(state.teacherMessageEn, state.teacherMessageUr, CharacterMood.TALKING)
-                }
-            )
-
-            Spacer(Modifier.height(14.dp))
-
-            // Continue Learning Resume Card
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("continue_learning_card")
-                    .clickable { onNavigate(lastCategory.route) },
-                shape = RoundedCornerShape(26.dp),
-                color = lastCategory.color,
-                shadowElevation = 5.dp
-            ) {
-                Row(
-                    modifier = Modifier.padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(Color.White.copy(alpha = 0.22f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(lastCategory.emoji, fontSize = 26.sp, color = CardWhite)
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "CONTINUE LEARNING",
-                            fontFamily = FredokaFontFamily,
-                            fontSize = 11.sp,
-                            color = CardWhite.copy(alpha = 0.85f)
-                        )
-                        Text(
-                            text = if (lang == AppLanguage.URDU) lastCategory.titleUr else lastCategory.titleEn,
-                            fontFamily = FredokaFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            color = CardWhite
-                        )
-                        val done = state.completedCount(lastCategory)
-                        Text(
-                            text = "$done / ${lastCategory.totalLessons} explored",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = CardWhite.copy(alpha = 0.9f)
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(CardWhite),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Rounded.PlayArrow,
-                            contentDescription = "Continue",
-                            tint = lastCategory.color,
-                            modifier = Modifier.size(30.dp)
-                        )
-                    }
-                }
+            IconButton(onClick = { onNavigate(ScreenRoute.ParentDashboard) }, modifier = Modifier.size(40.dp).testTag("home_parent_button")) {
+                Icon(Icons.Rounded.Shield, contentDescription = stringResource(R.string.cd_parent_gate), tint = RoyalPlum)
             }
-
-            Spacer(Modifier.height(14.dp))
-
-            // Daily Challenge Card
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("daily_challenge_card"),
-                shape = RoundedCornerShape(24.dp),
-                color = Color(0xFFFFF8E1),
-                shadowElevation = 2.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .border(2.dp, SunGold, RoundedCornerShape(24.dp))
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(SunGold),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = CardWhite)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            "Daily Star Challenge",
-                            fontFamily = FredokaFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = SunGoldDark
-                        )
-                        Text(
-                            if (state.dailyClaimedToday) "Claimed today! Great work!" else "Tap to claim +5 bonus stars!",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = InkSoft
-                        )
-                    }
-                    if (!state.dailyClaimedToday) {
-                        ToyButton(
-                            text = "+5 ★",
-                            color = Tangerine,
-                            onClick = { viewModel.claimDailyChallenge() },
-                            modifier = Modifier.width(92.dp),
-                            testTag = "claim_daily_button"
-                        )
-                    } else {
-                        Icon(Icons.Rounded.Star, contentDescription = null, tint = SunGold, modifier = Modifier.size(30.dp))
-                    }
-                }
+            IconButton(onClick = { onNavigate(ScreenRoute.Settings) }, modifier = Modifier.size(40.dp).testTag("home_settings_button")) {
+                Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.cd_settings), tint = SkyBlue)
             }
+        }
+        WorldGrid(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            dailyClaimed = state.dailyClaimedToday,
+            onClaim = { viewModel.claimDailyChallenge() },
+            onNavigate = onNavigate
+        )
+    }
+}
 
-            Spacer(Modifier.height(18.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "Quick Play Worlds",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = InkDark
-                    )
-                    if (lang != AppLanguage.ENGLISH) {
-                        UrduText("سیکھنے کے مزے دار کھیل", fontSize = 13.sp, color = InkSoft)
-                    }
-                }
-                Text(
-                    "See All →",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    color = SkyBlue,
-                    modifier = Modifier
-                        .clickable { onNavigate(ScreenRoute.Categories) }
-                        .padding(8.dp)
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-
-            val quickWorlds = listOf(
-                CategoryId.URDU_ALPHABET,
-                CategoryId.ENGLISH_ALPHABET,
-                CategoryId.NUMBERS_MATH,
-                CategoryId.ANIMALS_BIRDS,
-                CategoryId.ISLAMIC_LEARNING,
-                CategoryId.DRAWING_COLORING
-            )
-            quickWorlds.chunked(2).forEach { pair ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    pair.forEach { cat ->
-                        CategoryWorldCard(
-                            category = cat,
-                            completed = state.completedCount(cat),
-                            onClick = { onNavigate(cat.route) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
+/** All nine worlds plus the daily star, sized to the screen. */
+@Composable
+fun WorldGrid(
+    modifier: Modifier,
+    dailyClaimed: Boolean,
+    onClaim: () -> Unit,
+    onNavigate: (ScreenRoute) -> Unit
+) {
+    val worlds = CategoryId.entries
+    FitGrid(
+        count = worlds.size + 1,
+        columns = 5,
+        tagPrefix = "world",
+        modifier = modifier,
+        color = { if (it < worlds.size) worlds[it].color else SunGold },
+        onClick = { if (it < worlds.size) onNavigate(worlds[it].route) else if (!dailyClaimed) onClaim() }
+    ) { i, _, h ->
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(if (i < worlds.size) worlds[i].emoji else if (dailyClaimed) "✅" else "🎁", fontSize = (h.value * 0.25f).coerceIn(18f, 44f).sp, color = CardWhite, maxLines = 1)
+            UrduText(if (i < worlds.size) worlds[i].titleUr else "روزانہ ستارے", fontSize = 16.sp, color = CardWhite, textAlign = TextAlign.Center, maxLines = 1, lineHeightFactor = 2.15f)
         }
     }
 }
@@ -414,49 +150,14 @@ fun CategoriesHubScreen(
     state: KidsUiState,
     onNavigate: (ScreenRoute) -> Unit
 ) {
-    val lang = LocalAppLanguage.current
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(SkyCreamAlt, SkyCream)))
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = SunGold, modifier = Modifier.size(28.dp))
-            Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "Learning Worlds",
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    lineHeight = 28.sp,
-                    color = InkDark
-                )
-                if (lang != AppLanguage.ENGLISH) {
-                    UrduText("تمام ۹ تعلیمی دنیا", fontSize = 13.sp, color = IslamicEmerald)
-                }
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SkyCreamAlt, SkyCream)))) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                UrduText("تمام کھیل اور سبق", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InkDark, maxLines = 1, lineHeightFactor = 2.15f)
             }
             StarPill(stars = state.settings.totalStars)
         }
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 170.dp),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(CategoryId.entries) { cat ->
-                CategoryWorldCard(
-                    category = cat,
-                    completed = state.completedCount(cat),
-                    onClick = { onNavigate(cat.route) }
-                )
-            }
-        }
+        WorldGrid(modifier = Modifier.weight(1f).fillMaxWidth(), dailyClaimed = true, onClaim = {}, onNavigate = onNavigate)
     }
 }
 

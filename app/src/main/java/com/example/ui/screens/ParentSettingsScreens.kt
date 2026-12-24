@@ -194,6 +194,8 @@ fun ParentDashboardScreen(
                 }
             }
 
+            // ElevenLabs free plan requires attribution for its audio.
+            Text("Urdu letter voice: ElevenLabs (elevenlabs.io)", style = MaterialTheme.typography.labelSmall, color = InkSoft)
             ToyButton(
                 text = "Reset Learning Progress",
                 icon = Icons.Rounded.DeleteForever,

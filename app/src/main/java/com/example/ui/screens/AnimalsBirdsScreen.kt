@@ -1,5 +1,13 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.min
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.example.ui.components.SegmentTabs
+import com.example.ui.components.PopupButton
+import com.example.ui.components.BigPopup
+import com.example.ui.components.FitGrid
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,104 +79,38 @@ fun AnimalsBirdsScreen(
 ) {
     val all = EducationalContentMore.animalsList
     var tabIndex by remember { mutableIntStateOf(0) }
-    var filter by remember { mutableStateOf<AnimalGroup?>(null) }
-    val shown = if (filter == null) all else all.filter { it.group == filter }
+    var selected by remember { mutableIntStateOf(0) }
+    var open by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(MeadowGreenSoft, SkyCream)))
-    ) {
-        TopGameBar(
-            titleEn = "Animals & Birds",
-            titleUr = "جانور اور پرندے",
-            stars = state.settings.totalStars,
-            onBack = onBack,
-            onRepeatAudio = { viewModel.repeatAudio() },
-            accentColor = MeadowGreen
-        )
-        TabRow(selectedTabIndex = tabIndex, containerColor = CardWhite, contentColor = MeadowGreen) {
-            listOf("Explore Safari", "Sound Quiz").forEachIndexed { idx, label ->
-                Tab(
-                    selected = tabIndex == idx,
-                    onClick = { tabIndex = idx; viewModel.soundEngine.playTap() },
-                    modifier = Modifier.height(38.dp),
-                    text = { Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, maxLines = 1) }
-                )
+    fun say(i: Int) {
+        val a = all[i]
+        viewModel.soundEngine.playAnimalSound(a.synthKind)
+        viewModel.speakTeacher("${a.nameEn}. ${a.factEn}", "${a.nameUr}۔ ${a.factUr}")
+    }
+    fun show(i: Int) {
+        selected = (i + all.size) % all.size
+        open = true
+        say(selected)
+        viewModel.completeLesson(CategoryId.ANIMALS_BIRDS, "animal_${all[selected].id}", 1)
+    }
+
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(MeadowGreenSoft, SkyCream)))) {
+        Column(Modifier.fillMaxSize()) {
+            TopGameBar(
+                titleEn = "Animals & Birds",
+                titleUr = "جانور اور پرندے",
+                stars = state.settings.totalStars,
+                onBack = onBack,
+                accentColor = MeadowGreen
+            )
+            SegmentTabs(listOf("جانور", "Sound Quiz"), tabIndex, MeadowGreen) {
+                tabIndex = it; viewModel.soundEngine.playTap()
             }
-        }
         if (tabIndex == 0) {
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
-                    .fillMaxWidth()
-                    .height(82.dp)
-                    .clip(RoundedCornerShape(20.dp))
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.img_safari_island),
-                    contentDescription = "Animal sanctuary meadow",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0x44000000))
-                        .padding(14.dp),
-                    contentAlignment = Alignment.BottomStart
-                ) {
-                    Text(
-                        "Tap any animal to hear its sound!",
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        color = CardWhite
-                    )
-                }
-            }
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item {
-                    FilterPill("All", filter == null, MeadowGreen) { filter = null }
-                }
-                items(AnimalGroup.entries) { g ->
-                    FilterPill("${g.labelEn} • ${g.labelUr}", filter == g, MeadowGreen) { filter = g }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 170.dp),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(shown) { a ->
-                    Surface(
-                        modifier = Modifier
-                            .clickable {
-                                viewModel.soundEngine.playAnimalSound(a.synthKind)
-                                viewModel.speakTeacher("${a.nameEn}. ${a.factEn}", "${a.nameUr}۔ ${a.factUr}")
-                                viewModel.completeLesson(CategoryId.ANIMALS_BIRDS, "animal_${a.id}", 1)
-                            },
-                        shape = RoundedCornerShape(24.dp),
-                        color = CardWhite,
-                        shadowElevation = 3.dp
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .border(2.dp, a.color.copy(alpha = 0.3f), RoundedCornerShape(24.dp))
-                                .padding(14.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(a.emoji, fontSize = 52.sp)
-                            Text(a.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = InkDark)
-                            UrduText(a.nameUr, fontSize = 16.sp, color = MeadowGreen)
-                            Text(a.soundLabelEn, fontFamily = FredokaFontFamily, fontSize = 12.sp, color = InkSoft)
-                        }
-                    }
+            FitGrid(count = all.size, columns = 8, tagPrefix = "animal", modifier = Modifier.weight(1f).fillMaxWidth(), onClick = { show(it) }) { i, w, h ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(all[i].emoji, fontSize = (min(w, h).value * 0.42f).sp, maxLines = 1)
+                    UrduText(all[i].nameUr, fontSize = 13.sp, color = MeadowGreen, maxLines = 1, lineHeightFactor = 2.15f)
                 }
             }
         } else {
@@ -239,6 +181,30 @@ fun AnimalsBirdsScreen(
                         }
                         if (picked == target.id) {
                             ToyButton(text = "Next Animal →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+        }
+        }
+
+        if (open) {
+            val a = all[selected]
+            BigPopup(
+                accent = MeadowGreen,
+                onClose = { open = false },
+                onPrev = { show(selected - 1) },
+                onNext = { show(selected + 1) },
+                actions = { PopupButton("سنیں", MeadowGreen, "animal_listen_button") { say(selected) } }
+            ) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val h = maxHeight.value
+                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        Text(a.emoji, fontSize = (h * 0.6f).sp, maxLines = 1)
+                        Column(Modifier.width(this@BoxWithConstraints.maxWidth * 0.5f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            UrduText(a.nameUr, fontSize = (h * 0.17f).sp, color = MeadowGreen, maxLines = 1, lineHeightFactor = 2.15f)
+                            Text(a.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.09f).sp, color = InkDark, maxLines = 1)
+                            UrduText(a.factUr, fontSize = 16.sp, color = InkSoft, textAlign = TextAlign.Center, maxLines = 2)
                         }
                     }
                 }

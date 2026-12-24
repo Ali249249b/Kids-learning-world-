@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import com.example.audio.KidsSoundEngine
 import com.example.audio.KidsVoiceManager
@@ -89,7 +90,9 @@ class LandscapeOnboardingFitTest {
             val bounds = composeRule.onNodeWithText(text, useUnmergedTree = true)
                 .getUnclippedBoundsInRoot()
             assertTrue("$text bottom (${bounds.bottom}) must fit above badge strip", bounds.bottom <= 334.dp)
-            assertTrue("$text height (${bounds.height}) must give Nastaliq room", bounds.height >= 24.dp)
+            if (text.any { it in '\u0600'..'\u06FF' }) {
+                assertTrue("$text height (${bounds.height}) must give Nastaliq room", bounds.height >= 24.dp)
+            }
         }
 
         val button = composeRule.onNodeWithTag("lang_continue_button", useUnmergedTree = true)

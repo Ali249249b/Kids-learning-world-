@@ -3,6 +3,7 @@ package com.example.ui.components
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -339,35 +340,11 @@ fun TopGameBar(
         }
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            if (lang == AppLanguage.URDU) {
-                UrduText(titleUr, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 2.15f)
-            } else if (lang == AppLanguage.ENGLISH) {
-                Text(
-                    titleEn,
-                    fontFamily = FredokaFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = InkDark,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+            // One heading only.
+            if (lang == AppLanguage.ENGLISH) {
+                Text(titleEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
-                // Landscape height is precious: English + Urdu titles sit
-                // side by side in one slim row instead of stacking, so the
-                // big letter / picture card below keeps real height.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        titleEn,
-                        fontFamily = FredokaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        color = InkDark,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    UrduText(titleUr, fontSize = 13.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 2.15f)
-                }
+                UrduText(titleUr, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 2.15f)
             }
         }
         if (onRepeatAudio != null) {
@@ -499,7 +476,11 @@ fun SpeakPracticeButton(
     var statusEn by remember { mutableStateOf("") }
     var statusUr by remember { mutableStateOf("") }
     var lastMatched by remember { mutableStateOf<Boolean?>(null) }
-    val available = remember(context) { SpeechRecognizer.isRecognitionAvailable(context) }
+    // On-device recognition only: a child's voice must not leave the phone.
+    val available = remember(context) {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+    }
 
     var recognizer by remember { mutableStateOf<SpeechRecognizer?>(null) }
     DisposableEffect(Unit) {
@@ -509,7 +490,7 @@ fun SpeakPracticeButton(
     }
 
     fun startListening() {
-        if (!available) {
+        if (!available || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             statusEn = "Voice practice isn't available on this phone yet. Tap Listen instead!"
             statusUr = "اس فون پر مائیک دستیاب نہیں ہے۔ سنیں بٹن دبائیں!"
             lastMatched = null
@@ -517,7 +498,7 @@ fun SpeakPracticeButton(
         }
         runCatching {
             recognizer?.destroy()
-            val sr = SpeechRecognizer.createSpeechRecognizer(context)
+            val sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
             recognizer = sr
             sr.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
@@ -590,7 +571,7 @@ fun SpeakPracticeButton(
             compact = compact,
             onClick = {
                 val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-                if (granted) startListening() else permLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                if (granted || !available) startListening() else permLauncher.launch(Manifest.permission.RECORD_AUDIO)
             },
             modifier = Modifier.fillMaxWidth(),
             testTag = "mic_practice_button"

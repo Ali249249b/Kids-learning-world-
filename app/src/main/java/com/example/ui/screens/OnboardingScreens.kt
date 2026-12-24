@@ -310,7 +310,7 @@ fun LanguageSelectionScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 options.forEach { (lang, _, descUr) ->
                     val selected = state.language == lang
@@ -338,7 +338,7 @@ fun LanguageSelectionScreen(
                                     color = if (selected) accent else Color(0xFFE2E8F0),
                                     shape = RoundedCornerShape(20.dp)
                                 )
-                                .padding(horizontal = 12.dp, vertical = 5.dp),
+                                .padding(horizontal = 12.dp, vertical = 1.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(

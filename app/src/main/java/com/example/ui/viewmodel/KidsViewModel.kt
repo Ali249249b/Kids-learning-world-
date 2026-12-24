@@ -344,6 +344,9 @@ class KidsViewModel(
         voiceManager.speakForMode(forceLang ?: uiState.value.language, en, ur)
     }
 
+    fun speakArabic(lessonId: String, text: String): Boolean =
+        voiceManager.speakArabic(lessonId, text)
+
     fun speakWord(en: String, ur: String) {
         voiceManager.speakForMode(uiState.value.language, en, ur)
     }

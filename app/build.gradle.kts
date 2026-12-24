@@ -16,8 +16,8 @@ android {
     applicationId = "com.kidslearningworld.app"
     minSdk = 24
     targetSdk = 37
-    versionCode = 8
-    versionName = "1.7"
+    versionCode = 14
+    versionName = "2.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -141,4 +141,9 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
   // "ksp"(libs.moshi.kotlin.codegen)
+}
+
+// Print full assertion messages in CI logs.
+tasks.withType<Test>().configureEach {
+  testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

@@ -77,9 +77,9 @@ object EducationalContentMore {
             section = IslamicSection.KALIMA,
             titleEn = "Third Kalima (Tamjeed)",
             titleUr = "تیسرا کلمہ تمجید",
-            arabicText = "سُبْحَانَ اللهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللهُ وَاللهُ أَكْبَرُ",
-            bodyUr = "اللہ پاک ہے، سب تعریف اللہ کے لیے ہے، اللہ کے سوا کوئی معبود نہیں اور اللہ سب سے بڑا ہے۔",
-            bodyEn = "Glory be to Allah, all praise is for Allah, none deserves worship except Allah, and Allah is the Greatest.",
+            arabicText = "سُبْحَانَ اللهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللهُ وَاللهُ أَكْبَرُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ الْعَلِيِّ الْعَظِيْمِ",
+            bodyUr = "اللہ پاک ہے، سب تعریف اللہ کے لیے ہے، اللہ کے سوا کوئی معبود نہیں اور اللہ سب سے بڑا ہے۔ گناہوں سے بچنے کی طاقت اور نیکی کرنے کی قوت اللہ ہی کی طرف سے ہے جو بہت بلند اور عظمت والا ہے۔",
+            bodyEn = "Glory be to Allah, all praise is for Allah, none deserves worship except Allah, and Allah is the Greatest. There is no power and no strength except with Allah, the Most High, the Most Great.",
             iconEmoji = "🕌"
         ),
         // Daily Duas
@@ -98,7 +98,7 @@ object EducationalContentMore {
             section = IslamicSection.DUA,
             titleEn = "After Eating",
             titleUr = "کھانے کے بعد کی دعا",
-            arabicText = "الْحَمْدُ لِلّٰهِ الَّذِيْ أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِيْنَ",
+            arabicText = "الْحَمْدُ لِلّٰهِ الَّذِيْ أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِيْنَ",
             bodyUr = "سب تعریف اللہ کے لیے جس نے ہمیں کھلایا، پلایا اور مسلمان بنایا۔",
             bodyEn = "All praise is for Allah who fed us, gave us drink, and made us Muslims.",
             iconEmoji = "🤲"

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,7 +39,8 @@ import kotlin.math.sin
 @Composable
 fun UrduObjectArtwork(
     item: UrduLetterItem,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    emojiSize: TextUnit = 96.sp
 ) {
     val bgTint = when (item.artworkKey) {
         "pomegranate", "tomato", "apple", "rose" -> Color(0xFFFFEBEE)
@@ -70,7 +72,7 @@ fun UrduObjectArtwork(
             "glasses" -> Canvas(Modifier.fillMaxSize().padding(10.dp)) { drawGlasses() }
             else -> Text(
                 text = item.emoji.ifBlank { "●" },
-                fontSize = 96.sp
+                fontSize = emojiSize
             )
         }
     }
