@@ -223,6 +223,10 @@ private fun KidsLearningWorldApp(
                     state = state,
                     onNavigate = { viewModel.navigateTo(it) }
                 )
+                ScreenRoute.LearningVideos -> LearningVideosScreen(
+                    language = state.language,
+                    onBack = { viewModel.navigateBack() }
+                )
                 ScreenRoute.UrduAlphabet -> UrduAlphabetScreen(
                     state = state,
                     viewModel = viewModel,
