@@ -162,6 +162,9 @@ class KidsViewModel(
 
     init {
         viewModelScope.launch {
+            voiceManager.isSpeaking.collect { soundEngine.setMusicDucked(it) }
+        }
+        viewModelScope.launch {
             repository.ensureInitialized()
         }
         startSessionTimer()
