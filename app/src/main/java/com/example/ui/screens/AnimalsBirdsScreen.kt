@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.platform.testTag
+import com.example.ui.components.GameCard
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.min
 import androidx.compose.foundation.layout.size
@@ -130,12 +132,9 @@ fun AnimalsBirdsScreen(
                     .padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Surface(modifier = Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(14.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                GameCard(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    info = {
                         UrduText("اس جانور کو پہچانیں!", fontSize = 18.sp, color = MeadowGreen, lineHeightFactor = 1.95f)
                         Text("Which friend says \"${target.soundLabelEn}\"?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = InkDark, textAlign = TextAlign.Center)
                         ToyButton(
@@ -146,6 +145,11 @@ fun AnimalsBirdsScreen(
                             onClick = { viewModel.soundEngine.playAnimalSound(target.synthKind) },
                             modifier = Modifier.fillMaxWidth()
                         )
+                        if (picked == target.id) {
+                            ToyButton(text = "Next Animal →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+                        }
+                    },
+                    play = {
                         Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             options.chunked(2).forEach { pair ->
                                 Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -156,6 +160,7 @@ fun AnimalsBirdsScreen(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .fillMaxHeight()
+                                                .testTag("sound_option_${options.indexOf(opt)}")
                                                 .clickable {
                                                     picked = opt.id
                                                     viewModel.recordQuizAnswer(CategoryId.ANIMALS_BIRDS, right, if (right) "animal_q_${target.id}" else null)
@@ -171,7 +176,7 @@ fun AnimalsBirdsScreen(
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                                 verticalArrangement = Arrangement.Center
                                             ) {
-                                                Text(opt.emoji, fontSize = 38.sp)
+                                                Text(opt.emoji, fontSize = 34.sp)
                                                 Text(opt.nameEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isPicked) CardWhite else InkDark)
                                             }
                                         }
@@ -179,11 +184,8 @@ fun AnimalsBirdsScreen(
                                 }
                             }
                         }
-                        if (picked == target.id) {
-                            ToyButton(text = "Next Animal →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
-                        }
                     }
-                }
+                )
             }
         }
         }

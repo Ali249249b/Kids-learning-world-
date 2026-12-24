@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GameCard
 import androidx.compose.ui.unit.min
 import com.example.ui.components.SegmentTabs
 import com.example.ui.components.PopupButton
@@ -50,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.CategoryId
 import com.example.data.model.EducationalContent
-import com.example.ui.components.TeacherBanner
 import com.example.ui.components.TopGameBar
 import com.example.ui.components.ToyButton
 import com.example.ui.components.UrduText
@@ -122,15 +122,6 @@ fun NumbersMathScreen(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                TeacherBanner(
-                    character = state.selectedCharacter,
-                    mood = state.teacherMood,
-                    isSpeaking = state.isSpeaking,
-                    messageEn = state.teacherMessageEn,
-                    messageUr = state.teacherMessageUr,
-                    compact = true,
-                    onSpeak = { viewModel.speakTeacher("Count the items carefully!", "پھل اور جانور غور سے گنیں!") }
-                )
                 CountObjectsGame(
                     onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.NUMBERS_MATH, ok, if (ok) key else null) },
                     modifier = Modifier.weight(1f).fillMaxWidth()
@@ -146,15 +137,6 @@ fun NumbersMathScreen(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                TeacherBanner(
-                    character = state.selectedCharacter,
-                    mood = state.teacherMood,
-                    isSpeaking = state.isSpeaking,
-                    messageEn = state.teacherMessageEn,
-                    messageUr = state.teacherMessageUr,
-                    compact = true,
-                    onSpeak = { viewModel.speakTeacher("Let's solve a fun math puzzle!", "آؤ ایک آسان حساب حل کریں!") }
-                )
                 AddSubPuzzleGame(
                     onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.NUMBERS_MATH, ok, if (ok) key else null) },
                     modifier = Modifier.weight(1f).fillMaxWidth()
@@ -215,29 +197,33 @@ private fun CountObjectsGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
     }
     var picked by remember(round) { mutableStateOf<Int?>(null) }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("How many do you see?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkDark)
             UrduText("یہ کتنے ہیں؟ گن کر بتائیں", fontSize = 15.sp, color = Tangerine, lineHeightFactor = 1.95f)
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .background(TangerineSoft, RoundedCornerShape(20.dp))
-                    .padding(10.dp),
+                    .padding(4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = List(count) { emoji }.chunked(4).joinToString("\n") { it.joinToString("  ") },
-                    fontSize = 36.sp,
+                    fontSize = (maxHeight.value / 4.5f).coerceIn(14f, 36f).sp,
+                    lineHeight = (maxHeight.value / 3.6f).coerceIn(18f, 44f).sp,
                     textAlign = TextAlign.Center
                 )
             }
-            Column(modifier = Modifier.fillMaxWidth().weight(0.9f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            
+            if (picked == count) {
+                ToyButton(text = "Next Puzzle →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
+            Column(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.chunked(2).forEach { pair ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { opt ->
@@ -247,6 +233,7 @@ private fun CountObjectsGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .testTag("count_option_${options.indexOf(opt)}")
                                     .clickable {
                                         picked = opt
                                         onAnswer(right, "count_$round")
@@ -272,11 +259,8 @@ private fun CountObjectsGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
                     }
                 }
             }
-            if (picked == count) {
-                ToyButton(text = "Next Puzzle →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }
 
 @Composable
@@ -293,12 +277,9 @@ private fun AddSubPuzzleGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
     }
     var picked by remember(round) { mutableStateOf<Int?>(null) }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -337,7 +318,13 @@ private fun AddSubPuzzleGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
                     textAlign = TextAlign.Center
                 )
             }
-            Column(modifier = Modifier.fillMaxWidth().weight(0.95f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            
+            if (picked == answer) {
+                ToyButton(text = "Next Math Star →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
+            Column(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.chunked(2).forEach { pair ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { opt ->
@@ -347,6 +334,7 @@ private fun AddSubPuzzleGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .testTag("math_option_${options.indexOf(opt)}")
                                     .clickable {
                                         picked = opt
                                         onAnswer(right, "math_${if (isAdd) "add" else "sub"}_$round")
@@ -372,9 +360,6 @@ private fun AddSubPuzzleGame(onAnswer: (Boolean, String) -> Unit, modifier: Modi
                     }
                 }
             }
-            if (picked == answer) {
-                ToyButton(text = "Next Math Star →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas as AndroidCanvas
@@ -158,132 +159,40 @@ fun DrawingColoringScreen(
             onBack = onBack,
             accentColor = RosePink
         )
-        Column(
+        Row(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Template picker
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(EducationalContentMore.coloringTemplates) { t ->
-                    val sel = t.id == template.id
-                    Surface(
-                        modifier = Modifier.clickable {
-                            template = t
-                            viewModel.soundEngine.playTap()
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (sel) RosePink else CardWhite,
-                        shadowElevation = 2.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(t.emoji, fontSize = 16.sp)
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                t.titleEn,
-                                fontFamily = FredokaFontFamily,
-                                fontSize = 12.sp,
-                                color = if (sel) CardWhite else InkDark
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Flexible Drawing Canvas — fills all available portrait height!
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(CardWhite)
-                    .border(2.5.dp, RosePink.copy(alpha = 0.35f), RoundedCornerShape(24.dp))
-                    .onSizeChanged { canvasSize = it },
-                contentAlignment = Alignment.Center
+            // Tools on the left
+            Column(
+                modifier = Modifier.width(280.dp).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
             ) {
-                if (template.id != "free") {
-                    Text(
-                        text = template.emoji,
-                        fontSize = 148.sp,
-                        color = Color(0x33000000)
-                    )
-                }
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(selectedColor, brushWidth, eraserMode, rainbowMode) {
-                            detectDragGestures(
-                                onDragStart = { p -> activePoints = listOf(p) },
-                                onDrag = { change, _ ->
-                                    change.consume()
-                                    activePoints = activePoints + change.position
-                                },
-                                onDragEnd = {
-                                    if (activePoints.size > 1) {
-                                        val c = when {
-                                            eraserMode -> Color.White
-                                            rainbowMode -> palette[strokes.size % palette.size]
-                                            else -> selectedColor
-                                        }
-                                        strokes.add(DrawStroke(activePoints, c, brushWidth, rainbowMode))
-                                    }
-                                    activePoints = emptyList()
-                                }
-                            )
-                        }
-                ) {
-                    strokes.forEach { st ->
-                        if (st.points.size > 1) {
-                            val path = Path().apply {
-                                moveTo(st.points.first().x, st.points.first().y)
-                                st.points.drop(1).forEach { lineTo(it.x, it.y) }
-                            }
-                            drawPath(
-                                path,
-                                color = st.color,
-                                style = Stroke(width = st.width, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                            )
-                        }
-                    }
-                    if (activePoints.size > 1) {
-                        val path = Path().apply {
-                            moveTo(activePoints.first().x, activePoints.first().y)
-                            activePoints.drop(1).forEach { lineTo(it.x, it.y) }
-                        }
-                        val c = when {
-                            eraserMode -> Color.White
-                            rainbowMode -> palette[strokes.size % palette.size]
-                            else -> selectedColor
-                        }
-                        drawPath(path, color = c, style = Stroke(width = brushWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                    }
-                }
-            }
-
             // Compact Brush Controls Card
             Surface(shape = RoundedCornerShape(18.dp), color = CardWhite, shadowElevation = 2.dp) {
                 Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 2.dp)) {
-                        items(palette) { color ->
-                            val active = !eraserMode && !rainbowMode && selectedColor == color
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(color)
-                                    .border(if (active) 3.dp else 1.dp, if (active) InkDark else Color(0x33000000), CircleShape)
-                                    .clickable {
-                                        selectedColor = color
-                                        eraserMode = false
-                                        rainbowMode = false
-                                        viewModel.soundEngine.playTap()
-                                    }
-                            )
+                    palette.chunked(5).forEach { line ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            line.forEach { color ->
+                                val active = !eraserMode && !rainbowMode && selectedColor == color
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .testTag("paint_${palette.indexOf(color)}")
+                                        .clip(CircleShape)
+                                        .background(color)
+                                        .border(if (active) 3.dp else 1.dp, if (active) InkDark else Color(0x33000000), CircleShape)
+                                        .clickable {
+                                            selectedColor = color
+                                            eraserMode = false
+                                            rainbowMode = false
+                                            viewModel.soundEngine.playTap()
+                                        }
+                                )
+                            }
                         }
                     }
                     Row(
@@ -348,6 +257,113 @@ fun DrawingColoringScreen(
                     modifier = Modifier.weight(1f),
                     testTag = "open_gallery_button"
                 )
+            }
+            }
+            // Picture choices above a large canvas
+            Column(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+            // Template picker
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(EducationalContentMore.coloringTemplates) { t ->
+                    val sel = t.id == template.id
+                    Surface(
+                        modifier = Modifier.clickable {
+                            template = t
+                            viewModel.soundEngine.playTap()
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (sel) RosePink else CardWhite,
+                        shadowElevation = 2.dp
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(t.emoji, fontSize = 16.sp)
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                t.titleEn,
+                                fontFamily = FredokaFontFamily,
+                                fontSize = 12.sp,
+                                color = if (sel) CardWhite else InkDark
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Flexible Drawing Canvas — fills the height beside the tools
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .testTag("draw_canvas")
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(CardWhite)
+                    .border(2.5.dp, RosePink.copy(alpha = 0.35f), RoundedCornerShape(24.dp))
+                    .onSizeChanged { canvasSize = it },
+                contentAlignment = Alignment.Center
+            ) {
+                if (template.id != "free") {
+                    Text(
+                        text = template.emoji,
+                        fontSize = 148.sp,
+                        color = Color(0x33000000)
+                    )
+                }
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(selectedColor, brushWidth, eraserMode, rainbowMode) {
+                            detectDragGestures(
+                                onDragStart = { p -> activePoints = listOf(p) },
+                                onDrag = { change, _ ->
+                                    change.consume()
+                                    activePoints = activePoints + change.position
+                                },
+                                onDragEnd = {
+                                    if (activePoints.size > 1) {
+                                        val c = when {
+                                            eraserMode -> Color.White
+                                            rainbowMode -> palette[strokes.size % palette.size]
+                                            else -> selectedColor
+                                        }
+                                        strokes.add(DrawStroke(activePoints, c, brushWidth, rainbowMode))
+                                    }
+                                    activePoints = emptyList()
+                                }
+                            )
+                        }
+                ) {
+                    strokes.forEach { st ->
+                        if (st.points.size > 1) {
+                            val path = Path().apply {
+                                moveTo(st.points.first().x, st.points.first().y)
+                                st.points.drop(1).forEach { lineTo(it.x, it.y) }
+                            }
+                            drawPath(
+                                path,
+                                color = st.color,
+                                style = Stroke(width = st.width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                            )
+                        }
+                    }
+                    if (activePoints.size > 1) {
+                        val path = Path().apply {
+                            moveTo(activePoints.first().x, activePoints.first().y)
+                            activePoints.drop(1).forEach { lineTo(it.x, it.y) }
+                        }
+                        val c = when {
+                            eraserMode -> Color.White
+                            rainbowMode -> palette[strokes.size % palette.size]
+                            else -> selectedColor
+                        }
+                        drawPath(path, color = c, style = Stroke(width = brushWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    }
+                }
+            }
             }
         }
     }

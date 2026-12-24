@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.platform.testTag
+import com.example.ui.components.GameCard
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -121,18 +123,25 @@ private fun CardMatchMemoryGame(viewModel: KidsViewModel, modifier: Modifier = M
     var locked by remember(gameSeed) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+    GameCard(
+        modifier = modifier,
+        info = {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 Text("Find Matching Pairs!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = RoyalPlum)
                 Text("Moves: $moves", fontFamily = FredokaFontFamily, fontSize = 14.sp, color = InkSoft)
             }
+            
+            ToyButton(
+                text = if (matched.size == deck.size) "Play New Round!" else "Shuffle Cards",
+                color = if (matched.size == deck.size) MeadowGreen else RoyalPlum,
+                compact = true,
+                onClick = { gameSeed++ },
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        play = {
             Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                deck.chunked(3).forEach { row ->
+                deck.chunked(4).forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -144,6 +153,7 @@ private fun CardMatchMemoryGame(viewModel: KidsViewModel, modifier: Modifier = M
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .testTag("card_${card.id}")
                                     .clickable(enabled = !locked && !isOpen) {
                                         viewModel.soundEngine.playFlip()
                                         val nowFlipped = flipped + card.id
@@ -194,15 +204,8 @@ private fun CardMatchMemoryGame(viewModel: KidsViewModel, modifier: Modifier = M
                     }
                 }
             }
-            ToyButton(
-                text = if (matched.size == deck.size) "Play New Round!" else "Shuffle Cards",
-                color = if (matched.size == deck.size) MeadowGreen else RoyalPlum,
-                compact = true,
-                onClick = { gameSeed++ },
-                modifier = Modifier.fillMaxWidth()
-            )
         }
-    }
+    )
 }
 
 @Composable
@@ -229,15 +232,32 @@ private fun SequenceMemoryGame(viewModel: KidsViewModel, modifier: Modifier = Mo
         phase = "INPUT"
     }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("Remember the Pattern!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalPlum)
             UrduText("چمکنے کی ترتیب یاد رکھیں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.95f)
             Text("Level: ${sequence.size}", fontFamily = FredokaFontFamily, color = SkyBlue, fontSize = 14.sp)
+            
+            ToyButton(
+                text = when (phase) {
+                    "SHOW" -> "Watch closely..."
+                    "INPUT" -> "Your turn! Tap!"
+                    else -> "Start Game!"
+                },
+                color = if (phase == "INPUT") MeadowGreen else RoyalPlum,
+                compact = true,
+                enabled = phase == "START",
+                onClick = {
+                    sequence.clear()
+                    sequence.add((0..3).random())
+                    sequence.add((0..3).random())
+                    roundTrigger++
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        play = {
             Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(0 to 1, 2 to 3).forEach { (a, b) ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -251,6 +271,7 @@ private fun SequenceMemoryGame(viewModel: KidsViewModel, modifier: Modifier = Mo
                                     .clip(RoundedCornerShape(22.dp))
                                     .background(color)
                                     .border(if (lit) 5.dp else 0.dp, CardWhite, RoundedCornerShape(22.dp))
+                                    .testTag("pad_$idx")
                                     .clickable(enabled = phase == "INPUT") {
                                         viewModel.soundEngine.playLetterChime(idx)
                                         if (sequence[inputIndex] == idx) {
@@ -275,25 +296,8 @@ private fun SequenceMemoryGame(viewModel: KidsViewModel, modifier: Modifier = Mo
                     }
                 }
             }
-            ToyButton(
-                text = when (phase) {
-                    "SHOW" -> "Watch closely..."
-                    "INPUT" -> "Your turn! Tap!"
-                    else -> "Start Game!"
-                },
-                color = if (phase == "INPUT") MeadowGreen else RoyalPlum,
-                compact = true,
-                enabled = phase == "START",
-                onClick = {
-                    sequence.clear()
-                    sequence.add((0..3).random())
-                    sequence.add((0..3).random())
-                    roundTrigger++
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
         }
-    }
+    )
 }
 
 @Composable
@@ -309,16 +313,19 @@ private fun HiddenObjectGame(viewModel: KidsViewModel, modifier: Modifier = Modi
     }
     var found by remember(round) { mutableStateOf(false) }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("Find the Hidden Friend: $target", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalPlum)
             UrduText("باغ میں چھپی ہوئی چیز تلاش کریں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.95f)
+            
+            if (found) {
+                ToyButton(text = "Find Another!", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
             Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                board.chunked(3).forEach { row ->
+                board.chunked(4).forEach { row ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { sym ->
                             val isTarget = sym == target
@@ -345,9 +352,6 @@ private fun HiddenObjectGame(viewModel: KidsViewModel, modifier: Modifier = Modi
                     }
                 }
             }
-            if (found) {
-                ToyButton(text = "Find Another!", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }
