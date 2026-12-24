@@ -221,7 +221,12 @@ private fun PatternRecognitionGame(viewModel: KidsViewModel, modifier: Modifier 
         listOf(
             Triple(listOf("🍎", "🍌", "🍎", "🍌"), "🍎", listOf("🍎", "🍇", "🍉", "⭐")),
             Triple(listOf("🔵", "🔴", "🔵", "🔴"), "🔵", listOf("🟢", "🔵", "🟡", "⚫")),
-            Triple(listOf("🌙", "⭐", "⭐", "🌙", "⭐"), "⭐", listOf("☀️", "🌙", "⭐", "☁️"))
+            Triple(listOf("🌙", "⭐", "⭐", "🌙", "⭐"), "⭐", listOf("☀️", "🌙", "⭐", "☁️")),
+            Triple(listOf("🐱", "🐶", "🐱", "🐶"), "🐱", listOf("🐱", "🐰", "🐼", "🦁")),
+            Triple(listOf("🔺", "🔵", "🔺", "🔵"), "🔺", listOf("🟩", "🔺", "⭐", "🔵")),
+            Triple(listOf("🍎", "🍎", "🍌", "🍎", "🍎", "🍌"), "🍎", listOf("🍇", "🍌", "🍎", "🍉")),
+            Triple(listOf("⭐", "🌙", "☀️", "⭐", "🌙"), "☀️", listOf("☁️", "⭐", "☀️", "🌙")),
+            Triple(listOf("1️⃣", "2️⃣", "1️⃣", "2️⃣"), "1️⃣", listOf("3️⃣", "1️⃣", "2️⃣", "4️⃣"))
         )
     }
     var round by remember { mutableIntStateOf(0) }
