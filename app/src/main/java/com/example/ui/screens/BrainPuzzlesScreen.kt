@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.platform.testTag
+import com.example.ui.components.GameCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -138,14 +140,26 @@ private fun EasyMazeGame(viewModel: KidsViewModel, modifier: Modifier = Modifier
         }
     }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("Guide Your Friend to the Star!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = IndigoNight)
             UrduText("راستہ تلاش کر کے ستارے تک پہنچیں", fontSize = 13.sp, color = InkSoft, lineHeightFactor = 1.95f)
+            
+            // Compact D-pad controls
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                MazeArrowButton(Icons.Rounded.KeyboardArrowUp, "Move Up") { move(-1, 0) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MazeArrowButton(Icons.AutoMirrored.Rounded.ArrowBack, "Move Left") { move(0, -1) }
+                    MazeArrowButton(Icons.Rounded.KeyboardArrowDown, "Move Down") { move(1, 0) }
+                    MazeArrowButton(Icons.AutoMirrored.Rounded.ArrowForward, "Move Right") { move(0, 1) }
+                }
+            }
+            if (won) {
+                ToyButton(text = "Restart Maze", color = MeadowGreen, compact = true, onClick = { pos = 0 to 0; won = false }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -170,7 +184,8 @@ private fun EasyMazeGame(viewModel: KidsViewModel, modifier: Modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(bg),
+                                    .background(bg)
+                                    .testTag("maze_${r}_$c"),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -187,20 +202,8 @@ private fun EasyMazeGame(viewModel: KidsViewModel, modifier: Modifier = Modifier
                     }
                 }
             }
-            // Compact D-pad controls
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MazeArrowButton(Icons.Rounded.KeyboardArrowUp, "Move Up") { move(-1, 0) }
-                Row(horizontalArrangement = Arrangement.spacedBy(38.dp)) {
-                    MazeArrowButton(Icons.AutoMirrored.Rounded.ArrowBack, "Move Left") { move(0, -1) }
-                    MazeArrowButton(Icons.AutoMirrored.Rounded.ArrowForward, "Move Right") { move(0, 1) }
-                }
-                MazeArrowButton(Icons.Rounded.KeyboardArrowDown, "Move Down") { move(1, 0) }
-            }
-            if (won) {
-                ToyButton(text = "Restart Maze", color = MeadowGreen, compact = true, onClick = { pos = 0 to 0; won = false }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }
 
 @Composable
@@ -225,12 +228,9 @@ private fun PatternRecognitionGame(viewModel: KidsViewModel, modifier: Modifier 
     val (seq, answer, opts) = puzzles[round % puzzles.size]
     var picked by remember(round) { mutableStateOf<String?>(null) }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("What Comes Next?", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = IndigoNight)
             UrduText("آگے کیا آئے گا؟", fontSize = 15.sp, color = InkSoft, lineHeightFactor = 1.95f)
             Box(
@@ -246,7 +246,13 @@ private fun PatternRecognitionGame(viewModel: KidsViewModel, modifier: Modifier 
                     Text("❓", fontSize = 28.sp)
                 }
             }
-            Column(modifier = Modifier.fillMaxWidth().weight(0.9f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            
+            if (picked == answer) {
+                ToyButton(text = "Next Pattern →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
+            Column(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 opts.chunked(2).forEach { pair ->
                     Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { opt ->
@@ -256,6 +262,7 @@ private fun PatternRecognitionGame(viewModel: KidsViewModel, modifier: Modifier 
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .testTag("pattern_option_${opts.indexOf(opt)}")
                                     .clickable {
                                         picked = opt
                                         viewModel.recordQuizAnswer(CategoryId.BRAIN_PUZZLES, right, if (right) "pattern_$round" else null)
@@ -275,11 +282,8 @@ private fun PatternRecognitionGame(viewModel: KidsViewModel, modifier: Modifier 
                     }
                 }
             }
-            if (picked == answer) {
-                ToyButton(text = "Next Pattern →", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }
 
 @Composable
@@ -304,14 +308,21 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel, modifier: Modifier = Mod
         }
     }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("Put Numbers 1–8 in Order!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = IndigoNight)
             UrduText("۱ سے ۸ تک ترتیب میں رکھیں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.95f)
+            
+            ToyButton(
+                text = "Shuffle Puzzle",
+                color = IndigoNight,
+                compact = true,
+                onClick = { tiles = listOf(1, 2, 3, 4, 0, 6, 7, 5, 8) },
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        play = {
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().widthIn(max = 320.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -324,14 +335,15 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel, modifier: Modifier = Mod
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .testTag("jigsaw_$idx")
                                     .clickable(enabled = value != 0) { tapTile(idx) },
                                 shape = RoundedCornerShape(18.dp),
                                 color = if (value == 0) Color(0xFFE2E8F0) else IndigoNightSoft,
                                 shadowElevation = if (value == 0) 0.dp else 3.dp
                             ) {
-                                Column(
-                                    verticalArrangement = Arrangement.Center,
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     if (value != 0) {
                                         Text(emojis[value].orEmpty(), fontSize = 28.sp)
@@ -343,15 +355,8 @@ private fun SlidingJigsawGame(viewModel: KidsViewModel, modifier: Modifier = Mod
                     }
                 }
             }
-            ToyButton(
-                text = "Shuffle Puzzle",
-                color = IndigoNight,
-                compact = true,
-                onClick = { tiles = listOf(1, 2, 3, 4, 0, 6, 7, 5, 8) },
-                modifier = Modifier.fillMaxWidth()
-            )
         }
-    }
+    )
 }
 
 @Composable
@@ -361,15 +366,18 @@ private fun SpotDifferenceGame(viewModel: KidsViewModel, modifier: Modifier = Mo
     val diffIndices = setOf(0, 3, 4)
     var found by remember { mutableStateOf<Set<Int>>(emptySet()) }
 
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+    GameCard(
+        modifier = modifier,
+        info = {
             Text("Tap the 3 Differences!", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = IndigoNight)
             Text("Found: ${found.size} / ${diffIndices.size}", fontFamily = FredokaFontFamily, color = MeadowGreen)
-            Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+            
+            if (found.size == diffIndices.size) {
+                ToyButton(text = "Play Again!", color = MeadowGreen, compact = true, onClick = { found = emptySet() }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        play = {
+            Column(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
                 listOf("Garden A" to sceneA, "Garden B (Tap here!)" to sceneB).forEachIndexed { sceneIdx, (label, scene) ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(label, fontFamily = FredokaFontFamily, fontSize = 13.sp, color = InkSoft)
@@ -379,7 +387,7 @@ private fun SpotDifferenceGame(viewModel: KidsViewModel, modifier: Modifier = Mo
                                 .padding(vertical = 4.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(Color(0xFFF1F8E9))
-                                .padding(horizontal = 6.dp, vertical = 14.dp),
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -388,7 +396,8 @@ private fun SpotDifferenceGame(viewModel: KidsViewModel, modifier: Modifier = Mo
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .heightIn(min = 54.dp)
+                                        .heightIn(min = 48.dp)
+                                        .testTag("diff_${sceneIdx}_$i")
                                         .clip(RoundedCornerShape(12.dp))
                                         .border(if (isFound) 3.dp else 0.dp, MeadowGreen, RoundedCornerShape(12.dp))
                                         .clickable(enabled = sceneIdx == 1 && !found.contains(i)) {
@@ -412,9 +421,6 @@ private fun SpotDifferenceGame(viewModel: KidsViewModel, modifier: Modifier = Mo
                     }
                 }
             }
-            if (found.size == diffIndices.size) {
-                ToyButton(text = "Play Again!", color = MeadowGreen, compact = true, onClick = { found = emptySet() }, modifier = Modifier.fillMaxWidth())
-            }
         }
-    }
+    )
 }

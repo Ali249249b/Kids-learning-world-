@@ -159,3 +159,28 @@ fun RowScope.PopupButton(label: String, color: Color, tag: String, onClick: () -
         }
     }
 }
+
+/** A landscape game card: question and buttons on the left, the play area on the right. */
+@Composable
+fun GameCard(
+    modifier: Modifier = Modifier,
+    info: @Composable ColumnScope.() -> Unit,
+    play: @Composable ColumnScope.() -> Unit
+) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = CardWhite, shadowElevation = 4.dp) {
+        Row(Modifier.fillMaxSize().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.weight(0.42f).fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                content = info
+            )
+            Column(
+                Modifier.weight(0.58f).fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                content = play
+            )
+        }
+    }
+}
