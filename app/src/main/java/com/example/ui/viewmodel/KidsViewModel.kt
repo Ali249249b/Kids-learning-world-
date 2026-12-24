@@ -162,7 +162,16 @@ class KidsViewModel(
 
     init {
         viewModelScope.launch {
-            voiceManager.isSpeaking.collect { soundEngine.setMusicDucked(it) }
+            voiceManager.isSpeaking.collect { speaking ->
+                if (speaking) {
+                    soundEngine.stopBackgroundMusic()
+                } else if (uiState.value.settings.musicEnabled &&
+                    _currentRoute.value != ScreenRoute.Splash &&
+                    _currentRoute.value != ScreenRoute.Welcome
+                ) {
+                    soundEngine.startBackgroundMusic()
+                }
+            }
         }
         viewModelScope.launch {
             repository.ensureInitialized()
@@ -198,6 +207,8 @@ class KidsViewModel(
     }
 
     fun navigateTo(route: ScreenRoute, clearStack: Boolean = false) {
+        voiceManager.stop()
+        soundEngine.stopEffects()
         soundEngine.playTap()
         if (route == ScreenRoute.ParentDashboard && !_parentUnlocked.value) {
             pendingParentRoute = route
@@ -214,6 +225,8 @@ class KidsViewModel(
     }
 
     fun switchTab(route: ScreenRoute) {
+        voiceManager.stop()
+        soundEngine.stopEffects()
         soundEngine.playTap()
         backStack.clear()
         backStack.add(ScreenRoute.Home)
@@ -234,6 +247,8 @@ class KidsViewModel(
             return true
         }
         if (backStack.size > 1) {
+            voiceManager.stop()
+            soundEngine.stopEffects()
             soundEngine.playTap()
             backStack.removeAt(backStack.lastIndex)
             val prev = backStack.last()
@@ -315,6 +330,8 @@ class KidsViewModel(
 
     fun setMusicEnabled(enabled: Boolean) {
         soundEngine.musicEnabled = enabled
+        if (!enabled) soundEngine.stopBackgroundMusic()
+        else if (!voiceManager.isSpeaking.value) soundEngine.startBackgroundMusic()
         if (enabled) soundEngine.startBackgroundMusic() else soundEngine.stopBackgroundMusic()
         viewModelScope.launch {
             repository.updateSettings { it.copy(musicEnabled = enabled) }
