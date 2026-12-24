@@ -128,7 +128,7 @@ fun IslamicLearningScreen(
                     if (lesson.arabicText.isNotBlank()) {
                         PopupButton("عربی", SunGoldDark, "arabic_listen_button") { noArabicVoice = !viewModel.speakArabic(lesson.id, lesson.arabicText) }
                     }
-                    PopupButton("ترجمہ", IslamicEmerald, "lesson_listen_button") {
+                    PopupButton("سنیں", IslamicEmerald, "lesson_listen_button") {
                         viewModel.speakTeacher("${lesson.titleEn}. ${lesson.bodyEn}", "${lesson.titleUr}۔ ${lesson.bodyUr}")
                     }
                     PopupButton(if (isDone) "★" else "✓", if (isDone) SunGold else MeadowGreen, "lesson_done_button") {
