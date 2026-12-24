@@ -339,12 +339,20 @@ fun TopGameBar(
             }
         }
         Spacer(Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            Surface(shape = RoundedCornerShape(50), color = CardWhite.copy(alpha = 0.92f), shadowElevation = 1.dp) {
+                Row(Modifier.heightIn(min = 36.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(accentColor))
+                    Spacer(Modifier.width(8.dp))
+                    Column {
             // One heading only.
             if (lang == AppLanguage.ENGLISH) {
                 Text(titleEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
                 UrduText(titleUr, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, lineHeightFactor = 2.15f)
+            }
+                    }
+                }
             }
         }
         if (onRepeatAudio != null) {

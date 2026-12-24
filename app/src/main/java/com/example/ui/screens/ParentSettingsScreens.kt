@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.BuildConfig
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -360,6 +361,7 @@ private fun SettingsControlsCard(state: KidsUiState, viewModel: KidsViewModel) {
             ToggleRow("Background Music • موسیقی", state.settings.musicEnabled) { viewModel.setMusicEnabled(it) }
             ToggleRow("Sound Effects • آوازیں", state.settings.sfxEnabled) { viewModel.setSfxEnabled(it) }
             ToggleRow("Low-Graphics Mode", state.settings.lowGraphicsMode) { viewModel.setLowGraphicsMode(it) }
+            Text("Version " + BuildConfig.VERSION_NAME, fontFamily = FredokaFontFamily, fontSize = 11.sp, color = InkSoft)
         }
     }
 }
