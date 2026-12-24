@@ -317,7 +317,7 @@ private fun HiddenObjectGame(viewModel: KidsViewModel, modifier: Modifier = Modi
         modifier = modifier,
         info = {
             Text("Find the Hidden Friend: $target", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalPlum)
-            UrduText("باغ میں چھپی ہوئی چیز تلاش کریں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.95f)
+            UrduText("اس منظر میں چھپی ہوئی چیز تلاش کریں", fontSize = 14.sp, color = InkSoft, lineHeightFactor = 1.95f)
             
             if (found) {
                 ToyButton(text = "Find Another!", color = MeadowGreen, compact = true, onClick = { round++ }, modifier = Modifier.fillMaxWidth())
