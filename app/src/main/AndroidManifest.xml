@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n\n    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Optional runtime permission solely for opt-in pronunciation practice button -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
