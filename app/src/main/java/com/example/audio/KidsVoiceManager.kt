@@ -95,12 +95,12 @@ class KidsVoiceManager(
             }
 
             override fun onDone(utteranceId: String?) {
-                _isSpeaking.value = false
+                _isSpeaking.value = runCatching { tts?.isSpeaking == true }.getOrDefault(false)
             }
 
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
-                _isSpeaking.value = false
+                _isSpeaking.value = runCatching { tts?.isSpeaking == true }.getOrDefault(false)
             }
         })
     }
@@ -111,11 +111,13 @@ class KidsVoiceManager(
      * Strictly uses ur-PK ONLY; never falls back to Hindi or English phonetics.
      */
     fun speakUrduLesson(item: UrduLetterItem, slow: Boolean = false): Boolean {
+        soundEngine.stopEffects()
+        runCatching { tts?.stop() }
+        stopRecording()
         val phrase = "${item.spokenLetterUr}۔ ${item.spokenWordUr}۔ ${item.spokenUr}"
         _lastUtteranceText.value = phrase
         lastSpokenIsUrdu = true
         lastSpokenSlow = slow
-        stopRecording()
         // A bundled recording wins, so the lesson works without an Urdu voice pack.
         if (playRecording("audio/ur_letter_%02d.mp3".format(Locale.US, item.index), slow)) {
             lastRecording = item
@@ -171,6 +173,9 @@ class KidsVoiceManager(
     private var lastRecording: UrduLetterItem? = null
 
     private fun playRecording(path: String, slow: Boolean): Boolean {
+        soundEngine.stopEffects()
+        runCatching { tts?.stop() }
+        stopRecording()
         val next = MediaPlayer()
         return runCatching {
             appContext.assets.openFd(path).use {
@@ -193,6 +198,7 @@ class KidsVoiceManager(
     }
 
     fun speakUrdu(text: String, queue: Boolean = false, slow: Boolean = false): Boolean {
+        soundEngine.stopEffects()
         if (!queue) {
             stopRecording()
             lastRecording = null
@@ -215,6 +221,7 @@ class KidsVoiceManager(
     }
 
     fun speakEnglish(text: String, queue: Boolean = false, slow: Boolean = false) {
+        soundEngine.stopEffects()
         if (!queue) {
             stopRecording()
             lastRecording = null
@@ -263,6 +270,7 @@ class KidsVoiceManager(
     }
 
     fun stop() {
+        soundEngine.stopEffects()
         stopRecording()
         runCatching { tts?.stop() }
         _isSpeaking.value = false
