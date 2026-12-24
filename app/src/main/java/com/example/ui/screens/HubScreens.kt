@@ -100,8 +100,9 @@ fun HomeDashboardScreen(
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SkyCreamAlt, SkyCream)))) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             StarPill(stars = state.settings.totalStars, onClick = { onNavigate(ScreenRoute.Rewards) })
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Kids Learning World", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = IndigoNight, maxLines = 1)
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+                Text("Kids Learning World", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = IndigoNight, maxLines = 1)
+                UrduText("بچوں کی دنیا", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = InkDark, maxLines = 1, lineHeightFactor = 2.15f)
             }
             HeaderButton(Icons.Rounded.SwapHoriz, "Switch character", state.selectedCharacter.accentColor, "home_character_switch") { onNavigate(ScreenRoute.CharacterSelect) }
             HeaderButton(Icons.Rounded.Shield, stringResource(R.string.cd_parent_gate), RoyalPlum, "home_parent_button") { onNavigate(ScreenRoute.ParentDashboard) }
