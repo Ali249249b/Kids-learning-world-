@@ -250,7 +250,7 @@ class KidsSoundEngine {
             val bufferSize = maxOf(samples.size * 2, AudioTrack.getMinBufferSize(
                 sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
             ))
-            track = AudioTrack.Builder()
+            val createdTrack = AudioTrack.Builder()
                 .setAudioAttributes(AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
@@ -261,20 +261,21 @@ class KidsSoundEngine {
                 .setBufferSizeInBytes(bufferSize)
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
-            track.write(samples, 0, samples.size)
+            track = createdTrack
+            createdTrack.write(samples, 0, samples.size)
             synchronized(this) {
                 if (generation != effectGeneration.get()) {
-                    track.release()
+                    createdTrack.release()
                     return
                 }
                 runCatching { activeTrack?.stop() }
                 runCatching { activeTrack?.release() }
-                activeTrack = track
+                activeTrack = createdTrack
             }
-            track.play()
+            createdTrack.play()
             while (generation == effectGeneration.get() &&
-                track.playState == AudioTrack.PLAYSTATE_PLAYING &&
-                track.playbackHeadPosition < samples.size
+                createdTrack.playState == AudioTrack.PLAYSTATE_PLAYING &&
+                createdTrack.playbackHeadPosition < samples.size
             ) Thread.sleep(20L)
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
