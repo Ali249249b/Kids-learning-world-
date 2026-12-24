@@ -49,7 +49,7 @@ import com.example.ui.screens.DrawingColoringScreen
 import com.example.ui.screens.EnglishAlphabetScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.IslamicLearningScreen
-import com.example.ui.screens.LanguageSelectionScreen
+import com.example.ui.screens.LanguageSelectionScreen\nimport com.example.ui.screens.LearningVideosScreen
 import com.example.ui.screens.MemoryGamesScreen
 import com.example.ui.screens.NumbersMathScreen
 import com.example.ui.screens.ParentDashboardScreen
