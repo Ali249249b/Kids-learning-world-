@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -18,17 +19,21 @@ class KidsSoundEngine {
     private val sampleRate = 22050
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var music: MediaPlayer? = null
+    private val effectGeneration = AtomicLong(0L)
+    @Volatile private var activeTrack: AudioTrack? = null
     /** Needed to read the music file from assets. */
     var appContext: Context? = null
     @Volatile var sfxEnabled: Boolean = true
     @Volatile var musicEnabled: Boolean = true
 
     fun playTap() {
+        stopEffects()
         if (!sfxEnabled) return
         playSequence(listOf(ToneNote(587.3f, 55, 0.22f)))
     }
 
     fun playSuccess() {
+        stopEffects()
         if (!sfxEnabled) return
         playSequence(
             listOf(
@@ -41,6 +46,7 @@ class KidsSoundEngine {
     }
 
     fun playGentleTryAgain() {
+        stopEffects()
         if (!sfxEnabled) return
         playSequence(
             listOf(
@@ -51,11 +57,13 @@ class KidsSoundEngine {
     }
 
     fun playFlip() {
+        stopEffects()
         if (!sfxEnabled) return
         playSequence(listOf(ToneNote(700f, 45, 0.18f), ToneNote(880f, 45, 0.15f)))
     }
 
     fun playLetterChime(index: Int) {
+        stopEffects()
         if (!sfxEnabled) return
         val scale = floatArrayOf(523.25f, 587.33f, 659.25f, 698.46f, 783.99f, 880f, 987.77f)
         val freq = scale[index.mod(scale.size)]
@@ -63,6 +71,7 @@ class KidsSoundEngine {
     }
 
     fun playUnlockFanfare() {
+        stopEffects()
         if (!sfxEnabled) return
         playSequence(
             listOf(
@@ -77,7 +86,9 @@ class KidsSoundEngine {
     }
 
     fun playAnimalSound(kind: String) {
+        stopEffects()
         if (!sfxEnabled) return
+        val generation = effectGeneration.get()
         scope.launch {
             val pcm = when (kind) {
                 "cat" -> buildGlide(680f, 980f, 180) + buildGlide(980f, 520f, 220)
@@ -93,7 +104,7 @@ class KidsSoundEngine {
                 "frog" -> buildBark(190f, 115f, 130) + ShortArray(900) + buildBark(200f, 110f, 130)
                 else -> buildGlide(1150f, 1580f, 95, 0.2f) + ShortArray(800) + buildGlide(1320f, 1760f, 110, 0.2f)
             }
-            writePcm(pcm)
+            writePcm(pcm, generation)
         }
     }
 
@@ -130,19 +141,33 @@ class KidsSoundEngine {
         runCatching { music?.setVolume(volume, volume) }
     }
 
+    fun stopEffects() {
+        effectGeneration.incrementAndGet()
+        synchronized(this) {
+            runCatching { activeTrack?.pause() }
+            runCatching { activeTrack?.flush() }
+            runCatching { activeTrack?.stop() }
+            runCatching { activeTrack?.release() }
+            activeTrack = null
+        }
+    }
+
     fun release() {
+        stopEffects()
         stopBackgroundMusic()
         scope.cancel()
     }
 
     private fun playSequence(notes: List<ToneNote>) {
+        stopEffects()
+        val generation = effectGeneration.get()
         scope.launch {
             val total = mutableListOf<Short>()
             notes.forEach { note ->
                 val samples = buildBellTone(note.freq, note.durationMs, note.volume)
                 samples.forEach { total.add(it) }
             }
-            writePcm(total.toShortArray())
+            writePcm(total.toShortArray(), generation)
         }
     }
 
@@ -218,40 +243,49 @@ class KidsSoundEngine {
         return out
     }
 
-    private fun writePcm(samples: ShortArray) {
-        if (samples.isEmpty()) return
-        runCatching {
-            val bufferSize = maxOf(
-                samples.size * 2,
-                AudioTrack.getMinBufferSize(
-                    sampleRate,
-                    AudioFormat.CHANNEL_OUT_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT
-                )
-            )
-            val track = AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_GAME)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(sampleRate)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                        .build()
-                )
+    private fun writePcm(samples: ShortArray, generation: Long) {
+        if (samples.isEmpty() || generation != effectGeneration.get()) return
+        var track: AudioTrack? = null
+        try {
+            val bufferSize = maxOf(samples.size * 2, AudioTrack.getMinBufferSize(
+                sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
+            ))
+            track = AudioTrack.Builder()
+                .setAudioAttributes(AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                .setAudioFormat(AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
                 .setBufferSizeInBytes(bufferSize)
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
             track.write(samples, 0, samples.size)
+            synchronized(this) {
+                if (generation != effectGeneration.get()) {
+                    track.release()
+                    return
+                }
+                runCatching { activeTrack?.stop() }
+                runCatching { activeTrack?.release() }
+                activeTrack = track
+            }
             track.play()
-            val ms = (samples.size * 1000L) / sampleRate + 60L
-            Thread.sleep(ms)
-            track.stop()
-            track.release()
+            while (generation == effectGeneration.get() &&
+                track.playState == AudioTrack.PLAYSTATE_PLAYING &&
+                track.playbackHeadPosition < samples.size
+            ) Thread.sleep(20L)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        } catch (_: Exception) {
+            // Audio is optional; an audio-device issue must not crash the learning screen.
+        } finally {
+            synchronized(this) {
+                if (activeTrack === track) activeTrack = null
+            }
+            runCatching { track?.stop() }
+            runCatching { track?.release() }
         }
     }
 
