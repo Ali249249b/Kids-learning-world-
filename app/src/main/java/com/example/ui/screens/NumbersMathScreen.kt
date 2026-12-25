@@ -66,6 +66,11 @@ import com.example.ui.theme.TangerineSoft
 import com.example.ui.viewmodel.KidsUiState
 import com.example.ui.viewmodel.KidsViewModel
 
+private val numberTileColors = listOf(
+    Color(0xFFE85D75), Color(0xFFFF9F1C), Color(0xFF2EC4B6), Color(0xFF3A86FF),
+    Color(0xFF9B5DE5), Color(0xFFF15BB5), Color(0xFF00A896), Color(0xFFFF6B35)
+)
+
 // SCREEN 9: Numbers & Mathematics — Single-Screen Responsive Portrait Layout
 @Composable
 fun NumbersMathScreen(
@@ -109,9 +114,14 @@ fun NumbersMathScreen(
                         PopupButton("${p * 20 + 1}–${p * 20 + 20}", if (p == page) Tangerine else InkSoft, "number_page_$p") { page = p }
                     }
                 }
-                FitGrid(count = 20, columns = 5, tagPrefix = "number", modifier = Modifier.weight(1f).fillMaxWidth(), onClick = { show(page * 20 + it + 1) }) { i, _, h ->
+                FitGrid(
+                    count = 20, columns = 5, tagPrefix = "number",
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    color = { numberTileColors[it % numberTileColors.size] },
+                    onClick = { show(page * 20 + it + 1) }
+                ) { i, _, h ->
                     val n = allNumbers[page * 20 + i]
-                    Text("${n.value}  ${n.urduDigits}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h.value * 0.4f).coerceIn(14f, 30f).sp, color = Tangerine, maxLines = 1)
+                    Text("${n.value}  ${n.urduDigits}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h.value * 0.4f).coerceIn(14f, 30f).sp, color = CardWhite, maxLines = 1)
                 }
             }
 
