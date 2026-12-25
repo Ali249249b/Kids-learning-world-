@@ -14,6 +14,7 @@ import com.example.ui.components.PopupButton
 import com.example.ui.components.BigPopup
 import com.example.ui.components.FitGrid
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
