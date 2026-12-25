@@ -214,6 +214,13 @@ class KidsViewModel(
         }
     }
 
+    // Stop lesson narration when its popup closes or another lesson is selected.
+    // Keep music policy in the existing isSpeaking collector.
+    fun stopLessonAudio() {
+        voiceManager.stop()
+        soundEngine.stopEffects()
+    }
+
     fun stopAudioForScreenChange() {
         stopAudioForNavigation()
     }
