@@ -205,7 +205,10 @@ private fun KidsLearningWorldApp(
                 ScreenRoute.Splash -> SplashScreen(onFinished = { viewModel.onSplashFinished() })
                 ScreenRoute.Welcome -> WelcomeScreen(
                     state = state,
-                    onStart = { viewModel.navigateTo(ScreenRoute.LanguageSelect) },
+                    onStart = { ageGroup ->
+                        viewModel.setAgeGroup(ageGroup)
+                        viewModel.navigateTo(ScreenRoute.LanguageSelect)
+                    },
                     onOpenParent = { viewModel.navigateTo(ScreenRoute.ParentDashboard) }
                 )
                 ScreenRoute.LanguageSelect -> LanguageSelectionScreen(
