@@ -48,7 +48,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -194,7 +193,7 @@ fun WelcomeScreen(
         }
         Column(Modifier.weight(1.15f).fillMaxHeight().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
                 RoundedPillTag(text = "Choose your age", color = SkyBlue)
@@ -205,17 +204,17 @@ fun WelcomeScreen(
                 }
             }
             Text("Welcome to Kids Learning World!", fontFamily = FredokaFontFamily,
-                fontWeight = FontWeight.Bold, fontSize = 23.sp, lineHeight = 27.sp,
+                fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 23.sp,
                 color = SkyBlue, textAlign = TextAlign.Center)
             UrduText("بچے کی عمر کے مطابق سیکھنے کا حصہ منتخب کریں",
-                fontSize = 17.sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 1.9f)
+                fontSize = 14.sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 1.65f)
             listOf(
                 Triple("3-5", "Ages 3–5 years", "عمر ۳ سے ۵ سال • رنگ، حروف، گنتی اور آسان کھیل"),
                 Triple("5-8", "Ages 5–8 years", "عمر ۵ سے ۸ سال • پڑھائی، کوئز، پہیلیاں اور چیلنجز")
             ).forEach { option ->
                 val selected = selectedAge == option.first
                 Surface(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)
                         .testTag("age_option_${option.first}")
                         .clickable { selectedAge = option.first },
                     shape = RoundedCornerShape(20.dp),
@@ -226,14 +225,14 @@ fun WelcomeScreen(
                         if (selected) 2.dp else 1.dp,
                         if (selected) SkyBlue else Color(0xFFE2E8F0),
                         RoundedCornerShape(20.dp)
-                    ).padding(horizontal = 14.dp, vertical = 9.dp),
+                    ).padding(horizontal = 12.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (option.first == "3-5") "🧸" else "🚀", fontSize = 30.sp)
+                        Text(if (option.first == "3-5") "🧸" else "🚀", fontSize = 25.sp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(option.second, fontFamily = FredokaFontFamily,
-                                fontWeight = FontWeight.Bold, fontSize = 17.sp, color = InkDark)
-                            UrduText(option.third, fontSize = 13.sp, color = InkSoft, maxLines = 2, lineHeightFactor = 1.8f)
+                                fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InkDark)
+                            UrduText(option.third, fontSize = 11.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.55f)
                         }
                         if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = "Selected",
                             tint = SkyBlue, modifier = Modifier.size(24.dp))
