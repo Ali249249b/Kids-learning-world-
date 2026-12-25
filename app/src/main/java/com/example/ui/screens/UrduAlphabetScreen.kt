@@ -59,6 +59,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -201,11 +202,18 @@ fun UrduAlphabetScreen(
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight
-                    // Keep the illustration and both Urdu text lines inside the
-                    // content viewport; the action bar is measured separately by BigPopup.
-                    val side = min(h * 0.82f, maxWidth * 0.42f)
-                    Row(
-                        Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+                    key(selectedIdx) {
+                        val bounce by animateFloatAsState(
+                            initialValue = 0.72f,
+                            targetValue = 1f,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                            label = "urdu_letter_bounce"
+                        )
+                        // Keep the illustration and both Urdu text lines inside the
+                        // content viewport; the action bar is measured separately by BigPopup.
+                        val side = min(h * 0.82f, maxWidth * 0.42f)
+                        Row(
+                        Modifier.fillMaxSize().scale(bounce).padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -236,6 +244,7 @@ fun UrduAlphabetScreen(
                                 lineHeightFactor = 1.55f,
                                 maxLines = 1
                             )
+                        }
                         }
                     }
                 }
