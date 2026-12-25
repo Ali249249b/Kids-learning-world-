@@ -195,6 +195,39 @@ object EducationalContentMore {
             moralUr = "سبق: ملتے وقت مسکرا کر السلام علیکم کہیں۔",
             moralEn = "Moral: Always greet others warmly with peace and a smile.",
             iconEmoji = "🏡"
+        ),
+        IslamicLessonItem(
+            id = "story_shared_lunch",
+            section = IslamicSection.STORIES,
+            titleEn = "A Lunchbox for a Friend",
+            titleUr = "دوست کے ساتھ کھانا",
+            bodyUr = "حمزہ نے دیکھا کہ اس کے دوست کے پاس آج کھانا نہیں تھا۔ اس نے اپنا لنچ دو حصوں میں تقسیم کیا اور خوشی سے دوست کو ایک حصہ دے دیا۔ دونوں نے مل کر کھانا کھایا اور دن خوشی سے گزارا۔",
+            bodyEn = "Hamza noticed that his friend had no lunch that day. He divided his lunchbox into two parts and happily shared one with him. They ate together and enjoyed the rest of the day.",
+            moralUr = "سبق: کھانا اور خوشی دوسروں کے ساتھ بانٹنے سے محبت بڑھتی ہے۔",
+            moralEn = "Moral: Sharing what we have makes friendship stronger.",
+            iconEmoji = "🍱"
+        ),
+        IslamicLessonItem(
+            id = "story_plant_tree",
+            section = IslamicSection.STORIES,
+            titleEn = "The Little Tree Plan",
+            titleUr = "ننھے پودے کی حفاظت",
+            bodyUr = "مریم نے گھر کے صحن میں ایک ننھا پودا لگایا۔ وہ روز اسے تھوڑا پانی دیتی اور اس کے اردگرد صفائی رکھتی۔ کچھ عرصے بعد پودا بڑا اور سرسبز ہو گیا۔ مریم نے سب بچوں کو پودوں کی دیکھ بھال کی ترغیب دی۔",
+            bodyEn = "Maryam planted a little tree in the yard. She watered it gently and kept the area clean. After some time, it grew green and healthy. Maryam encouraged other children to care for plants too.",
+            moralUr = "سبق: پودوں اور ماحول کی حفاظت ہماری اچھی ذمہ داری ہے۔",
+            moralEn = "Moral: Caring for plants helps keep our world healthy.",
+            iconEmoji = "🌱"
+        ),
+        IslamicLessonItem(
+            id = "story_help_elder",
+            section = IslamicSection.STORIES,
+            titleEn = "Helping Grandmother",
+            titleUr = "دادی اماں کی مدد",
+            bodyUr = "زینب نے دیکھا کہ دادی اماں کے ہاتھ میں کتابوں کا بھاری تھیلا ہے۔ وہ فوراً آگے بڑھی اور تھیلا اٹھانے میں مدد کی۔ دادی اماں نے اسے دعائیں دیں اور زینب خوشی سے مسکرائی۔",
+            bodyEn = "Zainab saw that her grandmother was carrying a heavy bag of books. She quickly offered to help. Grandma thanked her with a warm smile, and Zainab felt happy to be useful.",
+            moralUr = "سبق: بڑوں کا احترام کریں اور ضرورت کے وقت ان کی مدد کریں۔",
+            moralEn = "Moral: Respect elders and offer help whenever you can.",
+            iconEmoji = "👵"
         )
     )
 
