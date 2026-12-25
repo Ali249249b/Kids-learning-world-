@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.ui.platform.testTag
 import com.example.ui.components.GameCard
 import androidx.compose.ui.unit.min
@@ -92,11 +97,7 @@ fun EnglishAlphabetScreen(
     var tabIndex by remember { mutableIntStateOf(0) }
     var selectedIdx by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
-    val popupScale by animateFloatAsState(
-        targetValue = if (open) 1f else 0.86f,
-        animationSpec = spring(dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium),
-        label = "english_letter_popup_scale"
-    )
+
 
     fun say(i: Int) {
         val l = letters[i]
@@ -145,7 +146,11 @@ fun EnglishAlphabetScreen(
             }
         }
 
-        if (open) {
+        AnimatedVisibility(
+            visible = open,
+            enter = scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
+            exit = scaleOut() + fadeOut()
+        ) {
             val item = letters[selectedIdx]
             BigPopup(
                 accent = SkyBlue,
@@ -165,7 +170,7 @@ fun EnglishAlphabetScreen(
                     )
                 }
             ) {
-                BoxWithConstraints(Modifier.fillMaxSize().scale(popupScale)) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight.value
                     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         Text("${item.upper}${item.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.4f).sp, color = SkyBlue, maxLines = 1)
