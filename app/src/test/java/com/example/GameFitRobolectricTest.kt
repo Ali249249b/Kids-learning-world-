@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import com.example.audio.KidsSoundEngine
 import com.example.audio.KidsVoiceManager
+import com.example.data.local.AppSettingsEntity
 import com.example.data.local.KidsDatabase
 import com.example.data.local.KidsRepository
 import com.example.data.model.AppLanguage
@@ -89,7 +90,7 @@ class GameFitRobolectricTest {
 
     @Test
     fun `count and add-sub answers fit`() {
-        show { NumbersMathScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        show { NumbersMathScreen(state = KidsUiState(settings = AppSettingsEntity(ageGroup = "5-8")),  viewModel = it, onBack = {}) }
         tap("tab_1")
         assertFits(*options("count_option"))
         tap("tab_2")
@@ -125,7 +126,7 @@ class GameFitRobolectricTest {
 
     @Test
     fun `english match and quiz fit`() {
-        show { EnglishAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        show { EnglishAlphabetScreen(state = KidsUiState(settings = AppSettingsEntity(ageGroup = "5-8")),  viewModel = it, onBack = {}) }
         tap("tab_1")
         assertFits(*options("match_up"), *options("match_low"))
         tap("tab_2")
@@ -149,7 +150,7 @@ class GameFitRobolectricTest {
 
     @Test
     fun `urdu writing and quiz fit`() {
-        show { UrduAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        show { UrduAlphabetScreen(state = KidsUiState(settings = AppSettingsEntity(ageGroup = "5-8")),  viewModel = it, onBack = {}) }
         tap("tab_1")
         assertFits("urdu_trace_done")
         tap("tab_2")
