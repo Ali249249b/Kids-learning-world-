@@ -46,6 +46,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -173,12 +174,20 @@ fun EnglishAlphabetScreen(
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight.value
-                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    key(selectedIdx) {
+                        val bounce by animateFloatAsState(
+                            initialValue = 0.72f,
+                            targetValue = 1f,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                            label = "english_letter_bounce"
+                        )
+                        Row(Modifier.fillMaxSize().scale(bounce), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         Text("${item.upper}${item.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.4f).sp, color = SkyBlue, maxLines = 1)
                         Text(item.emoji, fontSize = (h * 0.55f).sp, maxLines = 1)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(item.wordEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.13f).sp, color = InkDark, maxLines = 1)
                             UrduText(item.wordUr, fontSize = (h * 0.11f).sp, color = InkSoft, maxLines = 1, lineHeightFactor = 2.15f)
+                        }
                         }
                     }
                 }
