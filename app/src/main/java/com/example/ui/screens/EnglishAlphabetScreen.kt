@@ -13,7 +13,7 @@ import com.example.ui.components.SegmentTabs
 import com.example.ui.components.PopupButton
 import com.example.ui.components.BigPopup
 import com.example.ui.components.FitGrid
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -46,6 +46,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -175,12 +176,14 @@ fun EnglishAlphabetScreen(
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight.value
                     key(selectedIdx) {
-                        val bounce by animateFloatAsState(
-                            initialValue = 0.72f,
-                            targetValue = 1f,
-                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                            label = "english_letter_bounce"
-                        )
+                        val bounce = remember(selectedIdx) { Animatable(0.72f) }
+                        LaunchedEffect(selectedIdx) {
+                            bounce.snapTo(0.72f)
+                            bounce.animateTo(
+                                targetValue = 1f,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+                            )
+                        }
                         Row(Modifier.fillMaxSize().scale(bounce), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         Text("${item.upper}${item.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.4f).sp, color = SkyBlue, maxLines = 1)
                         Text(item.emoji, fontSize = (h * 0.55f).sp, maxLines = 1)
