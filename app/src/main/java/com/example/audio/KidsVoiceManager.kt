@@ -172,25 +172,40 @@ class KidsVoiceManager(
 
     private var lastRecording: UrduLetterItem? = null
 
+    @Synchronized
     private fun playRecording(path: String, slow: Boolean): Boolean {
         soundEngine.stopEffects()
+        // Flush any queued speech before starting a bundled recording.
         runCatching { tts?.stop() }
         stopRecording()
         val next = MediaPlayer()
         return runCatching {
+            // Register the player before preparing/starting it so navigation cannot
+            // miss a player that is still being prepared.
+            player = next
             appContext.assets.openFd(path).use {
                 next.setDataSource(it.fileDescriptor, it.startOffset, it.length)
             }
             next.prepare()
             if (slow) next.playbackParams = next.playbackParams.setSpeed(0.75f)
-            next.setOnCompletionListener { _isSpeaking.value = false }
-            tts?.stop()
+            next.setOnCompletionListener {
+                synchronized(this) {
+                    if (player === next) player = null
+                    _isSpeaking.value = false
+                }
+                runCatching { next.release() }
+            }
             next.start()
-            player = next
             _isSpeaking.value = true
-        }.onFailure { next.release() }.isSuccess
+        }.onFailure {
+            if (player === next) player = null
+            runCatching { next.reset() }
+            runCatching { next.release() }
+            _isSpeaking.value = false
+        }.isSuccess
     }
 
+    @Synchronized
     private fun stopRecording() {
         val current = player
         player = null
@@ -274,9 +289,10 @@ class KidsVoiceManager(
     }
 
     fun stop() {
-        soundEngine.stopEffects()
-        stopRecording()
+        // Stop the TTS queue first, then synchronously stop/release any MP3 player.
         runCatching { tts?.stop() }
+        stopRecording()
+        soundEngine.stopEffects()
         _isSpeaking.value = false
     }
 
