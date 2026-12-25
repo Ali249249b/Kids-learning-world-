@@ -82,7 +82,8 @@ fun EnglishAlphabetScreen(
     viewModel: KidsViewModel,
     onBack: () -> Unit
 ) {
-    val letters = EducationalContent.englishAlphabet
+    val isPreschool = state.settings.ageGroup == "3-5"
+    val letters = remember(isPreschool) { EducationalContent.englishAlphabet.take(if (isPreschool) 10 else EducationalContent.englishAlphabet.size) }
     var tabIndex by remember { mutableIntStateOf(0) }
     var selectedIdx by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
