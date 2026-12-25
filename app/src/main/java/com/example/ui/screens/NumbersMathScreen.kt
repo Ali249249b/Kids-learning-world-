@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.tween
 import com.example.ui.components.GameCard
 import androidx.compose.ui.unit.min
 import com.example.ui.components.SegmentTabs
@@ -158,7 +164,11 @@ fun NumbersMathScreen(
         }
         }
 
-        if (open) {
+        AnimatedVisibility(
+            visible = open,
+            enter = scaleIn(animationSpec = tween(durationMillis = 2000)) + fadeIn(animationSpec = tween(durationMillis = 2000)),
+            exit = scaleOut() + fadeOut()
+        ) {
             val active = allNumbers[selectedNum - 1]
             BigPopup(
                 accent = Tangerine,
