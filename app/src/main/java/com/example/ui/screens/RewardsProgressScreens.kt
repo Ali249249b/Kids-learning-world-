@@ -26,12 +26,18 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,6 +82,8 @@ fun RewardsScreen(
     val lang = LocalAppLanguage.current
     val unlockedIds = state.badges.map { it.badgeId }.toSet()
     val medals = state.settings.totalStars / 10
+    val certificateMilestones = listOf(5, 10, 20)
+    var selectedCertificate by remember { mutableStateOf<Int?>(null) }
 
     Column(
         modifier = Modifier
@@ -200,6 +208,42 @@ fun RewardsScreen(
                 }
             }
 
+            // Learning certificates unlock automatically at lesson milestones.
+            Text("Learning Certificates • تعلیمی اسناد", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = InkDark)
+            Surface(shape = RoundedCornerShape(22.dp), color = CardWhite, shadowElevation = 2.dp) {
+                Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val nextMilestone = certificateMilestones.firstOrNull { state.progress.size < it }
+                    Text(
+                        if (nextMilestone == null) "All learning certificates earned. Amazing work!"
+                        else "Complete $nextMilestone lessons to earn your next certificate.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = InkSoft
+                    )
+                    certificateMilestones.forEach { milestone ->
+                        val earned = state.progress.size >= milestone
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (earned) SunGoldSoft else SkyCreamAlt)
+                                .clickable(enabled = earned) { selectedCertificate = milestone }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(if (earned) "🏆" else "🔒", fontSize = 22.sp)
+                            Spacer(Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("$milestone Lesson Certificate", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkDark)
+                                Text(if (earned) "Unlocked • Tap to view" else "${state.progress.size}/$milestone lessons completed", style = MaterialTheme.typography.labelMedium, color = InkSoft)
+                            }
+                            if (earned) {
+                                Text("VIEW", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = SunGoldDark)
+                            }
+                        }
+                    }
+                }
+            }
+
             // Badges Grid
             Text("Achievement Badges", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = InkDark)
             EducationalContentMore.badgesList.chunked(2).forEach { pair ->
@@ -241,6 +285,38 @@ fun RewardsScreen(
                 }
             }
         }
+    }
+
+    selectedCertificate?.let { milestone ->
+        AlertDialog(
+            onDismissRequest = { selectedCertificate = null },
+            containerColor = CardWhite,
+            title = {
+                Text("🏆 Certificate of Achievement", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, color = SunGoldDark)
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(3.dp, SunGold, RoundedCornerShape(18.dp))
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("🌟", fontSize = 42.sp)
+                    Text("LITTLE LEARNING CHAMPION", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = InkDark, textAlign = TextAlign.Center)
+                    Text("This certificate is proudly awarded for completing $milestone lessons.", textAlign = TextAlign.Center, color = InkSoft)
+                    Text("کل $milestone اسباق مکمل کرنے پر مبارک باد!", textAlign = TextAlign.Center, color = SunGoldDark)
+                    Text("⭐ ${state.settings.totalStars} Stars  •  ${state.progress.size} Lessons", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, color = SunGoldDark, textAlign = TextAlign.Center)
+                    Text("Keep learning and shining!", fontFamily = FredokaFontFamily, color = MeadowGreen)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedCertificate = null }) {
+                    Text("Close", color = SunGoldDark)
+                }
+            }
+        )
     }
 }
 
