@@ -299,6 +299,28 @@ fun SettingsScreen(
 private fun SettingsControlsCard(state: KidsUiState, viewModel: KidsViewModel) {
     Surface(shape = RoundedCornerShape(20.dp), color = CardWhite, shadowElevation = 3.dp) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Learning Age • عمر کا گروپ", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InkDark)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("3-5" to "3–5 Years • سال", "5-8" to "5–8 Years • سال").forEach { (age, label) ->
+                    val selected = state.settings.ageGroup == age
+                    Surface(
+                        modifier = Modifier.weight(1f).testTag("age_group_$age").clickable { viewModel.setAgeGroup(age) },
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) IslamicEmerald else SkyCreamAlt
+                    ) {
+                        Text(
+                            label,
+                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                            fontFamily = FredokaFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = if (selected) CardWhite else InkDark,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                }
+            }
+
             Text("Language Mode • زبان", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InkDark)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AppLanguage.entries.forEach { lang ->
