@@ -208,40 +208,48 @@ fun WelcomeScreen(
                 color = SkyBlue, textAlign = TextAlign.Center)
             UrduText("بچے کی عمر کے مطابق سیکھنے کا حصہ منتخب کریں",
                 fontSize = 11.sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 1.35f)
-            listOf(
-                Triple("3-5", "Ages 3–5 years", "عمر ۳ سے ۵ سال • رنگ، حروف، گنتی اور آسان کھیل"),
-                Triple("5-8", "Ages 5–8 years", "عمر ۵ سے ۸ سال • پڑھائی، کوئز، پہیلیاں اور چیلنجز")
-            ).forEach { option ->
-                val selected = selectedAge == option.first
-                Surface(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
-                        .testTag("age_option_${option.first}")
-                        .clickable { selectedAge = option.first },
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (selected) SkyBlue.copy(alpha = 0.16f) else CardWhite,
-                    shadowElevation = if (selected) 5.dp else 2.dp
-                ) {
-                    Row(Modifier.fillMaxWidth().border(
-                        if (selected) 2.dp else 1.dp,
-                        if (selected) SkyBlue else Color(0xFFE2E8F0),
-                        RoundedCornerShape(20.dp)
-                    ).padding(horizontal = 9.dp, vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (option.first == "3-5") "🧸" else "🚀", fontSize = 21.sp)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    Triple("3-5", "Ages 3–5 years", "عمر ۳ سے ۵ سال"),
+                    Triple("5-8", "Ages 5–8 years", "عمر ۵ سے ۸ سال")
+                ).forEach { option ->
+                    val selected = selectedAge == option.first
+                    Surface(
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            .testTag("age_option_${option.first}")
+                            .clickable { selectedAge = option.first },
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) SkyBlue.copy(alpha = 0.16f) else CardWhite,
+                        shadowElevation = if (selected) 4.dp else 2.dp
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().border(
+                                if (selected) 2.dp else 1.dp,
+                                if (selected) SkyBlue else Color(0xFFE2E8F0),
+                                RoundedCornerShape(16.dp)
+                            ).padding(horizontal = 5.dp, vertical = 3.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(if (option.first == "3-5") "🧸" else "🚀", fontSize = 17.sp)
                             Text(option.second, fontFamily = FredokaFontFamily,
-                                fontWeight = FontWeight.Bold, fontSize = 13.sp, color = InkDark)
-                            UrduText(option.third, fontSize = 9.sp, color = InkSoft, maxLines = 1, lineHeightFactor = 1.3f)
+                                fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                                color = InkDark, textAlign = TextAlign.Center, maxLines = 1)
+                            UrduText(option.third, fontSize = 9.sp, color = InkSoft,
+                                maxLines = 1, lineHeightFactor = 1.2f)
+                            if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = "Selected",
+                                tint = SkyBlue, modifier = Modifier.size(15.dp))
                         }
-                        if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = "Selected",
-                            tint = SkyBlue, modifier = Modifier.size(20.dp))
                     }
                 }
             }
             ToyButton(text = "Continue", icon = Icons.AutoMirrored.Rounded.ArrowForward,
                 color = MeadowGreen, onClick = { onStart(selectedAge) },
-                modifier = Modifier.fillMaxWidth(), testTag = "start_adventure_button")
+                compact = true, modifier = Modifier.fillMaxWidth(),
+                testTag = "start_adventure_button")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Shield, contentDescription = null, tint = IslamicEmerald, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(5.dp))
