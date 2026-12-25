@@ -184,7 +184,7 @@ fun EnglishAlphabetScreen(
                                 animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
                             )
                         }
-                        Row(Modifier.fillMaxSize().scale(bounce), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxSize().scale(bounce.value), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         Text("${item.upper}${item.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.4f).sp, color = SkyBlue, maxLines = 1)
                         Text(item.emoji, fontSize = (h * 0.55f).sp, maxLines = 1)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
