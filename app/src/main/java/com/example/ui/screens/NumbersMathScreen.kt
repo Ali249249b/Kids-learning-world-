@@ -73,14 +73,16 @@ fun NumbersMathScreen(
     viewModel: KidsViewModel,
     onBack: () -> Unit
 ) {
-    val allNumbers = EducationalContent.numbers1To100
-    var tabIndex by remember { mutableIntStateOf(0) }
+    val isPreschool = state.settings.ageGroup == "3-5"
+    val maxNumber = if (isPreschool) 20 else 100
+    val allNumbers = remember(isPreschool) { EducationalContent.numbers1To100.take(maxNumber) }
+    var tabIndex by remember(isPreschool) { mutableIntStateOf(0) }
     var page by remember { mutableIntStateOf(0) }
     var selectedNum by remember { mutableIntStateOf(1) }
     var open by remember { mutableStateOf(false) }
 
     fun show(v: Int) {
-        selectedNum = v.coerceIn(1, 100)
+        selectedNum = v.coerceIn(1, maxNumber)
         page = (selectedNum - 1) / 20
         open = true
         val n = allNumbers[selectedNum - 1]
@@ -97,13 +99,13 @@ fun NumbersMathScreen(
                 onBack = onBack,
                 accentColor = Tangerine
             )
-            SegmentTabs(listOf("1–100", "Count Fruits", "Add & Sub"), tabIndex, Tangerine) {
+            SegmentTabs(if (isPreschool) listOf("1–20", "Count Fruits") else listOf("1–100", "Count Fruits", "Add & Sub"), tabIndex, Tangerine) {
                 tabIndex = it; viewModel.soundEngine.playTap()
             }
         when (tabIndex) {
             0 -> Column(Modifier.weight(1f).fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    repeat(5) { p ->
+                    repeat(maxNumber / 20) { p ->
                         PopupButton("${p * 20 + 1}–${p * 20 + 20}", if (p == page) Tangerine else InkSoft, "number_page_$p") { page = p }
                     }
                 }
@@ -123,6 +125,7 @@ fun NumbersMathScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 CountObjectsGame(
+                    maxCount = if (isPreschool) 5 else 9,
                     onAnswer = { ok, key -> viewModel.recordQuizAnswer(CategoryId.NUMBERS_MATH, ok, if (ok) key else null) },
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
@@ -151,7 +154,7 @@ fun NumbersMathScreen(
                 accent = Tangerine,
                 onClose = { open = false },
                 onPrev = if (selectedNum > 1) ({ show(selectedNum - 1) }) else null,
-                onNext = if (selectedNum < 100) ({ show(selectedNum + 1) }) else null,
+                onNext = if (selectedNum < maxNumber) ({ show(selectedNum + 1) }) else null,
                 actions = { PopupButton("Say", Tangerine, "number_say_button") { viewModel.speakTeacher(active.wordEn, active.wordUr) } }
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -185,14 +188,14 @@ fun NumbersMathScreen(
 }
 
 @Composable
-private fun CountObjectsGame(onAnswer: (Boolean, String) -> Unit, modifier: Modifier = Modifier) {
+private fun CountObjectsGame(maxCount: Int, onAnswer: (Boolean, String) -> Unit, modifier: Modifier = Modifier) {
     val emojis = listOf("🍎", "🍊", "🥭", "🍓", "🐱", "🦆", "⭐", "🌸")
     var round by remember { mutableIntStateOf(0) }
-    val count = remember(round) { (2..9).random() }
+    val count = remember(round, maxCount) { (1..maxCount).random() }
     val emoji = remember(round) { emojis.random() }
     val options = remember(round) {
         val set = mutableSetOf(count)
-        while (set.size < 4) set.add((1..10).random())
+        while (set.size < 4) set.add((1..(maxCount + 1)).random())
         set.shuffled()
     }
     var picked by remember(round) { mutableStateOf<Int?>(null) }
