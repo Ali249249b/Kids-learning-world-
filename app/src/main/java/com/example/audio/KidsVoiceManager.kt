@@ -192,8 +192,12 @@ class KidsVoiceManager(
     }
 
     private fun stopRecording() {
-        runCatching { player?.release() }
+        val current = player
         player = null
+        runCatching { current?.setOnCompletionListener(null) }
+        runCatching { current?.stop() }
+        runCatching { current?.reset() }
+        runCatching { current?.release() }
         _isSpeaking.value = false
     }
 
