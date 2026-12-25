@@ -282,11 +282,25 @@ class KidsSoundEngine {
         } catch (_: Exception) {
             // Audio is optional; an audio-device issue must not crash the learning screen.
         } finally {
-            synchronized(this) {
-                if (activeTrack === track) activeTrack = null
+            val shouldRelease = synchronized(this) {
+                if (activeTrack === track) {
+                    activeTrack = null
+                    true
+                } else {
+                    // stopEffects() may already have stopped and released this track.
+                    track != null && track.state == AudioTrack.STATE_INITIALIZED
+                }
             }
-            runCatching { track?.stop() }
-            runCatching { track?.release() }
+            if (shouldRelease) {
+                runCatching {
+                    track?.let {
+                        if (it.state == AudioTrack.STATE_INITIALIZED &&
+                            it.playState == AudioTrack.PLAYSTATE_PLAYING
+                        ) it.stop()
+                    }
+                }
+                runCatching { track?.release() }
+            }
         }
     }
 
