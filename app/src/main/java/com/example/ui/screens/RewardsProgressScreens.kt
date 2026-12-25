@@ -314,6 +314,10 @@ fun ProgressScreen(state: KidsUiState) {
             CategoryId.entries.forEach { cat ->
                 val done = state.completedCount(cat)
                 val pct = (done.toFloat() / cat.totalLessons.coerceAtLeast(1)).coerceIn(0f, 1f)
+                val categoryQuizAttempts = state.quizAttempts.filter { it.categoryId == cat.id }
+                val correctAnswers = categoryQuizAttempts.count { it.isCorrect }
+                val quizAccuracy = if (categoryQuizAttempts.isEmpty()) 0
+                    else (correctAnswers * 100f / categoryQuizAttempts.size).toInt()
                 Surface(shape = RoundedCornerShape(20.dp), color = CardWhite, shadowElevation = 2.dp) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -337,6 +341,17 @@ fun ProgressScreen(state: KidsUiState) {
                                 modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
                                 color = cat.color,
                                 trackColor = cat.color.copy(alpha = 0.14f)
+                            )
+                            Text(
+                                text = if (categoryQuizAttempts.isEmpty()) {
+                                    if (lang == AppLanguage.URDU) "ابھی کوئی سوال حل نہیں کیا" else "Quiz: No attempts yet"
+                                } else if (lang == AppLanguage.URDU) {
+                                    "درست جواب: ${correctAnswers}/${categoryQuizAttempts.size}  •  ${quizAccuracy}%"
+                                } else {
+                                    "Quiz: ${correctAnswers}/${categoryQuizAttempts.size} correct  •  ${quizAccuracy}%"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = InkSoft
                             )
                         }
                     }
