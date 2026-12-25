@@ -47,6 +47,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -173,70 +175,74 @@ fun SplashScreen(onFinished: () -> Unit) {
 @Composable
 fun WelcomeScreen(
     state: KidsUiState,
-    onStart: () -> Unit,
+    onStart: (String) -> Unit,
     onOpenParent: () -> Unit
 ) {
-    // Landscape: picture on one side, words and button on the other, so the
-    // picture keeps a real height instead of collapsing to a thin strip.
+    var selectedAge by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(state.settings.ageGroup) }
     Row(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFFE3F2FD), Color(0xFFFFFBF2))))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(28.dp))
-                .border(3.dp, CardWhite, RoundedCornerShape(28.dp))
-        ) {
-            Image(
-                painter = painterResource(R.drawable.img_companions_group),
+        Box(Modifier.weight(0.85f).fillMaxHeight().clip(RoundedCornerShape(28.dp))
+            .border(3.dp, CardWhite, RoundedCornerShape(28.dp))) {
+            Image(painter = painterResource(R.drawable.img_companions_group),
                 contentDescription = "Kids Learning World cartoon friends",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
-        Column(
-            modifier = Modifier
-                .weight(1.1f)
-                .fillMaxHeight()
-                .verticalScroll(rememberScrollState()),
+        Column(Modifier.weight(1.15f).fillMaxHeight().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RoundedPillTag(text = "Ages 4–8", color = SkyBlue)
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
+                RoundedPillTag(text = "Choose your age", color = SkyBlue)
                 Surface(shape = CircleShape, color = CardWhite, shadowElevation = 3.dp) {
                     IconButton(onClick = onOpenParent, modifier = Modifier.size(42.dp).testTag("welcome_parent_button")) {
                         Icon(Icons.Rounded.Shield, contentDescription = stringResource(R.string.cd_parent_gate), tint = RoyalPlum)
                     }
                 }
             }
-            Text(
-                text = "Welcome to Kids Learning World!",
-                fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold,
-                fontSize = 25.sp, lineHeight = 29.sp, color = SkyBlue, textAlign = TextAlign.Center
-            )
-            UrduText(
-                text = "خوش آمدید! کھیلیں، سنیں اور سیکھیں",
-                fontSize = 17.sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 1.95f
-            )
-            Text(
-                text = "Explore Urdu & English alphabets, numbers, 3D shapes, animals, Islamic duas, puzzles, and drawing — offline and ad-free.",
-                style = MaterialTheme.typography.bodySmall, color = InkSoft, textAlign = TextAlign.Center
-            )
-            ToyButton(
-                text = "Start Adventure!", icon = Icons.Rounded.PlayArrow, color = MeadowGreen,
-                onClick = onStart, modifier = Modifier.fillMaxWidth(), testTag = "start_adventure_button"
-            )
+            Text("Welcome to Kids Learning World!", fontFamily = FredokaFontFamily,
+                fontWeight = FontWeight.Bold, fontSize = 23.sp, lineHeight = 27.sp,
+                color = SkyBlue, textAlign = TextAlign.Center)
+            UrduText("بچے کی عمر کے مطابق سیکھنے کا حصہ منتخب کریں",
+                fontSize = 17.sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 1.9f)
+            listOf(
+                Triple("3-5", "Ages 3–5 years", "عمر ۳ سے ۵ سال • رنگ، حروف، گنتی اور آسان کھیل"),
+                Triple("5-8", "Ages 5–8 years", "عمر ۵ سے ۸ سال • پڑھائی، کوئز، پہیلیاں اور چیلنجز")
+            ).forEach { option ->
+                val selected = selectedAge == option.first
+                Surface(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp)
+                        .testTag("age_option_${option.first}")
+                        .clickable { selectedAge = option.first },
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (selected) SkyBlue.copy(alpha = 0.16f) else CardWhite,
+                    shadowElevation = if (selected) 5.dp else 2.dp
+                ) {
+                    Row(Modifier.fillMaxWidth().border(
+                        if (selected) 2.dp else 1.dp,
+                        if (selected) SkyBlue else Color(0xFFE2E8F0),
+                        RoundedCornerShape(20.dp)
+                    ).padding(horizontal = 14.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (option.first == "3-5") "🧸" else "🚀", fontSize = 30.sp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(option.second, fontFamily = FredokaFontFamily,
+                                fontWeight = FontWeight.Bold, fontSize = 17.sp, color = InkDark)
+                            UrduText(option.third, fontSize = 13.sp, color = InkSoft, maxLines = 2, lineHeightFactor = 1.8f)
+                        }
+                        if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = "Selected",
+                            tint = SkyBlue, modifier = Modifier.size(24.dp))
+                    }
+                }
+            }
+            ToyButton(text = "Continue", icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                color = MeadowGreen, onClick = { onStart(selectedAge) },
+                modifier = Modifier.fillMaxWidth(), testTag = "start_adventure_button")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Shield, contentDescription = null, tint = IslamicEmerald, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(5.dp))
