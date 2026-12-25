@@ -14,6 +14,7 @@ data class AppSettingsEntity(
     val sfxEnabled: Boolean = true,
     val lowGraphicsMode: Boolean = false,
     val onboardingCompleted: Boolean = false,
+    val ageGroup: String = "3-5",
     val totalStars: Int = 0,
     val totalMinutesLearned: Int = 0,
     val lastCategoryId: String = "urdu",
