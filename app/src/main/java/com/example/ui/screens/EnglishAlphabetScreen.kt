@@ -75,6 +75,11 @@ import com.example.ui.theme.Tangerine
 import com.example.ui.viewmodel.KidsUiState
 import com.example.ui.viewmodel.KidsViewModel
 
+private val alphabetColors = listOf(
+    Color(0xFFE85D75), Color(0xFFFF9F1C), Color(0xFF2EC4B6), Color(0xFF3A86FF),
+    Color(0xFF9B5DE5), Color(0xFFF15BB5), Color(0xFF00A896), Color(0xFFFF6B35)
+)
+
 // SCREEN 8: English Alphabet A-Z — Single-Screen Responsive Portrait Layout
 @Composable
 fun EnglishAlphabetScreen(
@@ -113,8 +118,12 @@ fun EnglishAlphabetScreen(
             }
             val body = Modifier.weight(1f).fillMaxWidth()
             when (tabIndex) {
-                0 -> FitGrid(count = letters.size, columns = 9, tagPrefix = "english_letter", modifier = body, onClick = { show(it) }) { i, _, h ->
-                    Text("${letters[i].upper}${letters[i].lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h.value * 0.42f).coerceIn(16f, 44f).sp, color = SkyBlue, maxLines = 1)
+                0 -> FitGrid(
+                    count = letters.size, columns = 9, tagPrefix = "english_letter", modifier = body,
+                    color = { alphabetColors[it % alphabetColors.size] },
+                    onClick = { show(it) }
+                ) { i, _, h ->
+                    Text("${letters[i].upper}${letters[i].lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h.value * 0.42f).coerceIn(16f, 44f).sp, color = CardWhite, maxLines = 1)
                 }
                 1 -> CapitalSmallMatchGame(
                     letters = letters,
