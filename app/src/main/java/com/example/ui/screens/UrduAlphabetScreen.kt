@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.ui.unit.min
 import com.example.ui.components.SegmentTabs
 import com.example.ui.components.PopupButton
@@ -122,11 +127,7 @@ fun UrduAlphabetScreen(
     var tabIndex by remember { mutableIntStateOf(0) }
     var selectedIdx by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
-    val popupScale by animateFloatAsState(
-        targetValue = if (open) 1f else 0.86f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-        label = "urdu_letter_popup_scale"
-    )
+
 
     fun show(i: Int) {
         selectedIdx = (i + letters.size) % letters.size
@@ -172,7 +173,11 @@ fun UrduAlphabetScreen(
             }
         }
 
-        if (open) {
+        AnimatedVisibility(
+            visible = open,
+            enter = scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
+            exit = scaleOut() + fadeOut()
+        ) {
             val item = letters[selectedIdx]
             BigPopup(
                 accent = IslamicEmerald,
@@ -194,7 +199,7 @@ fun UrduAlphabetScreen(
                     PopupButton("لکھیں", SkyBlue, "urdu_write_button") { open = false; tabIndex = 1 }
                 }
             ) {
-                BoxWithConstraints(Modifier.fillMaxSize().scale(popupScale)) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight
                     // Keep the illustration and both Urdu text lines inside the
                     // content viewport; the action bar is measured separately by BigPopup.
