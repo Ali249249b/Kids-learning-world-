@@ -107,7 +107,7 @@ fun IslamicLearningScreen(
             tagPrefix = "lesson",
             modifier = Modifier.weight(1f).fillMaxWidth(),
             color = { if (completedKeys.contains(lessons[it].id)) Color(0xFFFFF8E1) else CardWhite },
-            onClick = { openIdx = it }
+            onClick = { viewModel.stopLessonAudio(); openIdx = it }
         ) { i, _, h ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (h > 100.dp) Text(lessons[i].iconEmoji, fontSize = 30.sp)
@@ -121,9 +121,9 @@ fun IslamicLearningScreen(
             val isDone = completedKeys.contains(lesson.id)
             BigPopup(
                 accent = IslamicEmerald,
-                onClose = { openIdx = -1 },
-                onPrev = if (openIdx > 0) ({ openIdx-- }) else null,
-                onNext = if (openIdx < lessons.lastIndex) ({ openIdx++ }) else null,
+                onClose = { viewModel.stopLessonAudio(); openIdx = -1 },
+                onPrev = if (openIdx > 0) ({ viewModel.stopLessonAudio(); openIdx-- }) else null,
+                onNext = if (openIdx < lessons.lastIndex) ({ viewModel.stopLessonAudio(); openIdx++ }) else null,
                 actions = {
                     if (lesson.arabicText.isNotBlank()) {
                         PopupButton("عربی", SunGoldDark, "arabic_listen_button") { noArabicVoice = !viewModel.speakArabic(lesson.id, lesson.arabicText) }
