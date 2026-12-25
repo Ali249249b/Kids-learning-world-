@@ -152,7 +152,7 @@ fun EnglishAlphabetScreen(
 
         AnimatedVisibility(
             visible = open,
-            enter = scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
+            enter = scaleIn(animationSpec = tween(durationMillis = 2000)) + fadeIn(animationSpec = tween(durationMillis = 2000)),
             exit = scaleOut() + fadeOut()
         ) {
             val item = letters[selectedIdx]
@@ -177,16 +177,12 @@ fun EnglishAlphabetScreen(
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight.value
                     key(selectedIdx) {
-                        val bounce = remember(selectedIdx) { Animatable(0.72f) }
+                        val bounce = remember(selectedIdx) { Animatable(0.55f) }
                         LaunchedEffect(selectedIdx) {
                             bounce.snapTo(0.55f)
                             bounce.animateTo(
-                                targetValue = 1.12f,
-                                animationSpec = tween(durationMillis = 420)
-                            )
-                            bounce.animateTo(
                                 targetValue = 1f,
-                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+                                animationSpec = tween(durationMillis = 2000)
                             )
                         }
                         Row(Modifier.fillMaxSize().scale(bounce.value), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
