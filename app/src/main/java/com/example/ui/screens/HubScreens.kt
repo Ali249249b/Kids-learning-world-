@@ -82,6 +82,7 @@ import com.example.ui.theme.LocalAppLanguage
 import com.example.ui.theme.MeadowGreen
 import com.example.ui.theme.RoyalPlum
 import com.example.ui.theme.SkyBlue
+import com.example.ui.theme.SkyBlueDark
 import com.example.ui.theme.SkyCream
 import com.example.ui.theme.SkyCreamAlt
 import com.example.ui.theme.SunGold
@@ -100,9 +101,43 @@ fun HomeDashboardScreen(
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SkyCreamAlt, SkyCream)))) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             StarPill(stars = state.settings.totalStars, onClick = { onNavigate(ScreenRoute.Rewards) })
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                Text("Kids Learning World", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = IndigoNight, maxLines = 1)
-                UrduText("بچوں کی دنیا", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = InkDark, maxLines = 1, lineHeightFactor = 2.15f)
+            Column(
+                Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Kids Learning World", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = IndigoNight, maxLines = 1)
+                    UrduText("بچوں کی دنیا", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = InkDark, maxLines = 1, lineHeightFactor = 2.15f)
+                }
+                val favorite = state.favoriteCategory
+                val completedLessons = CategoryId.entries.sumOf { state.completedCount(it) }
+                Surface(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onNavigate(favorite.route) }
+                        .testTag("home_continue_learning"),
+                    color = SkyBlue.copy(alpha = 0.10f),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = if (state.language == AppLanguage.URDU) {
+                            "سبق جاری رکھیں: ${favorite.titleUr}  •  ${completedLessons} مکمل"
+                        } else {
+                            "Continue learning: ${favorite.titleEn}  •  ${completedLessons} completed"
+                        },
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                        fontFamily = FredokaFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        color = SkyBlueDark,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
             HeaderButton(Icons.Rounded.SwapHoriz, "Switch character", state.selectedCharacter.accentColor, "home_character_switch") { onNavigate(ScreenRoute.CharacterSelect) }
             HeaderButton(Icons.Rounded.Shield, stringResource(R.string.cd_parent_gate), RoyalPlum, "home_parent_button") { onNavigate(ScreenRoute.ParentDashboard) }
