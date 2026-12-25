@@ -122,6 +122,11 @@ fun UrduAlphabetScreen(
     var tabIndex by remember { mutableIntStateOf(0) }
     var selectedIdx by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
+    val popupScale by animateFloatAsState(
+        targetValue = if (open) 1f else 0.86f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "urdu_letter_popup_scale"
+    )
 
     fun show(i: Int) {
         selectedIdx = (i + letters.size) % letters.size
@@ -189,7 +194,7 @@ fun UrduAlphabetScreen(
                     PopupButton("لکھیں", SkyBlue, "urdu_write_button") { open = false; tabIndex = 1 }
                 }
             ) {
-                BoxWithConstraints(Modifier.fillMaxSize()) {
+                BoxWithConstraints(Modifier.fillMaxSize().scale(popupScale)) {
                     val h = maxHeight
                     // Keep the illustration and both Urdu text lines inside the
                     // content viewport; the action bar is measured separately by BigPopup.
