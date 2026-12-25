@@ -121,6 +121,7 @@ class KidsVoiceManager(
      */
     fun speakUrduLesson(item: UrduLetterItem, slow: Boolean = false): Boolean {
         soundEngine.stopEffects()
+        invalidateSpeechCallbacks()
         runCatching { tts?.stop() }
         stopRecording()
         val phrase = "${item.spokenLetterUr}۔ ${item.spokenWordUr}۔ ${item.spokenUr}"
@@ -151,6 +152,8 @@ class KidsVoiceManager(
 
     /** Arabic text of a lesson: bundled recording first, else an Arabic voice on the phone. */
     fun speakArabic(lessonId: String, text: String): Boolean {
+        invalidateSpeechCallbacks()
+        runCatching { tts?.stop() }
         stopRecording()
         lastRecording = null
         _lastUtteranceText.value = ""
@@ -185,6 +188,7 @@ class KidsVoiceManager(
     private fun playRecording(path: String, slow: Boolean): Boolean {
         soundEngine.stopEffects()
         // Flush any queued speech before starting a bundled recording.
+        invalidateSpeechCallbacks()
         runCatching { tts?.stop() }
         stopRecording()
         val next = MediaPlayer()
@@ -228,6 +232,7 @@ class KidsVoiceManager(
     fun speakUrdu(text: String, queue: Boolean = false, slow: Boolean = false): Boolean {
         soundEngine.stopEffects()
         if (!queue) {
+            invalidateSpeechCallbacks()
             stopRecording()
             lastRecording = null
         }
@@ -317,6 +322,11 @@ class KidsVoiceManager(
         }
         tts = null
         initialized = false
+        _isSpeaking.value = false
+    }
+
+    private fun invalidateSpeechCallbacks() {
+        activeUtterances.clear()
         _isSpeaking.value = false
     }
 
