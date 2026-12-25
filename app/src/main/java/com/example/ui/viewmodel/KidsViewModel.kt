@@ -97,6 +97,7 @@ class KidsViewModel(
     private val _showParentGate = MutableStateFlow(false)
     private var pendingParentRoute: ScreenRoute? = null
     private var sessionTimerJob: Job? = null
+    @Volatile private var ignoreNextStoppedSpeech = false
 
     val uiState: StateFlow<KidsUiState> = combine(
         repository.settingsFlow,
@@ -162,14 +163,21 @@ class KidsViewModel(
 
     init {
         viewModelScope.launch {
+            var wasSpeaking = false
             voiceManager.isSpeaking.collect { speaking ->
                 if (speaking) {
+                    wasSpeaking = true
                     soundEngine.stopBackgroundMusic()
-                } else if (uiState.value.settings.musicEnabled &&
-                    _currentRoute.value != ScreenRoute.Splash &&
-                    _currentRoute.value != ScreenRoute.Welcome
-                ) {
-                    soundEngine.startBackgroundMusic()
+                } else if (wasSpeaking) {
+                    wasSpeaking = false
+                    if (ignoreNextStoppedSpeech) {
+                        ignoreNextStoppedSpeech = false
+                    } else if (uiState.value.settings.musicEnabled &&
+                        _currentRoute.value != ScreenRoute.Splash &&
+                        _currentRoute.value != ScreenRoute.Welcome
+                    ) {
+                        soundEngine.startBackgroundMusic()
+                    }
                 }
             }
         }
@@ -206,9 +214,28 @@ class KidsViewModel(
         }
     }
 
-    fun navigateTo(route: ScreenRoute, clearStack: Boolean = false) {
+    private fun stopAudioForNavigation() {
+        if (voiceManager.isSpeaking.value) ignoreNextStoppedSpeech = true
         voiceManager.stop()
         soundEngine.stopEffects()
+        soundEngine.stopBackgroundMusic()
+    }
+
+    private fun resumeMusicAfterNavigation() {
+        viewModelScope.launch {
+            delay(180L)
+            if (uiState.value.settings.musicEnabled &&
+                !voiceManager.isSpeaking.value &&
+                _currentRoute.value != ScreenRoute.Splash &&
+                _currentRoute.value != ScreenRoute.Welcome
+            ) {
+                soundEngine.startBackgroundMusic()
+            }
+        }
+    }
+
+    fun navigateTo(route: ScreenRoute, clearStack: Boolean = false) {
+        stopAudioForNavigation()
         soundEngine.playTap()
         if (route == ScreenRoute.ParentDashboard && !_parentUnlocked.value) {
             pendingParentRoute = route
@@ -222,11 +249,11 @@ class KidsViewModel(
             backStack.add(route)
         }
         _currentRoute.value = route
+        resumeMusicAfterNavigation()
     }
 
     fun switchTab(route: ScreenRoute) {
-        voiceManager.stop()
-        soundEngine.stopEffects()
+        stopAudioForNavigation()
         soundEngine.playTap()
         backStack.clear()
         backStack.add(ScreenRoute.Home)
@@ -234,6 +261,7 @@ class KidsViewModel(
             backStack.add(route)
         }
         _currentRoute.value = route
+        resumeMusicAfterNavigation()
     }
 
     fun navigateBack(): Boolean {
@@ -247,8 +275,7 @@ class KidsViewModel(
             return true
         }
         if (backStack.size > 1) {
-            voiceManager.stop()
-            soundEngine.stopEffects()
+            stopAudioForNavigation()
             soundEngine.playTap()
             backStack.removeAt(backStack.lastIndex)
             val prev = backStack.last()
@@ -256,6 +283,7 @@ class KidsViewModel(
                 _parentUnlocked.value = false
             }
             _currentRoute.value = prev
+            resumeMusicAfterNavigation()
             return true
         }
         return false
