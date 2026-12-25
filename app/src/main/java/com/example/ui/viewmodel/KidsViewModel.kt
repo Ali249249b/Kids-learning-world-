@@ -322,6 +322,13 @@ class KidsViewModel(
         }
     }
 
+    fun setAgeGroup(ageGroup: String) {
+        if (ageGroup != "3-5" && ageGroup != "5-8") return
+        viewModelScope.launch {
+            repository.updateSettings { it.copy(ageGroup = ageGroup) }
+        }
+    }
+
     fun setLanguage(language: AppLanguage) {
         soundEngine.playTap()
         viewModelScope.launch {
