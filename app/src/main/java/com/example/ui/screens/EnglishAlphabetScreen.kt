@@ -16,6 +16,7 @@ import com.example.ui.components.FitGrid
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -178,7 +179,11 @@ fun EnglishAlphabetScreen(
                     key(selectedIdx) {
                         val bounce = remember(selectedIdx) { Animatable(0.72f) }
                         LaunchedEffect(selectedIdx) {
-                            bounce.snapTo(0.72f)
+                            bounce.snapTo(0.55f)
+                            bounce.animateTo(
+                                targetValue = 1.12f,
+                                animationSpec = tween(durationMillis = 420)
+                            )
                             bounce.animateTo(
                                 targetValue = 1f,
                                 animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
