@@ -216,7 +216,7 @@ fun UrduAlphabetScreen(
                         // content viewport; the action bar is measured separately by BigPopup.
                         val side = min(h * 0.82f, maxWidth * 0.42f)
                         Row(
-                        Modifier.fillMaxSize().scale(bounce).padding(horizontal = 12.dp, vertical = 8.dp),
+                        Modifier.fillMaxSize().scale(bounce.value).padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
