@@ -105,6 +105,11 @@ import com.example.ui.theme.Tangerine
 import com.example.ui.viewmodel.KidsUiState
 import com.example.ui.viewmodel.KidsViewModel
 
+private val alphabetColors = listOf(
+    Color(0xFFE85D75), Color(0xFFFF9F1C), Color(0xFF2EC4B6), Color(0xFF3A86FF),
+    Color(0xFF9B5DE5), Color(0xFFF15BB5), Color(0xFF00A896), Color(0xFFFF6B35)
+)
+
 // SCREEN 7: Complete 38-Letter Urdu Alphabet — Single-Screen Responsive Portrait Layout
 @Composable
 fun UrduAlphabetScreen(
@@ -139,8 +144,12 @@ fun UrduAlphabetScreen(
             }
             val body = Modifier.weight(1f).fillMaxWidth()
             when (tabIndex) {
-                0 -> FitGrid(count = letters.size, columns = 10, rtl = true, tagPrefix = "urdu_letter", modifier = body, onClick = { show(it) }) { i, _, h ->
-                    UrduText(letters[i].letter, fontSize = (h.value / 2.5f).coerceIn(14f, 40f).sp, color = IslamicEmerald, lineHeightFactor = 2.15f, textAlign = TextAlign.Center)
+                0 -> FitGrid(
+                    count = letters.size, columns = 10, rtl = true, tagPrefix = "urdu_letter", modifier = body,
+                    color = { alphabetColors[it % alphabetColors.size] },
+                    onClick = { show(it) }
+                ) { i, _, h ->
+                    UrduText(letters[i].letter, fontSize = (h.value / 2.5f).coerceIn(14f, 40f).sp, color = CardWhite, lineHeightFactor = 2.15f, textAlign = TextAlign.Center)
                 }
                 1 -> UrduTraceTab(
                     letter = letters[selectedIdx].letter,
