@@ -25,6 +25,8 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.onDispose
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -142,6 +144,12 @@ private fun KidsLearningWorldApp(
     )
 
     val showBottomBar = state.currentRoute in hubTabs.map { it.route }
+
+    // A route can be replaced by any UI flow, not only navigation buttons.
+    // Dispose the outgoing screen's audio as soon as its route leaves composition.
+    DisposableEffect(state.currentRoute) {
+        onDispose { viewModel.stopAudioForScreenChange() }
+    }
 
     BackHandler(enabled = state.currentRoute != ScreenRoute.Home && state.currentRoute != ScreenRoute.Splash) {
         viewModel.navigateBack()
