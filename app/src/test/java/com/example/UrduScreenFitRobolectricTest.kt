@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import com.example.audio.KidsSoundEngine
 import com.example.audio.KidsVoiceManager
+import com.example.data.local.AppSettingsEntity
 import com.example.data.local.KidsDatabase
 import com.example.data.local.KidsRepository
 import com.example.data.model.AppLanguage
@@ -76,7 +77,7 @@ class UrduScreenFitRobolectricTest {
 
     @Test
     fun `all urdu letters are visible and open a big popup`() {
-        show { UrduAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        show { UrduAlphabetScreen(state = KidsUiState(settings = AppSettingsEntity(ageGroup = "5-8")),  viewModel = it, onBack = {}) }
         assertFits(*Array(38) { "urdu_letter_$it" })
         tap("urdu_letter_0")
         assertFits("urdu_listen_button", "urdu_slow_button", "mic_practice_button", "popup_close", "popup_prev", "popup_next")
@@ -94,7 +95,7 @@ class UrduScreenFitRobolectricTest {
 
     @Test
     fun `all english letters fit`() {
-        show { EnglishAlphabetScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        show { EnglishAlphabetScreen(state = KidsUiState(settings = AppSettingsEntity(ageGroup = "5-8")),  viewModel = it, onBack = {}) }
         assertFits(*Array(26) { "english_letter_$it" })
         tap("english_letter_0")
         assertFits("english_listen_button", "popup_close")
@@ -102,7 +103,7 @@ class UrduScreenFitRobolectricTest {
 
     @Test
     fun `a page of numbers fits`() {
-        show { NumbersMathScreen(state = KidsUiState(), viewModel = it, onBack = {}) }
+        show { NumbersMathScreen(state = KidsUiState(settings = AppSettingsEntity(ageGroup = "5-8")),  viewModel = it, onBack = {}) }
         assertFits(*Array(20) { "number_$it" })
         tap("number_19")
         assertFits("number_say_button", "popup_close")
