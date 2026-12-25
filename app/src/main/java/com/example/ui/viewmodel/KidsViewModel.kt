@@ -214,6 +214,10 @@ class KidsViewModel(
         }
     }
 
+    fun stopAudioForScreenChange() {
+        stopAudioForNavigation()
+    }
+
     private fun stopAudioForNavigation() {
         if (voiceManager.isSpeaking.value) ignoreNextStoppedSpeech = true
         voiceManager.stop()
