@@ -92,6 +92,11 @@ fun EnglishAlphabetScreen(
     var tabIndex by remember { mutableIntStateOf(0) }
     var selectedIdx by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
+    val popupScale by animateFloatAsState(
+        targetValue = if (open) 1f else 0.86f,
+        animationSpec = spring(dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium),
+        label = "english_letter_popup_scale"
+    )
 
     fun say(i: Int) {
         val l = letters[i]
@@ -160,7 +165,7 @@ fun EnglishAlphabetScreen(
                     )
                 }
             ) {
-                BoxWithConstraints(Modifier.fillMaxSize()) {
+                BoxWithConstraints(Modifier.fillMaxSize().scale(popupScale)) {
                     val h = maxHeight.value
                     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         Text("${item.upper}${item.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.4f).sp, color = SkyBlue, maxLines = 1)
