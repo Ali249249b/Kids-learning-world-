@@ -178,7 +178,7 @@ fun UrduAlphabetScreen(
 
         AnimatedVisibility(
             visible = open,
-            enter = scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
+            enter = scaleIn(animationSpec = tween(durationMillis = 2000)) + fadeIn(animationSpec = tween(durationMillis = 2000)),
             exit = scaleOut() + fadeOut()
         ) {
             val item = letters[selectedIdx]
@@ -209,13 +209,10 @@ fun UrduAlphabetScreen(
                         LaunchedEffect(selectedIdx) {
                             bounce.snapTo(0.55f)
                             bounce.animateTo(
-                                targetValue = 1.12f,
-                                animationSpec = tween(durationMillis = 420)
-                            )
-                            bounce.animateTo(
                                 targetValue = 1f,
-                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+                                animationSpec = tween(durationMillis = 2000)
                             )
+                            // Animation completes in two seconds.
                         }
                         // Keep the illustration and both Urdu text lines inside the
                         // content viewport; the action bar is measured separately by BigPopup.
