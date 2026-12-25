@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class KidsVoiceManager(
     context: Context,
@@ -27,6 +28,8 @@ class KidsVoiceManager(
     private var availableVoices: List<Voice> = emptyList()
     private var resolvedUrduVoice: Voice? = null
 
+    // Only utterances belonging to the current playback session may update speaking state.
+    private val activeUtterances = ConcurrentHashMap.newKeySet<String>()
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
 
@@ -91,16 +94,22 @@ class KidsVoiceManager(
 
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
-                _isSpeaking.value = true
+                if (utteranceId != null && activeUtterances.contains(utteranceId)) {
+                    _isSpeaking.value = true
+                }
             }
 
             override fun onDone(utteranceId: String?) {
-                _isSpeaking.value = runCatching { tts?.isSpeaking == true }.getOrDefault(false)
+                if (utteranceId != null) activeUtterances.remove(utteranceId)
+                _isSpeaking.value = activeUtterances.isNotEmpty() ||
+                    runCatching { tts?.isSpeaking == true }.getOrDefault(false)
             }
 
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
-                _isSpeaking.value = runCatching { tts?.isSpeaking == true }.getOrDefault(false)
+                if (utteranceId != null) activeUtterances.remove(utteranceId)
+                _isSpeaking.value = activeUtterances.isNotEmpty() ||
+                    runCatching { tts?.isSpeaking == true }.getOrDefault(false)
             }
         })
     }
@@ -132,11 +141,11 @@ class KidsVoiceManager(
         val urVoice = selectVerifiedUrduVoice() ?: return false
         engine.voice = urVoice
         engine.setSpeechRate(if (slow) 0.56f else speechSpeed.coerceIn(0.60f, 1.15f))
-        engine.speak(item.spokenLetterUr, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
-        engine.playSilentUtterance(if (slow) 520L else 300L, TextToSpeech.QUEUE_ADD, UUID.randomUUID().toString())
-        engine.speak(item.spokenWordUr, TextToSpeech.QUEUE_ADD, null, UUID.randomUUID().toString())
-        engine.playSilentUtterance(if (slow) 560L else 320L, TextToSpeech.QUEUE_ADD, UUID.randomUUID().toString())
-        engine.speak(item.spokenUr, TextToSpeech.QUEUE_ADD, null, UUID.randomUUID().toString())
+        engine.speak(item.spokenLetterUr, TextToSpeech.QUEUE_FLUSH, null, newUtteranceId())
+        engine.playSilentUtterance(if (slow) 520L else 300L, TextToSpeech.QUEUE_ADD, newUtteranceId())
+        engine.speak(item.spokenWordUr, TextToSpeech.QUEUE_ADD, null, newUtteranceId())
+        engine.playSilentUtterance(if (slow) 560L else 320L, TextToSpeech.QUEUE_ADD, newUtteranceId())
+        engine.speak(item.spokenUr, TextToSpeech.QUEUE_ADD, null, newUtteranceId())
         return true
     }
 
@@ -151,7 +160,7 @@ class KidsVoiceManager(
             .minByOrNull { if (it.isNetworkConnectionRequired) 1 else 0 } ?: return false
         engine.voice = voice
         engine.setSpeechRate(0.7f)
-        return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString()) == TextToSpeech.SUCCESS
+        return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, newUtteranceId()) == TextToSpeech.SUCCESS
     }
 
     fun speakForMode(mode: AppLanguage, textEn: String, textUr: String) {
@@ -235,7 +244,7 @@ class KidsVoiceManager(
         engine.voice = urVoice
         engine.setSpeechRate(if (slow) 0.56f else speechSpeed.coerceIn(0.60f, 1.25f))
         val mode = if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
-        engine.speak(text, mode, null, UUID.randomUUID().toString())
+        engine.speak(text, mode, null, newUtteranceId())
         return true
     }
 
@@ -271,7 +280,7 @@ class KidsVoiceManager(
         }
         engine.setSpeechRate(if (slow) 0.58f else speechSpeed.coerceIn(0.58f, 1.30f))
         val mode = if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
-        engine.speak(text, mode, null, UUID.randomUUID().toString())
+        engine.speak(text, mode, null, newUtteranceId())
     }
 
     fun repeatLast() {
@@ -289,7 +298,10 @@ class KidsVoiceManager(
     }
 
     fun stop() {
-        // Stop the TTS queue first, then synchronously stop/release any MP3 player.
+        // Invalidate IDs before stopping: late platform callbacks from the old
+        // queue must never mark a newly opened screen as speaking.
+        activeUtterances.clear()
+        _isSpeaking.value = false
         runCatching { tts?.stop() }
         stopRecording()
         soundEngine.stopEffects()
@@ -297,6 +309,7 @@ class KidsVoiceManager(
     }
 
     fun release() {
+        activeUtterances.clear()
         stopRecording()
         runCatching {
             tts?.stop()
@@ -305,6 +318,12 @@ class KidsVoiceManager(
         tts = null
         initialized = false
         _isSpeaking.value = false
+    }
+
+    private fun newUtteranceId(): String {
+        val id = UUID.randomUUID().toString()
+        activeUtterances.add(id)
+        return id
     }
 
     private fun canSpeakVerifiedUrdu(): Boolean =
