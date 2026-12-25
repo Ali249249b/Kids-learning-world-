@@ -305,8 +305,8 @@ class KidsSoundEngine {
     }
 
     private companion object {
-        const val MUSIC_VOLUME = 0.25f
-        const val DUCKED_VOLUME = 0.06f
+        const val MUSIC_VOLUME = 0.10f
+        const val DUCKED_VOLUME = 0.025f
     }
 
     private data class ToneNote(val freq: Float, val durationMs: Int, val volume: Float)
