@@ -5,6 +5,7 @@ import com.example.ui.components.SegmentTabs
 import com.example.ui.components.PopupButton
 import com.example.ui.components.BigPopup
 import com.example.ui.components.FitGrid
+import com.example.ui.components.alphabetColor
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -138,8 +139,8 @@ fun UrduAlphabetScreen(
             }
             val body = Modifier.weight(1f).fillMaxWidth()
             when (tabIndex) {
-                0 -> FitGrid(count = letters.size, columns = 10, rtl = true, tagPrefix = "urdu_letter", modifier = body, onClick = { show(it) }) { i, _, h ->
-                    UrduText(letters[i].letter, fontSize = (h.value / 2.5f).coerceIn(14f, 40f).sp, color = IslamicEmerald, lineHeightFactor = 2.15f, textAlign = TextAlign.Center)
+                0 -> FitGrid(count = letters.size, columns = 10, rtl = true, tagPrefix = "urdu_letter", modifier = body, color = { alphabetColor(it) }, onClick = { show(it) }) { i, _, h ->
+                    UrduText(letters[i].letter, fontSize = (h.value / 2.5f).coerceIn(14f, 40f).sp, color = CardWhite, lineHeightFactor = 2.15f, textAlign = TextAlign.Center)
                 }
                 1 -> UrduTraceTab(
                     letter = letters[selectedIdx].letter,
@@ -161,6 +162,7 @@ fun UrduAlphabetScreen(
             val item = letters[selectedIdx]
             BigPopup(
                 accent = IslamicEmerald,
+                popKey = selectedIdx,
                 onClose = { open = false },
                 onPrev = { show(selectedIdx - 1) },
                 onNext = { show(selectedIdx + 1) },
@@ -185,7 +187,7 @@ fun UrduAlphabetScreen(
                     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         UrduObjectArtwork(item = item, emojiSize = (side.value * 0.55f).sp, modifier = Modifier.size(side))
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            UrduText(item.letter, fontSize = (h.value * 0.24f).sp, color = IslamicEmerald, textAlign = TextAlign.Center, lineHeightFactor = 2.15f)
+                            UrduText(item.letter, fontSize = (h.value * 0.24f).sp, color = alphabetColor(selectedIdx), textAlign = TextAlign.Center, lineHeightFactor = 2.15f)
                             UrduText(item.exampleWordUr, fontSize = (h.value * 0.17f).sp, color = InkDark, textAlign = TextAlign.Center, lineHeightFactor = 2.15f)
                         }
                     }
