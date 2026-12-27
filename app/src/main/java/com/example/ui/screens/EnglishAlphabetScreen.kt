@@ -8,6 +8,7 @@ import com.example.ui.components.SegmentTabs
 import com.example.ui.components.PopupButton
 import com.example.ui.components.BigPopup
 import com.example.ui.components.FitGrid
+import com.example.ui.components.alphabetColor
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -112,8 +113,8 @@ fun EnglishAlphabetScreen(
             }
             val body = Modifier.weight(1f).fillMaxWidth()
             when (tabIndex) {
-                0 -> FitGrid(count = letters.size, columns = 9, tagPrefix = "english_letter", modifier = body, onClick = { show(it) }) { i, _, h ->
-                    Text("${letters[i].upper}${letters[i].lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h.value * 0.42f).coerceIn(16f, 44f).sp, color = SkyBlue, maxLines = 1)
+                0 -> FitGrid(count = letters.size, columns = 9, tagPrefix = "english_letter", modifier = body, color = { alphabetColor(it) }, onClick = { show(it) }) { i, _, h ->
+                    Text("${letters[i].upper}${letters[i].lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h.value * 0.42f).coerceIn(16f, 44f).sp, color = CardWhite, maxLines = 1)
                 }
                 1 -> CapitalSmallMatchGame(
                     letters = letters,
@@ -134,6 +135,7 @@ fun EnglishAlphabetScreen(
             val item = letters[selectedIdx]
             BigPopup(
                 accent = SkyBlue,
+                popKey = selectedIdx,
                 onClose = { open = false },
                 onPrev = { show(selectedIdx - 1) },
                 onNext = { show(selectedIdx + 1) },
@@ -153,7 +155,7 @@ fun EnglishAlphabetScreen(
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val h = maxHeight.value
                     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${item.upper}${item.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.4f).sp, color = SkyBlue, maxLines = 1)
+                        Text("${item.upper}${item.lower}", fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.4f).sp, color = alphabetColor(selectedIdx), maxLines = 1)
                         Text(item.emoji, fontSize = (h * 0.55f).sp, maxLines = 1)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(item.wordEn, fontFamily = FredokaFontFamily, fontWeight = FontWeight.Bold, fontSize = (h * 0.13f).sp, color = InkDark, maxLines = 1)
