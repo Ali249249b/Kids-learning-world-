@@ -138,7 +138,7 @@ enum class CategoryId(
     NUMBERS_MATH("numbers", "Numbers & Math", "گنتی اور حساب", "1–100, + and −", "۱ سے ۱۰۰ جمع تفریق", 20, Tangerine, "۱۲۳", ScreenRoute.NumbersMath),
     COLORS_SHAPES("colors", "Colors & Shapes", "رنگ اور اشکال", "3D Shapes & Colors", "رنگ اور تھری ڈی شکلیں", 12, BerryCoral, "◆", ScreenRoute.ColorsShapes),
     ANIMALS_BIRDS("animals", "Animals & Birds", "جانور اور پرندے", "Sounds & Quiz", "آوازیں اور پہچان", 16, MeadowGreen, "🦁", ScreenRoute.AnimalsBirds),
-    ISLAMIC_LEARNING("islamic", "Islamic Learning", "اسلامی تعلیم", "Kalimas, Duas, Stories", "کلمے، دعائیں اور اخلاق", 14, IslamicEmerald, "🌙", ScreenRoute.IslamicLearning),
+    ISLAMIC_LEARNING("islamic", "Islamic Learning", "اسلامی تعلیم", "Kalimas, Duas, Stories", "کلمے، دعائیں اور اخلاق", 22, IslamicEmerald, "🌙", ScreenRoute.IslamicLearning),
     MEMORY_GAMES("memory", "Memory Games", "ذہنی کھیل", "Match & Sequence", "کارڈ اور ترتیب", 6, RoyalPlum, "🃏", ScreenRoute.MemoryGames),
     BRAIN_PUZZLES("puzzles", "Brain Puzzles", "پہیلیاں", "Maze, Jigsaw & Patterns", "بھول بھلیاں اور پہیلی", 8, IndigoNight, "🧩", ScreenRoute.BrainPuzzles),
     DRAWING_COLORING("drawing", "Drawing & Art", "ڈرائنگ اور رنگ", "Paint & Save Art", "رنگ بھریں اور محفوظ کریں", 8, RosePink, "🎨", ScreenRoute.DrawingColoring);

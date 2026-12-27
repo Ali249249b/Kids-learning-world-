@@ -82,6 +82,36 @@ object EducationalContentMore {
             bodyEn = "Glory be to Allah, all praise is for Allah, none deserves worship except Allah, and Allah is the Greatest. There is no power and no strength except with Allah, the Most High, the Most Great.",
             iconEmoji = "🕌"
         ),
+        IslamicLessonItem(
+            id = "kalima_4",
+            section = IslamicSection.KALIMA,
+            titleEn = "Fourth Kalima (Tawheed)",
+            titleUr = "چوتھا کلمہ توحید",
+            arabicText = "لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيْكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِيْ وَيُمِيْتُ وَهُوَ حَيٌّ لَّا يَمُوْتُ أَبَدًا أَبَدًا ذُو الْجَلَالِ وَالْإِكْرَامِ بِيَدِهِ الْخَيْرُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ",
+            bodyUr = "اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں۔ اسی کی بادشاہی ہے اور اسی کے لیے سب تعریف ہے۔ وہی زندگی اور موت دیتا ہے اور ہر چیز پر قادر ہے۔",
+            bodyEn = "There is no god but Allah alone, with no partner. His is the kingdom and all praise. He gives life and death, and He has power over all things.",
+            iconEmoji = "☝️"
+        ),
+        IslamicLessonItem(
+            id = "kalima_5",
+            section = IslamicSection.KALIMA,
+            titleEn = "Fifth Kalima (Istighfar)",
+            titleUr = "پانچواں کلمہ استغفار",
+            arabicText = "أَسْتَغْفِرُ اللهَ رَبِّيْ مِنْ كُلِّ ذَنْبٍ أَذْنَبْتُهُ عَمَدًا أَوْ خَطَأً سِرًّا أَوْ عَلَانِيَةً وَّأَتُوْبُ إِلَيْهِ مِنَ الذَّنْبِ الَّذِيْ أَعْلَمُ وَمِنَ الذَّنْبِ الَّذِيْ لَا أَعْلَمُ إِنَّكَ أَنْتَ عَلَّامُ الْغُيُوْبِ وَسَتَّارُ الْعُيُوْبِ وَغَفَّارُ الذُّنُوْبِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ الْعَلِيِّ الْعَظِيْمِ",
+            bodyUr = "میں اپنے رب اللہ سے ہر گناہ کی معافی مانگتا ہوں اور اسی کی طرف توبہ کرتا ہوں۔",
+            bodyEn = "I ask Allah, my Lord, to forgive every sin, and I turn to Him in repentance.",
+            iconEmoji = "🤲"
+        ),
+        IslamicLessonItem(
+            id = "kalima_6",
+            section = IslamicSection.KALIMA,
+            titleEn = "Sixth Kalima (Radd e Kufr)",
+            titleUr = "چھٹا کلمہ ردِ کفر",
+            arabicText = "اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنْ أَنْ أُشْرِكَ بِكَ شَيْئًا وَّأَنَا أَعْلَمُ بِهِ وَأَسْتَغْفِرُكَ لِمَا لَا أَعْلَمُ بِهِ تُبْتُ عَنْهُ وَتَبَرَّأْتُ مِنَ الْكُفْرِ وَالشِّرْكِ وَالْكِذْبِ وَالْغِيْبَةِ وَالْبِدْعَةِ وَالنَّمِيْمَةِ وَالْفَوَاحِشِ وَالْبُهْتَانِ وَالْمَعَاصِيْ كُلِّهَا وَأَسْلَمْتُ وَأَقُوْلُ لَا إِلٰهَ إِلَّا اللهُ مُحَمَّدٌ رَّسُوْلُ اللهِ",
+            bodyUr = "اے اللہ! میں تیری پناہ مانگتا ہوں کہ جان بوجھ کر کسی کو تیرا شریک بناؤں، اور جو نادانی میں ہوا اس کی معافی مانگتا ہوں۔ میں ہر برائی سے توبہ کرتا ہوں۔",
+            bodyEn = "O Allah, I seek refuge in You from knowingly joining any partner with You, and I ask forgiveness for what I do not know. I turn away from all wrong.",
+            iconEmoji = "🛡️"
+        ),
         // Daily Duas
         IslamicLessonItem(
             id = "dua_eat",
@@ -132,6 +162,36 @@ object EducationalContentMore {
             bodyUr = "جب کوئی اچھی چیز ملے تو الحمد للہ اور شکریہ کے لیے جزاک اللہ خیر کہیں۔",
             bodyEn = "Say Alhamdulillah to thank Allah and JazakAllah Khair to thank someone kindly.",
             iconEmoji = "💛"
+        ),
+        IslamicLessonItem(
+            id = "dua_wake",
+            section = IslamicSection.DUA,
+            titleEn = "After Waking Up",
+            titleUr = "جاگنے کی دعا",
+            arabicText = "اَلْحَمْدُ لِلّٰهِ الَّذِيْ أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُوْرُ",
+            bodyUr = "سب تعریف اللہ کے لیے جس نے ہمیں مرنے (سونے) کے بعد زندہ کیا، اور اسی کی طرف لوٹنا ہے۔",
+            bodyEn = "All praise is for Allah who gave us life after sleep, and to Him we return.",
+            iconEmoji = "🌅"
+        ),
+        IslamicLessonItem(
+            id = "dua_leave_home",
+            section = IslamicSection.DUA,
+            titleEn = "Leaving Home",
+            titleUr = "گھر سے نکلنے کی دعا",
+            arabicText = "بِسْمِ اللهِ تَوَكَّلْتُ عَلَى اللهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ",
+            bodyUr = "اللہ کے نام سے، میں نے اللہ پر بھروسہ کیا، گناہ سے بچنے اور نیکی کی طاقت اللہ ہی سے ہے۔",
+            bodyEn = "In the name of Allah, I trust in Allah. There is no power or strength except through Allah.",
+            iconEmoji = "🚪"
+        ),
+        IslamicLessonItem(
+            id = "dua_washroom",
+            section = IslamicSection.DUA,
+            titleEn = "Entering the Washroom",
+            titleUr = "بیت الخلا جانے کی دعا",
+            arabicText = "اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
+            bodyUr = "اے اللہ! میں ناپاک جنوں سے تیری پناہ مانگتا ہوں۔",
+            bodyEn = "O Allah, I seek refuge in You from evil and unclean spirits.",
+            iconEmoji = "🚿"
         ),
         // Good Manners
         IslamicLessonItem(
@@ -195,6 +255,28 @@ object EducationalContentMore {
             moralUr = "سبق: ملتے وقت مسکرا کر السلام علیکم کہیں۔",
             moralEn = "Moral: Always greet others warmly with peace and a smile.",
             iconEmoji = "🏡"
+        ),
+        IslamicLessonItem(
+            id = "story_sharing",
+            section = IslamicSection.STORIES,
+            titleEn = "Sharing the Lunch",
+            titleUr = "مل بانٹ کر کھانا",
+            bodyUr = "علی نے دیکھا کہ اس کا دوست آج کھانا نہیں لایا۔ علی نے مسکرا کر اپنا آدھا پراٹھا اسے دے دیا۔ دونوں نے مل کر کھایا اور دونوں بہت خوش ہوئے۔",
+            bodyEn = "Ali saw that his friend had no lunch. He smiled and shared half of his paratha. They ate together and both felt very happy.",
+            iconEmoji = "🥪",
+            moralUr = "سبق: مل بانٹ کر کھانے سے محبت بڑھتی ہے۔",
+            moralEn = "Moral: Sharing makes friendships grow."
+        ),
+        IslamicLessonItem(
+            id = "story_sorry",
+            section = IslamicSection.STORIES,
+            titleEn = "The Brave Sorry",
+            titleUr = "معافی مانگنے کی ہمت",
+            bodyUr = "عائشہ سے غلطی سے بھائی کا کھلونا ٹوٹ گیا۔ اس نے بات چھپائی نہیں، بلکہ کہا: مجھے معاف کر دو۔ بھائی مسکرایا اور دونوں نے مل کر کھلونا جوڑ لیا۔",
+            bodyEn = "Ayesha broke her brother's toy by mistake. She did not hide it. She said sorry, he smiled, and they fixed it together.",
+            iconEmoji = "🧸",
+            moralUr = "سبق: غلطی مان لینا بہادری ہے۔",
+            moralEn = "Moral: Saying sorry is brave."
         )
     )
 
