@@ -55,6 +55,11 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -117,12 +122,29 @@ fun UrduAlphabetScreen(
     var tabIndex by remember { mutableIntStateOf(0) }
     var selectedIdx by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
+    // "نظم": every letter pops up in turn with its picture and recording.
+    var auto by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     fun show(i: Int) {
         selectedIdx = (i + letters.size) % letters.size
         open = true
         viewModel.speakUrduLesson(letters[selectedIdx], slow = false)
         viewModel.completeLesson(CategoryId.URDU_ALPHABET, "ur_$selectedIdx", 1)
+    }
+
+    LaunchedEffect(auto, selectedIdx, lifecycleOwner) {
+        if (!auto) return@LaunchedEffect
+        // Only advances while the app is on screen.
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            delay(6000) // the longest letter recording is about 5 seconds
+            if (selectedIdx == letters.lastIndex) {
+                auto = false
+            } else {
+                selectedIdx++
+                viewModel.speakUrduLesson(letters[selectedIdx], slow = false)
+            }
+        }
     }
 
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(IslamicEmeraldSoft, SkyCream)))) {
@@ -134,8 +156,15 @@ fun UrduAlphabetScreen(
                 onBack = onBack,
                 accentColor = IslamicEmerald
             )
-            SegmentTabs(listOf("سیکھیں", "لکھیں", "کھیل"), tabIndex, IslamicEmerald) {
-                tabIndex = it; viewModel.soundEngine.playTap()
+            SegmentTabs(listOf("سیکھیں", "لکھیں", "کھیل", "▶ نظم"), tabIndex, IslamicEmerald) {
+                viewModel.soundEngine.playTap()
+                if (it == 3) {
+                    tabIndex = 0
+                    auto = true
+                    show(0)
+                } else {
+                    tabIndex = it
+                }
             }
             val body = Modifier.weight(1f).fillMaxWidth()
             when (tabIndex) {
@@ -163,7 +192,7 @@ fun UrduAlphabetScreen(
             BigPopup(
                 accent = IslamicEmerald,
                 popKey = selectedIdx,
-                onClose = { open = false },
+                onClose = { open = false; auto = false },
                 onPrev = { show(selectedIdx - 1) },
                 onNext = { show(selectedIdx + 1) },
                 actions = {
@@ -178,7 +207,7 @@ fun UrduAlphabetScreen(
                         onResult = { matched, _ -> if (matched) viewModel.speakUrduLesson(item) },
                         modifier = Modifier.weight(1.4f)
                     )
-                    PopupButton("لکھیں", SkyBlue, "urdu_write_button") { open = false; tabIndex = 1 }
+                    PopupButton("لکھیں", SkyBlue, "urdu_write_button") { open = false; auto = false; tabIndex = 1 }
                 }
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
