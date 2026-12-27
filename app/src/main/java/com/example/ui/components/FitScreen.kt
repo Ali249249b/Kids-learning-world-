@@ -2,8 +2,8 @@ package com.example.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -132,10 +132,10 @@ fun BigPopup(
     content: @Composable ColumnScope.() -> Unit
 ) {
     BackHandler(onBack = onClose)
-    // When popKey is given, the content bounces in each time it changes.
-    val pop = remember(popKey) { Animatable(if (popKey == null) 1f else 0.3f) }
+    // When popKey is given, the content slowly grows and fades in (2 seconds) each time it changes.
+    val pop = remember(popKey) { Animatable(if (popKey == null) 1f else 0f) }
     LaunchedEffect(popKey) {
-        pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+        pop.animateTo(1f, tween(durationMillis = 2000, easing = FastOutSlowInEasing))
     }
     Box(
         Modifier.fillMaxSize().background(Color(0xB3000000)).testTag("big_popup")
@@ -146,7 +146,12 @@ fun BigPopup(
             Column(Modifier.fillMaxSize().padding(8.dp)) {
                 Column(
                     Modifier.weight(1f).fillMaxWidth()
-                        .graphicsLayer { scaleX = pop.value; scaleY = pop.value },
+                        .graphicsLayer {
+                            val s = 0.2f + 0.8f * pop.value
+                            scaleX = s; scaleY = s
+                            alpha = pop.value
+                            translationY = (1f - pop.value) * size.height * 0.35f
+                        },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                     content = content
